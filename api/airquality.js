@@ -144,7 +144,7 @@ async function fetchXkdr(token, city) {
  * Fetch from WAQI (aqicn.org)
  */
 async function fetchWaqi(token, lat, lon) {
-  const url = `${WAQI_BASE}feed/geo:${lat};${lon}/?token=${token}`;
+  const url = `${WAQI_BASE}feed/geo:${lat};${lon}/?token=${encodeURIComponent(token)}`;
   const res = await fetchWithTimeout(url);
   if (!res.ok || !res.data || res.data.status !== "ok" || !res.data.data) {
     return null;
@@ -239,8 +239,10 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const token = process.env.WAQI_API_KEY || process.env.AIRQUALITY_API_KEY;
-  const owmKey = process.env.OPENWEATHER_API_KEY;
+  const rawToken = process.env.WAQI_API_KEY || process.env.AIRQUALITY_API_KEY;
+  const token = typeof rawToken === "string" ? rawToken.trim() : "";
+  const rawOwmKey = process.env.OPENWEATHER_API_KEY;
+  const owmKey = typeof rawOwmKey === "string" && rawOwmKey.trim() !== "your_openweather_key_here" ? rawOwmKey.trim() : "";
 
   if (!token && !owmKey) {
     sendJson(res, 500, { error: "Server configuration: No API keys configured (WAQI_API_KEY or OPENWEATHER_API_KEY required)." });
@@ -248,8 +250,11 @@ module.exports = async function handler(req, res) {
   }
 
   const query = getQueryParams(req);
-  const lat = Number(query.lat);
-  const lon = Number(query.lon);
+  const hasLat = query.lat != null && String(query.lat).trim() !== "";
+  const hasLon = query.lon != null && String(query.lon).trim() !== "";
+  const lat = hasLat ? Number(query.lat) : NaN;
+  const lon = hasLon ? Number(query.lon) : NaN;
+  const hasValidCoords = Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
   const city = String(query.city || query.q || "").trim();
 
   try {
@@ -260,7 +265,7 @@ module.exports = async function handler(req, res) {
       try {
         result = await fetchXkdr(token, city);
         // If XKDR data is older than 48 hours or reports an extreme 500 reading, check OpenWeather for live current data
-        if (result && owmKey && Number.isFinite(lat) && Number.isFinite(lon)) {
+        if (result && owmKey && hasValidCoords) {
           const dataAge = Date.now() - (new Date(result.time).getTime() || 0);
           if (dataAge > 48 * 3600 * 1000 || result.aqi >= 450) {
             const owmFallback = await fetchOwmPollution(owmKey, lat, lon, city);
@@ -275,7 +280,7 @@ module.exports = async function handler(req, res) {
     }
 
     // 2. Try WAQI station by lat/lon
-    if (!result && token && !token.startsWith("aqi_") && Number.isFinite(lat) && Number.isFinite(lon)) {
+    if (!result && token && !token.startsWith("aqi_") && hasValidCoords) {
       try {
         result = await fetchWaqi(token, lat, lon);
       } catch (_) {
@@ -284,7 +289,7 @@ module.exports = async function handler(req, res) {
     }
 
     // 3. Fallback to OpenWeather Air Pollution
-    if (!result && owmKey && Number.isFinite(lat) && Number.isFinite(lon)) {
+    if (!result && owmKey && hasValidCoords) {
       try {
         result = await fetchOwmPollution(owmKey, lat, lon, city);
       } catch (_) {

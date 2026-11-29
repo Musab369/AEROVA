@@ -99,9 +99,10 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const apiKey = process.env.OPENWEATHER_API_KEY;
-  if (!apiKey) {
-    sendJson(res, 500, { error: "Server configuration error: OPENWEATHER_API_KEY is missing." });
+  const rawKey = process.env.OPENWEATHER_API_KEY;
+  const apiKey = typeof rawKey === "string" ? rawKey.trim() : "";
+  if (!apiKey || apiKey === "your_openweather_key_here") {
+    sendJson(res, 500, { error: "Server configuration error: OPENWEATHER_API_KEY is missing or still set to placeholder." });
     return;
   }
 

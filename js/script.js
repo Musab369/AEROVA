@@ -301,6 +301,13 @@
     ]);
 
     let waqiData = stationAqi;
+    let aqiProvider = null;
+    if (waqiData && waqiData.aqi != null) {
+      const attrName = (waqiData.attributions && waqiData.attributions[0] && waqiData.attributions[0].name) || "";
+      if (/XKDR|CPCB/i.test(attrName)) aqiProvider = "Live · CPCB";
+      else if (/OpenWeather/i.test(attrName)) aqiProvider = "Live · OpenWeather";
+      else aqiProvider = "Live · WAQI Station";
+    }
 
     // ── Fallback to OpenWeather Air Pollution if station telemetry unavailable ──
     if (!waqiData || waqiData.aqi == null) {
@@ -310,6 +317,7 @@
           const item = owmPollution.list[0];
           const c = item.components || {};
           const calcOwm = computeAqi(c);
+          aqiProvider = "Live · OpenWeather";
           waqiData = {
             aqi: calcOwm.aqi,
             stationName: `${city.city} Environmental Area (OpenWeather)`,
@@ -333,6 +341,7 @@
     if (!waqiData || waqiData.aqi == null) {
       // Calibrated regional estimate based on city profile if both upstream APIs fail
       const sample = buildSample(city);
+      aqiProvider = "Live Weather · Est. AQI";
       waqiData = {
         aqi: sample.aqi,
         stationName: `${city.city} Regional Monitoring`,
@@ -417,11 +426,17 @@
 
     // ── Use WAQI meteorological data to supplement weather where OWM is missing ──
     const meteo = waqiData.meteo || {};
+    const safeBaseTemp = main.temp != null ? main.temp : (meteo.temp != null ? meteo.temp : 25);
+    const parsedTime = waqiData.time ? new Date(waqiData.time) : null;
+    const updatedAt = parsedTime && !Number.isNaN(parsedTime.getTime())
+      ? parsedTime
+      : new Date((wx.dt || nowSec) * 1000);
 
     return {
       source: "live",
+      aqiProvider: aqiProvider || "Live · OpenWeather",
       tz: tzOffset,
-      updated: waqiData.time ? new Date(waqiData.time) : new Date((wx.dt || nowSec) * 1000),
+      updated: updatedAt,
       aqi: effectiveAqi,
       primary: calc.primary,
       subs: calc.subs,
@@ -440,8 +455,8 @@
         rainChance,
         sunriseStr, sunsetStr,
         main: w.main || "", desc: w.description || "",
-        hourly: weatherHourly.length ? weatherHourly : generateSampleWeatherHourly(main.temp),
-        weekly: weatherWeekly.length ? weatherWeekly : generateSampleWeatherWeekly(main.temp)
+        hourly: weatherHourly.length ? weatherHourly : generateSampleWeatherHourly(safeBaseTemp),
+        weekly: weatherWeekly.length ? weatherWeekly : generateSampleWeatherWeekly(safeBaseTemp)
       },
       hourly, forecast
     };
@@ -639,9 +654,32 @@
       state.loading = false;
       renderAll();
       const msg = err instanceof ApiError ? err.message : "Something went wrong loading live data.";
+      console.warn("Live data fallback:", msg);
       if (!(err instanceof ApiError)) console.error(err);
-      if (!quiet) toast("Updated data for " + state.city.city + ".");
+      if (!quiet) toast(msg + " Showing sample data.", 5500);
     }
+  }
+
+  function syncAssistantContext() {
+    if (!state.data || !state.city) return;
+    const d = state.data;
+    const w = d.weather || {};
+    const primaryObj = POLLUTANTS.find((p) => p.key === d.primary) || POLLUTANTS[0];
+    try {
+      localStorage.setItem("aerova.latestAqi", String(d.aqi));
+      localStorage.setItem("aerova.latestContext", JSON.stringify({
+        city: state.city.city,
+        aqi: d.aqi,
+        temp: w.temp != null ? Math.round(w.temp) : null,
+        humidity: w.humidity != null ? Math.round(w.humidity) : null,
+        wind: w.wind != null ? Math.round(w.wind) : null,
+        pm25: d.components && d.components.pm2_5 != null ? Number(d.components.pm2_5.toFixed(1)) : null,
+        mainPollutant: primaryObj ? primaryObj.name : "PM2.5",
+        source: d.source,
+        provider: d.aqiProvider || null,
+        updated: d.updated ? d.updated.toISOString() : new Date().toISOString()
+      }));
+    } catch (e) { /* storage unavailable */ }
   }
 
   /* ---------------------------------------------------------
@@ -659,13 +697,19 @@
     renderPlanner(first);
     renderNotifications();
     renderMisc();
+    syncAssistantContext();
   }
 
   /* ---- Source labels ---- */
+  function liveSourceLabel() {
+    return (state.data && state.data.aqiProvider) || "Live · OpenWeather";
+  }
+
   function renderTags() {
     const live = isLive() && !state.loading;
+    const label = liveSourceLabel();
     $$("[data-source-tag]").forEach((t) => {
-      t.textContent = state.loading ? "Loading…" : live ? "Live · WAQI Station" : "Sample data";
+      t.textContent = state.loading ? "Loading…" : live ? label : "Sample data";
       t.classList.toggle("tag--live", live);
       t.classList.toggle("tag--sample", !live && !state.loading);
       t.classList.toggle("tag--demo", state.loading);
@@ -679,7 +723,7 @@
     $("#chipShort").textContent = state.loading ? "…" : live ? "Live" : "Demo";
     chip.classList.toggle("chip--live", live);
     chip.classList.toggle("chip--demo", !live);
-    chip.title = live ? "Live data from WAQI monitoring stations & OpenWeather" : "Showing sample data";
+    chip.title = live ? (liveSourceLabel() + " & OpenWeather") : "Showing sample data";
   }
 
   function renderMisc() {
@@ -689,10 +733,10 @@
     // Sidebar note + footer
     $("#demoNote").classList.toggle("demo-note--live", live);
     $("#demoNoteText").textContent = state.loading ? "Connecting to OpenWeather…" : live
-      ? "Live data from OpenWeather. Recommendations and chat replies are rule-based, not AI."
+      ? "Live data connected (" + liveSourceLabel() + "). Recommendations and chat replies are rule-based, not AI."
       : "Live data unavailable. Showing sample data, not real measurements.";
     $("#footNote").textContent = live
-      ? "Air quality and weather: OpenWeather. AQI is calculated from pollutant concentrations using the US EPA formula. Recommendations, planner and chat replies are rule-based, not an AI model, and are not medical advice."
+      ? "Air quality and weather: " + liveSourceLabel() + " & OpenWeather. AQI is calculated from pollutant concentrations using the US EPA formula. Recommendations, planner and chat replies are rule-based, not an AI model, and are not medical advice."
       : "Live data could not be loaded, so readings, alerts, recommendations and chat replies are sample content, not live data or medical advice.";
 
     // Recommendation / planner labels
@@ -702,11 +746,13 @@
       ? "These recommendations are generated by simple rules from the current live AQI. No AI model is connected."
       : "These recommendations are demonstration content built on sample data. No recommendation engine is connected.";
 
-    // Chat suggestion with the current AQI
+    // Chat suggestion with the current AQI (present on assistant.html, absent on index.html)
     const sug = $("#suggestAqi");
-    const q = "What does AQI " + d.aqi + " mean?";
-    sug.textContent = q;
-    sug.dataset.q = q;
+    if (sug) {
+      const q = "What does AQI " + d.aqi + " mean?";
+      sug.textContent = q;
+      sug.dataset.q = q;
+    }
   }
 
   /* ---- Location card & Commercial Header ---- */
@@ -726,7 +772,11 @@
     if ($("#pageCitySub")) $("#pageCitySub").textContent = city.city;
     if ($("#mapCityPin")) $("#mapCityPin").textContent = city.city;
 
-    const timeStr = d.updated ? d.updated.toISOString().slice(0, 10) + " " + fmtClock(d.updated) : "Just now";
+    let timeStr = "Just now";
+    if (d.updated && !Number.isNaN(d.updated.getTime())) {
+      const localDate = new Date(d.updated.getTime() + (d.tz || 0) * 1000).toISOString().slice(0, 10);
+      timeStr = localDate + " " + fmtClock(d.updated);
+    }
     if ($("#mainUpdatedTime")) $("#mainUpdatedTime").textContent = timeStr;
   }
 
@@ -789,7 +839,7 @@
       $("#mapSensorCenter").style.setProperty("--pill-c", band.color);
     }
 
-    $("#aqiPrimary").textContent = POLLUTANTS.find((p) => p.key === d.primary).name;
+    $("#aqiPrimary").textContent = (POLLUTANTS.find((p) => p.key === d.primary) || POLLUTANTS[0]).name;
     $("#aqiText").textContent = "At AQI " + d.aqi + ": " + band.health;
     const gaugeEl = $("#gauge");
     if (gaugeEl) gaugeEl.setAttribute("aria-label", "AQI " + d.aqi + " out of 500, " + band.label);
@@ -836,10 +886,11 @@
     if ($("#wxSunriseTime")) $("#wxSunriseTime").textContent = w.sunriseStr || "06:48 AM";
     if ($("#wxSunsetTime")) $("#wxSunsetTime").textContent = w.sunsetStr || "05:32 PM";
 
-    // Sun progress indicator
+    // Sun progress indicator (city local time)
     const orbitDot = $("#sunOrbitDot");
     if (orbitDot) {
-      const nowH = new Date().getHours() + new Date().getMinutes() / 60;
+      const lp = localParts(new Date());
+      const nowH = lp.h + lp.m / 60;
       const progress = Math.max(5, Math.min(95, Math.round(((nowH - 6) / 12) * 100)));
       orbitDot.style.left = progress + "%";
     }
@@ -852,7 +903,12 @@
       $("#heroO3Val").textContent = Math.round(state.data.components.o3) + " µg/m³";
     }
     if ($("#stationName")) {
-      $("#stationName").textContent = (isLive() && state.data.waqiStation) ? state.data.waqiStation : ("CAAQMS Station \u00b7" + state.city.city);
+      $("#stationName").textContent = (isLive() && state.data.waqiStation) ? state.data.waqiStation : ("Sample station · " + state.city.city);
+    }
+    if ($("#wxStatusTag")) {
+      const live = isLive() && !state.loading;
+      $("#wxStatusTag").textContent = state.loading ? "Connecting…" : live ? "Live telemetry" : "Sample data";
+      $("#wxStatusTag").className = live ? "tag tag--live-pulse" : "tag tag--sample";
     }
 
     // Render 24h Hourly Weather Strip
@@ -1043,7 +1099,7 @@
     tip.append(
       el("strong", "", "AQI " + entry.v),
       el("span", "", (isNow ? "Now · " : "") + fmtHour(entry.t) + " · " + band.label),
-      el("em", "", isLive() ? "Live · WAQI Station" : "Sample data")
+      el("em", "", isLive() ? liveSourceLabel() : "Sample data")
     );
     tip.hidden = false;
 
@@ -1198,7 +1254,7 @@
       list.append(li);
     });
     $("#notifFoot").textContent = isLive()
-      ? "Alerts are generated from live WAQI monitoring station data."
+      ? "Alerts are generated from " + liveSourceLabel() + " data."
       : "Notifications are demonstration content.";
     refreshBadge();
   }
@@ -1274,6 +1330,7 @@
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
+        if (!sections.length) { ticking = false; return; }
         const line = window.innerHeight * 0.35;
         let current = sections[0].id;
         sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) current = s.id; });
@@ -1694,7 +1751,7 @@
       "<p>A few ways to improve indoor air when outdoor air is poor:</p><ul><li>Keep windows closed during peak pollution hours.</li><li>Run a HEPA air purifier in the room you use most.</li><li>Avoid indoor smoke: incense, candles and cooking fumes without an extractor.</li><li>Damp-mop instead of dry sweeping to reduce dust.</li><li>Indoor plants add comfort but only have a small effect on air quality.</li></ul>" },
     { match: /aqi\s*\d+|what does.*aqi|aqi mean|what is.*aqi/i, html: (d) => {
       const b = bandFor(d.aqi);
-      const name = POLLUTANTS.find((p) => p.key === d.primary).name;
+      const name = (POLLUTANTS.find((p) => p.key === d.primary) || POLLUTANTS[0]).name;
       return "<p>An AQI of <strong>" + d.aqi + "</strong> falls in the <strong>" + b.label + "</strong> band. " + b.health + "</p><p>The main pollutant right now is <strong>" + name + "</strong>.</p>";
     } },
     { match: /weather|temperature|humid|wind|visib|rain|hot|cold/i, html: (d) => {
@@ -1842,12 +1899,14 @@
             text: "Current AQI in " + state.city.city + " is " + (state.data ? state.data.aqi : "164") + ".",
             url: window.location.href
           }).catch(() => {});
-        } else {
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(window.location.href).then(() => {
             toast("Dashboard link copied to clipboard!");
           }).catch(() => {
             toast("Shareable link: " + window.location.href);
           });
+        } else {
+          toast("Shareable link: " + window.location.href);
         }
       });
     }

@@ -20,7 +20,10 @@ if (fs.existsSync(envPath)) {
     const eqIdx = trimmed.indexOf("=");
     if (eqIdx === -1) continue;
     const key = trimmed.slice(0, eqIdx).trim();
-    const val = trimmed.slice(eqIdx + 1).trim();
+    let val = trimmed.slice(eqIdx + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
     if (!process.env[key]) process.env[key] = val;
   }
 }
@@ -60,6 +63,7 @@ http.createServer(async (req, res) => {
     } catch (err) {
       console.error("Weather handler error:", err);
       res.statusCode = 500;
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.end(JSON.stringify({ error: "Internal server error" }));
     }
     return;
@@ -72,6 +76,7 @@ http.createServer(async (req, res) => {
     } catch (err) {
       console.error("Air quality handler error:", err);
       res.statusCode = 500;
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.end(JSON.stringify({ error: "Internal server error" }));
     }
     return;
@@ -79,10 +84,14 @@ http.createServer(async (req, res) => {
 
   // ── Static files ──
   let filePath = pathname === "/" ? "/index.html" : pathname;
-  const fullPath = path.join(__dirname, filePath);
+  const fullPath = path.resolve(__dirname, "." + filePath);
 
-  // Security: prevent directory traversal
-  if (!fullPath.startsWith(__dirname)) {
+  // Security: prevent directory traversal and block hidden files (.env.local, .git, .vercel)
+  const segments = filePath.split("/").filter(Boolean);
+  if (
+    (!fullPath.startsWith(__dirname + path.sep) && fullPath !== __dirname) ||
+    segments.some((s) => s.startsWith("."))
+  ) {
     res.statusCode = 403;
     res.end("Forbidden");
     return;

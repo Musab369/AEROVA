@@ -46,13 +46,14 @@
 
   // Load city and snapshot data cached by the main page, or use defaults
   function getCachedContext() {
-    let city = "Your City";
+    let city = "New Delhi";
     let aqi = 112;
     let temp = 24;
     let humidity = 45;
     let wind = 12;
     let mainPollutant = "PM2.5";
     let pm25 = 40.5;
+    let source = "sample";
 
     try {
       const savedCity = localStorage.getItem("aerova.city");
@@ -63,11 +64,26 @@
     } catch (e) {}
 
     try {
-      const savedAqi = localStorage.getItem("aerova.latestAqi");
-      if (savedAqi) aqi = Number(savedAqi) || aqi;
+      const savedCtx = localStorage.getItem("aerova.latestContext");
+      if (savedCtx) {
+        const c = JSON.parse(savedCtx);
+        if (c && typeof c === "object") {
+          if (c.city) city = c.city;
+          if (c.aqi != null && Number.isFinite(Number(c.aqi))) aqi = Number(c.aqi);
+          if (c.temp != null && Number.isFinite(Number(c.temp))) temp = Number(c.temp);
+          if (c.humidity != null && Number.isFinite(Number(c.humidity))) humidity = Number(c.humidity);
+          if (c.wind != null && Number.isFinite(Number(c.wind))) wind = Number(c.wind);
+          if (c.pm25 != null && Number.isFinite(Number(c.pm25))) pm25 = Number(c.pm25);
+          if (c.mainPollutant) mainPollutant = c.mainPollutant;
+          if (c.source) source = c.source;
+        }
+      } else {
+        const savedAqi = localStorage.getItem("aerova.latestAqi");
+        if (savedAqi) aqi = Number(savedAqi) || aqi;
+      }
     } catch (e) {}
 
-    return { city, aqi, temp, humidity, wind, mainPollutant, pm25 };
+    return { city, aqi, temp, humidity, wind, mainPollutant, pm25, source };
   }
 
   const context = getCachedContext();
@@ -146,9 +162,18 @@
     const log = $("#chatLog");
     const form = $("#chatForm");
     const input = $("#chatInput");
+    if (!log || !form || !input) return;
+
     const sub = $("#assistantCitySub");
+    const modeLabel = context.source === "live" ? "live telemetry" : "cached sample metrics";
     if (sub && context.city) {
-      sub.textContent = `Connected to live telemetry for ${context.city} (Current AQI: ${context.aqi})`;
+      sub.textContent = `Connected to ${modeLabel} for ${context.city} (Current AQI: ${context.aqi})`;
+    }
+    const sug = $("#suggestAqi");
+    if (sug) {
+      const q = `What does AQI ${context.aqi} mean?`;
+      sug.textContent = q;
+      sug.dataset.q = q;
     }
 
     let busy = false;
