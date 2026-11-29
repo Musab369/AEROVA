@@ -1,12 +1,11 @@
 ﻿/* =========================================================
    AEROVA – Urban Air Quality Assistant
-   Vanilla JavaScript · OpenWeather live data
+   Vanilla JavaScript · OpenWeather weather and CPCB air quality
 
    Data flow
    1. Page loads with clearly-labelled SAMPLE data.
-   2. It then requests live data from OpenWeather
-      (Current Weather + Air Pollution current / history / forecast).
-   3. On success every card switches to "Live · OpenWeather".
+   2. It requests weather from OpenWeather and station AQI from CPCB.
+   3. On success the dashboard shows both live sources.
       On failure the page stays on sample data and says why.
 
    Recommendations, planner and chat are RULE-BASED (no AI model).
@@ -113,10 +112,22 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function bandFor(aqi) {
+  function bandFor(aqi, scale) {
+    const cpcb = scale === "cpcb" || (!scale && state.data && state.data.aqiScale === "cpcb");
+    if (cpcb) {
+      const bands = [
+        { max: 50, key: "good", label: "Good", color: "var(--aq-good)", health: "Air quality is satisfactory and poses little or no risk." },
+        { max: 100, key: "moderate", label: "Satisfactory", color: "var(--aq-moderate)", health: "Air quality is acceptable. Unusually sensitive people may notice symptoms." },
+        { max: 200, key: "sensitive", label: "Moderate", color: "var(--aq-sensitive)", health: "Sensitive groups should reduce prolonged outdoor exertion." },
+        { max: 300, key: "unhealthy", label: "Poor", color: "var(--aq-unhealthy)", health: "Everyone may experience health effects. Reduce outdoor exertion." },
+        { max: 400, key: "very", label: "Very Poor", color: "var(--aq-very)", health: "Avoid prolonged outdoor activity and limit exposure." },
+        { max: 500, key: "hazard", label: "Severe", color: "var(--aq-hazard)", health: "Health effects can affect everyone. Avoid outdoor exertion." }
+      ];
+      return bands.find((b) => aqi <= b.max) || bands[bands.length - 1];
+    }
     return AQI_BANDS.find((b) => aqi <= b.max) || AQI_BANDS[AQI_BANDS.length - 1];
   }
-  function statusFor(sub) { return sub <= 50 ? "good" : sub <= 100 ? "moderate" : "high"; }
+  function statusFor(sub) { return sub == null ? "unavailable" : sub <= 50 ? "good" : sub <= 100 ? "moderate" : "high"; }
   function isLive() { return state.data && state.data.source === "live"; }
 
   function iconSvg(id) { return '<svg class="icon" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
@@ -240,11 +251,8 @@
     return data;
   }
 
-  /**
-   * Fetch air quality from the WAQI (World Air Quality Index) station API.
-   * Returns normalized data: { aqi, stationName, components, meteo, dominentpol, time, attributions }
-   */
-  async function waqiFetch(params = {}) {
+  /** Fetch CPCB station records through Aerova's serverless proxy. */
+  async function airQualityFetch(params = {}) {
     if (window.location.protocol === "file:") {
       throw new ApiError("Live backend requires serving via Vercel ('vercel dev' or deployed URL), not file://.");
     }
@@ -260,11 +268,7 @@
         signal: ctrl.signal
       });
     } catch (e) {
-      throw new ApiError(
-        e.name === "AbortError"
-          ? "Air quality station request timed out."
-          : "Could not reach AEROVA air quality server."
-      );
+      throw new ApiError(e.name === "AbortError" ? "Air quality station request timed out." : "Could not reach AEROVA air quality server.");
     } finally {
       clearTimeout(timer);
     }
@@ -281,57 +285,53 @@
       if (res.status === 404 && !(data && data.error)) {
         throw new ApiError("Backend /api/airquality not found (use 'vercel dev' locally or deploy to Vercel).");
       }
-      throw new ApiError((data && data.error) || "WAQI air quality API error (" + res.status + ").");
+      throw new ApiError((data && data.error) || "Air quality API error (" + res.status + ").");
     }
 
     if (!data || data.status !== "ok" || !data.data) {
-      throw new ApiError((data && data.error) || "WAQI returned no air quality data for this location.");
+      throw new ApiError((data && data.error) || "No air quality station data was returned for this location.");
     }
-    return data.data; // the normalized station object
+    return data.data;
   }
 
-  async function cpcbCityStations(city) {
-    const query = new URLSearchParams({ type: "city", city });
-    const response = await fetch("/api/airquality?" + query.toString());
-    const body = await response.json().catch(() => null);
-    if (!response.ok || !body || body.status !== "ok") {
-      throw new ApiError((body && body.error) || "Could not load air quality stations for this city.");
-    }
-    return Array.isArray(body.data) ? body.data : [];
+  async function cpcbCityStations(city, station) {
+    const params = { type: "city", city };
+    if (station) params.station = station;
+    return airQualityFetch(params);
   }
 
   async function fetchLive(city) {
+    if (!city.stationName && city.country && city.country !== "India") {
+      throw new ApiError("Live CPCB station data is available for locations in India.");
+    }
     const coords = { lat: city.lat, lon: city.lon };
     const nowSec = Math.floor(Date.now() / 1000);
 
-    // ── Fetch weather (OpenWeather) and air quality (WAQI) in parallel ──
-    const [wx, wxFc, waqiData] = await Promise.all([
+    // ── Fetch weather from OpenWeather and the selected CPCB air station ──
+    const stationRequest = city.stationName
+      ? airQualityFetch({ type: "station", city: city.city, station: city.stationName })
+      : airQualityFetch({ type: "station", lat: coords.lat, lon: coords.lon });
+    const [wx, wxFc, stationResults] = await Promise.all([
       owm("weather", Object.assign({ units: "metric" }, coords)),
       owm("forecast", Object.assign({ units: "metric", cnt: 24 }, coords)).catch(() => null),
-      waqiFetch({ type: "station", lat: coords.lat, lon: coords.lon })
+      stationRequest
     ]);
 
-    if (!waqiData || waqiData.aqi == null) {
-      throw new ApiError("WAQI returned no air quality data for this location.");
+    const station = (stationResults || []).find((item) => !city.stationName || item.station.toLowerCase() === city.stationName.toLowerCase()) || stationResults[0];
+    if (!station || station.aqi == null) {
+      throw new ApiError("No CPCB air quality station was found for this location.");
     }
-    const aqiProvider = "Live · WAQI Station";
-
-    // All components are maintained in standard µg/m³
-    const wc = waqiData.components || {};
-    const components = {
-      pm2_5: wc.pm2_5 != null ? Number(wc.pm2_5) : 0,
-      pm10:  wc.pm10  != null ? Number(wc.pm10)  : 0,
-      co:    wc.co    != null ? Number(wc.co)    : 0,
-      no2:   wc.no2   != null ? Number(wc.no2)   : 0,
-      so2:   wc.so2   != null ? Number(wc.so2)   : 0,
-      o3:    wc.o3    != null ? Number(wc.o3)    : 0
-    };
-
-    const calc = computeAqi(components);
-    // Use calculated EPA AQI if station value is missing or unrealistic (e.g. pegged at 500)
-    const effectiveAqi = (typeof waqiData.aqi === "number" && waqiData.aqi > 0 && waqiData.aqi < 500)
-      ? waqiData.aqi
-      : calc.aqi;
+    const pollutantKeys = { pm2_5: "PM25", pm10: "PM10", no2: "NO2", so2: "SO2", co: "CO", o3: "OZONE" };
+    const subs = {};
+    POLLUTANTS.forEach((pollutant) => {
+      const value = station.pollutants && Number(station.pollutants[pollutantKeys[pollutant.key]]);
+      subs[pollutant.key] = Number.isFinite(value) ? value : null;
+    });
+    const primaryKey = String(station.main_pollutant || "").toUpperCase().replace(".", "");
+    const primary = Object.keys(pollutantKeys).find((key) => pollutantKeys[key] === primaryKey)
+      || POLLUTANTS.reduce((best, pollutant) => subs[pollutant.key] > subs[best] ? pollutant.key : best, "pm2_5");
+    const components = { pm2_5: null, pm10: null, co: null, no2: null, so2: null, o3: null };
+    const effectiveAqi = station.aqi;
     const now = new Date();
 
     // Build hourly sample curve around the real effective AQI
@@ -391,22 +391,23 @@
 
     // ── Weather strictly from OpenWeather (wx / wxFc) ──
     const safeBaseTemp = main.temp != null ? main.temp : 25;
-    const parsedTime = waqiData.time ? new Date(waqiData.time) : null;
+    const parsedTime = station.updated ? new Date(station.updated) : null;
     const updatedAt = parsedTime && !Number.isNaN(parsedTime.getTime())
       ? parsedTime
       : new Date((wx.dt || nowSec) * 1000);
 
     return {
       source: "live",
-      aqiProvider: aqiProvider || "Live · WAQI Station",
+      aqiProvider: "Live · CPCB Station",
+      aqiScale: "cpcb",
       tz: tzOffset,
       updated: updatedAt,
       aqi: effectiveAqi,
-      primary: calc.primary,
-      subs: calc.subs,
+      primary,
+      subs,
       components,
-      waqiStation: waqiData.stationName || null,
-      waqiAttributions: waqiData.attributions || [],
+      stationName: station.station,
+      stationCategory: station.category,
       weather: {
         temp:     main.temp    != null ? main.temp    : null,
         feels:    main.feels_like != null ? main.feels_like : null,
@@ -666,7 +667,7 @@
 
   /* ---- Source labels ---- */
   function liveSourceLabel() {
-    return (state.data && state.data.aqiProvider) || "Live · WAQI Station";
+    return (state.data && state.data.aqiProvider) || "Live · CPCB Station";
   }
 
   function renderTags() {
@@ -696,11 +697,11 @@
 
     // Sidebar note + footer
     $("#demoNote").classList.toggle("demo-note--live", live);
-    $("#demoNoteText").textContent = state.loading ? "Connecting to OpenWeather & WAQI…" : live
-      ? "Live data connected (WAQI air quality & OpenWeather weather). Recommendations and chat replies are rule-based, not AI."
+    $("#demoNoteText").textContent = state.loading ? "Connecting to OpenWeather & CPCB…" : live
+      ? "Live data connected (CPCB station air quality & OpenWeather weather). Recommendations and chat replies are rule-based, not AI."
       : "Live data unavailable. Showing sample data, not real measurements.";
     $("#footNote").textContent = live
-      ? "Air quality: WAQI monitoring stations · Weather: OpenWeather. AQI is calculated from pollutant concentrations using the US EPA formula. Recommendations, planner and chat replies are rule-based, not an AI model, and are not medical advice."
+      ? "Air quality: CPCB monitoring stations · Weather: OpenWeather. AQI and pollutant sub-indices are reported by CPCB; pollutant concentrations are not supplied by this feed. Recommendations, planner and chat replies are rule-based, not an AI model, and are not medical advice."
       : "Live data could not be loaded, so readings, alerts, recommendations and chat replies are sample content, not live data or medical advice.";
 
     // Recommendation / planner labels
@@ -793,9 +794,13 @@
 
     if ($("#heroPm25Val") && d.components && d.components.pm2_5 != null) {
       $("#heroPm25Val").textContent = d.components.pm2_5.toFixed(1) + " µg/m³";
+    } else if ($("#heroPm25Val") && d.aqiScale === "cpcb") {
+      $("#heroPm25Val").textContent = (d.subs.pm2_5 || "—") + " sub-index";
     }
     if ($("#heroPm10Val") && d.components && d.components.pm10 != null) {
       $("#heroPm10Val").textContent = Math.round(d.components.pm10) + " µg/m³";
+    } else if ($("#heroPm10Val") && d.aqiScale === "cpcb") {
+      $("#heroPm10Val").textContent = (d.subs.pm10 || "—") + " sub-index";
     }
 
     if ($("#mapSensorCenter")) {
@@ -860,14 +865,18 @@
     }
 
     // Secondary hero pollutant chips
-    if ($("#heroNo2Val") && state.data.components && state.data.components.no2 != null) {
+    if ($("#heroNo2Val") && state.data.aqiScale === "cpcb") {
+      $("#heroNo2Val").textContent = (state.data.subs.no2 || "—") + " sub-index";
+    } else if ($("#heroNo2Val") && state.data.components && state.data.components.no2 != null) {
       $("#heroNo2Val").textContent = Math.round(state.data.components.no2) + " µg/m³";
     }
-    if ($("#heroO3Val") && state.data.components && state.data.components.o3 != null) {
+    if ($("#heroO3Val") && state.data.aqiScale === "cpcb") {
+      $("#heroO3Val").textContent = (state.data.subs.o3 || "—") + " sub-index";
+    } else if ($("#heroO3Val") && state.data.components && state.data.components.o3 != null) {
       $("#heroO3Val").textContent = Math.round(state.data.components.o3) + " µg/m³";
     }
     if ($("#stationName")) {
-      $("#stationName").textContent = (isLive() && state.data.waqiStation) ? state.data.waqiStation : ("Sample station · " + state.city.city);
+      $("#stationName").textContent = (isLive() && state.data.stationName) ? state.data.stationName : ("Sample station · " + state.city.city);
     }
     if ($("#wxStatusTag")) {
       const live = isLive() && !state.loading;
@@ -948,35 +957,39 @@
     POLLUTANTS.forEach((p) => {
       const sub = d.subs[p.key];
       const status = statusFor(sub);
-      const value = (d.components[p.key] || 0) * p.scale;
-      const pct = Math.min(100, Math.round((sub / 200) * 100));
+      const cpcb = d.aqiScale === "cpcb";
+      const rawValue = cpcb ? sub : d.components[p.key];
+      const value = rawValue == null ? null : rawValue * (cpcb ? 1 : p.scale);
+      const unit = cpcb ? "index" : p.unit;
+      const pct = sub == null ? 0 : Math.min(100, Math.round((sub / 200) * 100));
 
       const card = el("article", "card pol pol--" + status + (first ? " reveal" : ""));
       card.dataset.pol = p.key;
-      card.setAttribute("aria-label", p.name + " " + fmtValue(value) + " " + p.unit + ", " + STATUS_LABEL[status]);
+      const valueText = value == null ? "—" : fmtValue(value);
+      card.setAttribute("aria-label", p.name + " " + valueText + " " + unit + ", " + (STATUS_LABEL[status] || "Unavailable"));
 
       const top = el("div", "pol__top");
       const names = el("div");
       names.append(el("h3", "pol__name", p.name), el("p", "pol__full", p.full));
       const badge = el("span", "pol__badge pol__badge--" + status);
-      badge.append(document.createElement("i"), document.createTextNode(STATUS_LABEL[status]));
+      badge.append(document.createElement("i"), document.createTextNode(STATUS_LABEL[status] || "Unavailable"));
       top.append(names, badge);
 
       const val = el("div", "pol__value");
-      val.append(el("span", "pol__num", fmtValue(value)), el("span", "pol__unit", p.unit));
+      val.append(el("span", "pol__num", valueText), el("span", "pol__unit", unit));
 
       const bar = el("div", "bar");
       bar.setAttribute("role", "progressbar");
       bar.setAttribute("aria-valuemin", "0");
       bar.setAttribute("aria-valuemax", "100");
       bar.setAttribute("aria-valuenow", String(pct));
-      bar.setAttribute("aria-label", p.name + " AQI sub-index " + sub);
+      bar.setAttribute("aria-label", p.name + " AQI sub-index " + (sub == null ? "unavailable" : sub));
       const fill = el("span", "bar__fill");
       fill.dataset.width = pct + "%";
       bar.append(fill);
 
       const foot = el("div", "pol__foot");
-      foot.append(el("span", "", "AQI sub-index " + sub), el("span", "", isLive() ? "Live" : "Sample"));
+      foot.append(el("span", "", sub == null ? "No reported reading" : cpcb ? "CPCB pollutant sub-index" : "AQI sub-index " + sub), el("span", "", isLive() ? "Live" : "Sample"));
 
       card.append(top, val, bar, foot);
       grid.append(card);
@@ -1757,6 +1770,9 @@
           : "<p>With AQI at " + d.aqi + ", outdoor exercise is fine for most people." + tail + "</p>";
     } },
     { match: /pm\s*2\.?5|pm2|particulate|pollutant/i, html: (d) => {
+      if (d.aqiScale === "cpcb") {
+        return "<p><strong>PM2.5</strong> is fine particulate matter. The CPCB feed reports its pollutant AQI sub-index as <strong>" + fmtValue(d.subs.pm2_5) + "</strong>; this feed does not provide the particle concentration in µg/m³.</p>";
+      }
       const c = d.components.pm2_5;
       return "<p><strong>PM2.5</strong> means particles smaller than 2.5 micrometres. They come from vehicles, burning and industry, and can enter the lungs and bloodstream. The current reading is <strong>" + fmtValue(c) + " µg/m³</strong>.</p>";
     } },
@@ -1800,7 +1816,7 @@
         const hit = REPLIES.find((r) => r.match.test(question));
         bubble.innerHTML = hit ? hit.html(state.data) : FALLBACK;
         bubble.append(el("small", "", isLive()
-          ? "Rule-based reply using live WAQI station data · not medical advice"
+          ? "Rule-based reply using live CPCB station data · not medical advice"
           : "Demo reply · sample data, not medical advice"));
         log.scrollTop = log.scrollHeight;
         busy = false;

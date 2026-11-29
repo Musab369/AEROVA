@@ -36,19 +36,21 @@ Technology| Usage
 HTML5| Structure
 CSS3| Design and styling
 JavaScript| Functionality
-OpenWeather API| Weather data
+OpenWeather API| Weather and city geocoding
+India API / CPCB| Station AQI and pollutant sub-indices
 Vercel| Deployment and backend hosting
 
 ⚙️ How It Works
 
-AEROVA uses the OpenWeather API to retrieve weather-related information.
+AEROVA uses OpenWeather for weather and city geocoding. Air quality comes from CPCB monitoring stations through the public India API endpoint `https://api.dharun.dev/v1/air-quality`. The station feed reports AQI and pollutant sub-indices, not pollutant concentrations.
 
-The frontend communicates with a backend serverless function, which securely handles API requests using an environment variable.
+The frontend communicates with backend serverless functions. The OpenWeather API key is kept in an environment variable; air quality requests are proxied through `api/airquality.js`.
 
 📂 Project Structure
 
 AEROVA/
 ├── api/
+│   ├── airquality.js
 │   └── weather.js
 ├── css/
 ├── js/
@@ -70,7 +72,7 @@ cd AEROVA
 
 npm install -g vercel
 
-4. Configure your environment variable
+4. Configure the weather API environment variable
 
 Create a ".env.local" file:
 
@@ -84,7 +86,7 @@ Open the local URL provided by Vercel.
 
 🔐 Security
 
-- API credentials are stored in environment variables.
+- The OpenWeather API key is stored in an environment variable.
 - Sensitive configuration files are excluded through ".gitignore".
 - The frontend does not need direct access to the private API key.
 
