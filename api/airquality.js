@@ -2,15 +2,16 @@
 
 /**
  * Vercel Serverless Function: /api/airquality
- * Multi-provider Air Quality proxy:
- * 1. XKDR India Air Quality API (when key starts with aqi_)
- * 2. WAQI (World Air Quality Index) API (aqicn.org)
- * 3. OpenWeather Air Pollution API fallback
+ * Proxy for the WAQI (World Air Quality Index) API — aqicn.org
+ * Uses process.env.WAQI_API_KEY exclusively for live monitoring station air quality data.
+ *
+ * Supported query params:
+ *   type=station   – fetch nearest station by lat/lon (default)
+ *   type=search    – search stations by city keyword
+ *   type=uid       – fetch a specific station by UID
  */
 
 const WAQI_BASE = "https://api.waqi.info/";
-const XKDR_BASE = "https://airquality.xkdr.org/v1/";
-const OWM_BASE = "https://api.openweathermap.org/data/2.5/";
 const REQUEST_TIMEOUT_MS = 10000;
 
 // US EPA AQI breakpoints [conc_low, conc_high, aqi_low, aqi_high]
@@ -23,6 +24,7 @@ const EPA_BREAKPOINTS = {
   co:    [[0, 4.4, 0, 50], [4.5, 9.4, 51, 100], [9.5, 12.4, 101, 150], [12.5, 15.4, 151, 200], [15.5, 30.4, 201, 300], [30.5, 50.4, 301, 500]]
 };
 
+// Conversion from µg/m³ to EPA concentration units (ppb for O3/NO2/SO2, ppm for CO)
 const CONVERSIONS = {
   pm2_5: 1,
   pm10: 1,
@@ -32,30 +34,29 @@ const CONVERSIONS = {
   co: 0.000873
 };
 
-function calcSubIndex(key, ugm3) {
+/**
+ * Invert a WAQI EPA AQI sub-index back into µg/m³ so frontend pollutant cards
+ * and EPA sub-index calculations stay consistent.
+ */
+function iaqiToUgm3(key, subAqi) {
+  if (subAqi == null || !Number.isFinite(Number(subAqi))) return null;
+  const aqi = Math.max(0, Number(subAqi));
   const bpList = EPA_BREAKPOINTS[key];
-  if (!bpList) return 0;
-  const c = Math.max(0, (ugm3 || 0) * (CONVERSIONS[key] || 1));
-  for (const [cl, ch, il, ih] of bpList) {
-    if (c <= ch) return Math.max(il, Math.round(((ih - il) / (ch - cl)) * (c - cl) + il));
-  }
-  const last = bpList[bpList.length - 1];
-  const [cl, ch, il, ih] = last;
-  const extrapolated = Math.round(((ih - il) / (ch - cl)) * (c - cl) + il);
-  return Math.min(500, Math.max(ih, extrapolated));
-}
+  const conv = CONVERSIONS[key] || 1;
+  if (!bpList) return aqi;
 
-function calcAqi(components) {
-  let maxAqi = 0;
-  let primary = "pm2_5";
-  for (const key of Object.keys(EPA_BREAKPOINTS)) {
-    const sub = calcSubIndex(key, components[key]);
-    if (sub > maxAqi) {
-      maxAqi = sub;
-      primary = key;
+  let conc = null;
+  for (const [cl, ch, il, ih] of bpList) {
+    if (aqi <= ih) {
+      conc = ih === il ? cl : cl + ((Math.max(0, aqi - il)) / (ih - il)) * (ch - cl);
+      break;
     }
   }
-  return { aqi: maxAqi, primary };
+  if (conc == null) {
+    const [cl, ch, il, ih] = bpList[bpList.length - 1];
+    conc = cl + ((aqi - il) / (ih - il)) * (ch - cl);
+  }
+  return Math.round((conc / conv) * 100) / 100;
 }
 
 function sendJson(res, status, payload, cacheHeader) {
@@ -71,157 +72,72 @@ function getQueryParams(req) {
   return Object.fromEntries(parsed.searchParams.entries());
 }
 
-async function fetchWithTimeout(url, options = {}) {
+async function fetchWaqi(endpointPath, token) {
+  const sep = endpointPath.includes("?") ? "&" : "?";
+  const fullUrl = `${WAQI_BASE}${endpointPath}${sep}token=${encodeURIComponent(token)}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   try {
-    const res = await fetch(url, { ...options, signal: controller.signal });
-    const text = await res.text();
+    const response = await fetch(fullUrl, { signal: controller.signal });
+    const text = await response.text();
     let data = null;
     try {
       data = text ? JSON.parse(text) : null;
     } catch (_) {
       data = null;
     }
-    return { ok: res.ok, status: res.status, data };
+    return { ok: response.ok, status: response.status, data };
   } finally {
     clearTimeout(timer);
   }
 }
 
-/**
- * Fetch from XKDR Air Quality API
- */
-async function fetchXkdr(token, city) {
-  const cleanCity = String(city || "Delhi").trim();
-  const url = `${XKDR_BASE}measurements?city=${encodeURIComponent(cleanCity)}&agg=hourly&format=json`;
-  const res = await fetchWithTimeout(url, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-  if (!res.ok || !res.data || !Array.isArray(res.data.data) || res.data.data.length === 0) {
-    return null;
-  }
+function normalizeStation(raw, fallbackLat, fallbackLon) {
+  const d = raw && raw.data;
+  if (!d || typeof d !== "object") return null;
 
-  const rows = res.data.data;
-  // Group by parameter and take the latest mean reading
-  const paramMap = {};
-  for (let i = rows.length - 1; i >= 0; i--) {
-    const r = rows[i];
-    const p = (r.parameter_name || "").toUpperCase();
-    if (!paramMap[p] && r.mean != null) {
-      paramMap[p] = r.mean;
-    }
-  }
-
-  const components = {
-    pm2_5: paramMap["PM2.5"] != null ? paramMap["PM2.5"] : 0,
-    pm10:  paramMap["PM10"]  != null ? paramMap["PM10"]  : 0,
-    co:    paramMap["CO"]    != null ? paramMap["CO"] * 1000 : 0,
-    no2:   paramMap["NO2"]   != null ? paramMap["NO2"] : 0,
-    so2:   paramMap["SO2"]   != null ? paramMap["SO2"] : 0,
-    o3:    paramMap["OZONE"] != null ? paramMap["OZONE"] : (paramMap["O3"] || 0)
-  };
-
-  const { aqi, primary } = calcAqi(components);
-  const stationId = rows[rows.length - 1].station_id || "CPCB";
-
-  return {
-    aqi: Math.max(15, Math.round(aqi)),
-    idx: stationId,
-    stationName: `CPCB Monitor · ${cleanCity}`,
-    stationGeo: null,
-    components,
-    meteo: {},
-    dominentpol: primary,
-    time: rows[rows.length - 1].period_start || new Date().toISOString(),
-    attributions: [
-      { name: "India Central Pollution Control Board (CPCB) via XKDR", url: "https://airquality.xkdr.org" }
-    ]
-  };
-}
-
-/**
- * Fetch from WAQI (aqicn.org)
- */
-async function fetchWaqi(token, lat, lon) {
-  const url = `${WAQI_BASE}feed/geo:${lat};${lon}/?token=${encodeURIComponent(token)}`;
-  const res = await fetchWithTimeout(url);
-  if (!res.ok || !res.data || res.data.status !== "ok" || !res.data.data) {
-    return null;
-  }
-  const d = res.data.data;
-  if (typeof d !== "object") return null;
-
+  const numericAqi = typeof d.aqi === "number" ? d.aqi : (d.aqi !== "-" && d.aqi != null && Number.isFinite(Number(d.aqi)) ? Number(d.aqi) : null);
   const iaqi = d.iaqi || {};
+
   const components = {
-    pm2_5: iaqi.pm25 ? iaqi.pm25.v : null,
-    pm10:  iaqi.pm10  ? iaqi.pm10.v  : null,
-    co:    iaqi.co    ? iaqi.co.v    : null,
-    no2:   iaqi.no2   ? iaqi.no2.v   : null,
-    so2:   iaqi.so2   ? iaqi.so2.v   : null,
-    o3:    iaqi.o3    ? iaqi.o3.v    : null,
+    pm2_5: iaqi.pm25 ? iaqiToUgm3("pm2_5", iaqi.pm25.v) : null,
+    pm10:  iaqi.pm10 ? iaqiToUgm3("pm10",  iaqi.pm10.v)  : null,
+    co:    iaqi.co   ? iaqiToUgm3("co",    iaqi.co.v)    : null,
+    no2:   iaqi.no2  ? iaqiToUgm3("no2",   iaqi.no2.v)   : null,
+    so2:   iaqi.so2  ? iaqiToUgm3("so2",   iaqi.so2.v)   : null,
+    o3:    iaqi.o3   ? iaqiToUgm3("o3",    iaqi.o3.v)    : null
   };
 
   const meteo = {
-    temp:     iaqi.t    ? iaqi.t.v    : null,
-    humidity: iaqi.h    ? iaqi.h.v    : null,
-    pressure: iaqi.p    ? iaqi.p.v    : null,
-    wind:     iaqi.w    ? iaqi.w.v    : null,
-    dewpoint: iaqi.dew  ? iaqi.dew.v  : null,
+    temp:     iaqi.t   ? iaqi.t.v   : null,
+    humidity: iaqi.h   ? iaqi.h.v   : null,
+    pressure: iaqi.p   ? iaqi.p.v   : null,
+    wind:     iaqi.w   ? iaqi.w.v   : null,
+    dewpoint: iaqi.dew ? iaqi.dew.v : null
   };
 
-  const stationName = (d.city && d.city.name) ? d.city.name : (d.station ? d.station.name : "Station");
+  const stationName = (d.city && d.city.name) ? d.city.name : (d.station ? d.station.name : "WAQI Station");
+  const stationGeo = (d.city && Array.isArray(d.city.geo)) ? d.city.geo
+    : (Number.isFinite(fallbackLat) && Number.isFinite(fallbackLon) ? [fallbackLat, fallbackLon] : null);
 
   return {
-    aqi: typeof d.aqi === "number" ? d.aqi : null,
+    aqi: numericAqi,
     idx: d.idx,
     stationName,
-    stationGeo: (d.city && d.city.geo) ? d.city.geo : [lat, lon],
+    stationGeo,
     components,
     meteo,
-    dominentpol: d.dominentpol || "pm2_5",
+    dominentpol: d.dominentpol === "pm25" ? "pm2_5" : (d.dominentpol || "pm2_5"),
     time: d.time ? (d.time.iso || d.time.s || null) : null,
-    attributions: Array.isArray(d.attributions) ? d.attributions : [{ name: "WAQI", url: "https://waqi.info" }]
+    attributions: Array.isArray(d.attributions) && d.attributions.length
+      ? d.attributions
+      : [{ name: "World Air Quality Index (WAQI)", url: "https://waqi.info" }]
   };
 }
 
-/**
- * Fetch OpenWeather Air Pollution as a reliable fallback
- */
-async function fetchOwmPollution(owmKey, lat, lon, cityName) {
-  const url = `${OWM_BASE}air_pollution?lat=${lat}&lon=${lon}&appid=${owmKey}`;
-  const res = await fetchWithTimeout(url);
-  if (!res.ok || !res.data || !Array.isArray(res.data.list) || res.data.list.length === 0) {
-    return null;
-  }
-
-  const item = res.data.list[0];
-  const comp = item.components || {};
-
-  const components = {
-    pm2_5: comp.pm2_5 != null ? comp.pm2_5 : 0,
-    pm10:  comp.pm10  != null ? comp.pm10  : 0,
-    co:    comp.co    != null ? comp.co    : 0,
-    no2:   comp.no2   != null ? comp.no2   : 0,
-    so2:   comp.so2   != null ? comp.so2   : 0,
-    o3:    comp.o3    != null ? comp.o3    : 0
-  };
-
-  const { aqi, primary } = calcAqi(components);
-
-  return {
-    aqi: Math.max(10, Math.round(aqi)),
-    idx: `owm_${Math.round(lat * 100)}_${Math.round(lon * 100)}`,
-    stationName: cityName ? `${cityName} Environmental Area` : "Atmospheric Monitoring Area",
-    stationGeo: [lat, lon],
-    components,
-    meteo: {},
-    dominentpol: primary,
-    time: new Date(item.dt * 1000).toISOString(),
-    attributions: [
-      { name: "OpenWeather Air Pollution & US EPA Standards", url: "https://openweathermap.org" }
-    ]
-  };
+function waqiErrorStatus(msg) {
+  return /invalid\s*key/i.test(String(msg)) ? 401 : 502;
 }
 
 module.exports = async function handler(req, res) {
@@ -239,81 +155,104 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const rawToken = process.env.WAQI_API_KEY || process.env.AIRQUALITY_API_KEY;
+  const rawToken = process.env.WAQI_API_KEY;
   const token = typeof rawToken === "string" ? rawToken.trim() : "";
-  const rawOwmKey = process.env.OPENWEATHER_API_KEY;
-  const owmKey = typeof rawOwmKey === "string" && rawOwmKey.trim() !== "your_openweather_key_here" ? rawOwmKey.trim() : "";
-
-  if (!token && !owmKey) {
-    sendJson(res, 500, { error: "Server configuration: No API keys configured (WAQI_API_KEY or OPENWEATHER_API_KEY required)." });
+  if (!token || token === "your_waqi_key_here") {
+    sendJson(res, 500, { error: "Server configuration error: WAQI_API_KEY is missing." });
     return;
   }
 
   const query = getQueryParams(req);
-  const hasLat = query.lat != null && String(query.lat).trim() !== "";
-  const hasLon = query.lon != null && String(query.lon).trim() !== "";
-  const lat = hasLat ? Number(query.lat) : NaN;
-  const lon = hasLon ? Number(query.lon) : NaN;
-  const hasValidCoords = Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
-  const city = String(query.city || query.q || "").trim();
+  const type = String(query.type || "station").trim();
 
   try {
-    let result = null;
+    if (type === "station") {
+      const hasLat = query.lat != null && String(query.lat).trim() !== "";
+      const hasLon = query.lon != null && String(query.lon).trim() !== "";
+      const lat = hasLat ? Number(query.lat) : NaN;
+      const lon = hasLon ? Number(query.lon) : NaN;
 
-    // 1. If key starts with aqi_, it is an XKDR India Air Quality key
-    if (token && token.startsWith("aqi_") && city) {
-      try {
-        result = await fetchXkdr(token, city);
-        // If XKDR data is older than 48 hours or reports an extreme 500 reading, check OpenWeather for live current data
-        if (result && owmKey && hasValidCoords) {
-          const dataAge = Date.now() - (new Date(result.time).getTime() || 0);
-          if (dataAge > 48 * 3600 * 1000 || result.aqi >= 450) {
-            const owmFallback = await fetchOwmPollution(owmKey, lat, lon, city);
-            if (owmFallback && owmFallback.aqi != null) {
-              result = owmFallback;
-            }
-          }
-        }
-      } catch (_) {
-        result = null;
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        sendJson(res, 400, { error: "Valid parameters 'lat' and 'lon' are required for type=station." });
+        return;
       }
-    }
 
-    // 2. Try WAQI station by lat/lon
-    if (!result && token && !token.startsWith("aqi_") && hasValidCoords) {
-      try {
-        result = await fetchWaqi(token, lat, lon);
-      } catch (_) {
-        result = null;
+      const result = await fetchWaqi(`feed/geo:${lat};${lon}/`, token);
+      if (!result.ok) {
+        sendJson(res, result.status, { error: "WAQI API error: " + result.status });
+        return;
       }
-    }
 
-    // 3. Fallback to OpenWeather Air Pollution
-    if (!result && owmKey && hasValidCoords) {
-      try {
-        result = await fetchOwmPollution(owmKey, lat, lon, city);
-      } catch (_) {
-        result = null;
+      const raw = result.data;
+      if (!raw || raw.status !== "ok") {
+        const msg = (raw && raw.data) || "WAQI returned no data for this location.";
+        sendJson(res, waqiErrorStatus(msg), { error: "WAQI API: " + String(msg) });
+        return;
       }
-    }
 
-    // 4. Return result if any provider succeeded
-    if (result && result.aqi != null) {
-      sendJson(res, 200, { status: "ok", data: result }, "s-maxage=300, stale-while-revalidate=60");
+      const normalized = normalizeStation(raw, lat, lon);
+      if (!normalized || normalized.aqi == null) {
+        sendJson(res, 502, { error: "WAQI station returned no active AQI reading for this location." });
+        return;
+      }
+
+      sendJson(res, 200, { status: "ok", data: normalized }, "s-maxage=300, stale-while-revalidate=60");
+    } else if (type === "search") {
+      const city = String(query.city || query.q || "").trim();
+      if (!city) {
+        sendJson(res, 400, { error: "Parameter 'city' or 'q' is required for type=search." });
+        return;
+      }
+
+      const result = await fetchWaqi(`search/?keyword=${encodeURIComponent(city)}`, token);
+      if (!result.ok) {
+        sendJson(res, result.status, { error: "WAQI search error: " + result.status });
+        return;
+      }
+
+      const raw = result.data;
+      if (!raw || raw.status !== "ok") {
+        const msg = (raw && raw.data) || "WAQI search returned no results.";
+        sendJson(res, waqiErrorStatus(msg), { error: "WAQI API: " + String(msg) });
+        return;
+      }
+
+      sendJson(res, 200, { status: "ok", data: raw.data || [] }, "s-maxage=300, stale-while-revalidate=60");
+    } else if (type === "uid") {
+      const uid = String(query.uid || "").trim();
+      if (!uid) {
+        sendJson(res, 400, { error: "Parameter 'uid' is required for type=uid." });
+        return;
+      }
+
+      const result = await fetchWaqi(`feed/@${encodeURIComponent(uid)}/`, token);
+      if (!result.ok) {
+        sendJson(res, result.status, { error: "WAQI API error: " + result.status });
+        return;
+      }
+
+      const raw = result.data;
+      if (!raw || raw.status !== "ok") {
+        const msg = (raw && raw.data) || ("WAQI returned no data for station UID " + uid);
+        sendJson(res, waqiErrorStatus(msg), { error: "WAQI API: " + String(msg) });
+        return;
+      }
+
+      const normalized = normalizeStation(raw);
+      if (!normalized || normalized.aqi == null) {
+        sendJson(res, 502, { error: "Could not parse WAQI station data." });
+        return;
+      }
+
+      sendJson(res, 200, { status: "ok", data: normalized }, "s-maxage=300, stale-while-revalidate=60");
+    } else {
+      sendJson(res, 400, { error: "Unsupported type. Allowed values: station, search, uid." });
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      sendJson(res, 504, { error: "WAQI API request timed out." });
       return;
     }
-
-    // If all providers failed or coordinates missing
-    sendJson(res, 200, {
-      status: "fallback",
-      message: "Live telemetry unavailable from upstream stations. Using calibrated regional estimate.",
-      data: null
-    });
-  } catch (err) {
-    sendJson(res, 200, {
-      status: "fallback",
-      message: "Upstream API timeout or error. Using sample/regional fallback.",
-      data: null
-    });
+    sendJson(res, 502, { error: "Unable to reach WAQI API." });
   }
 };

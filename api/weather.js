@@ -12,9 +12,6 @@ const REQUEST_TIMEOUT_MS = 10000;
 const ENDPOINTS = {
   weather: { url: OWM_DATA_BASE + "weather", kind: "weather" },
   forecast: { url: OWM_DATA_BASE + "forecast", kind: "weather" },
-  air_pollution: { url: OWM_DATA_BASE + "air_pollution", kind: "air" },
-  "air_pollution/history": { url: OWM_DATA_BASE + "air_pollution/history", kind: "air_history" },
-  "air_pollution/forecast": { url: OWM_DATA_BASE + "air_pollution/forecast", kind: "air" },
   "geo/1.0/direct": { url: OWM_GEO_BASE + "direct", kind: "geo_direct" },
   "geo/1.0/reverse": { url: OWM_GEO_BASE + "reverse", kind: "geo_reverse" }
 };
@@ -73,15 +70,6 @@ async function fetchOwm(endpointUrl, params, apiKey) {
   } finally {
     clearTimeout(timer);
   }
-}
-
-async function resolveCityCoords(city, apiKey) {
-  const geo = await fetchOwm(ENDPOINTS["geo/1.0/direct"].url, { q: city, limit: 1 }, apiKey);
-  if (!geo.ok) return { errorStatus: geo.status, error: (geo.data && geo.data.message) || "Geocoding lookup failed." };
-  if (!Array.isArray(geo.data) || geo.data.length === 0) {
-    return { errorStatus: 404, error: "City not found." };
-  }
-  return { lat: geo.data[0].lat, lon: geo.data[0].lon };
 }
 
 module.exports = async function handler(req, res) {
@@ -152,7 +140,7 @@ module.exports = async function handler(req, res) {
       owmParams.lat = coords.lat;
       owmParams.lon = coords.lon;
       owmParams.limit = limit || 1;
-    } else if (target.kind === "weather") {
+    } else {
       if (coords) {
         owmParams.lat = coords.lat;
         owmParams.lon = coords.lon;
@@ -177,39 +165,6 @@ module.exports = async function handler(req, res) {
           return;
         }
         if (cnt != null) owmParams.cnt = cnt;
-      }
-    } else {
-      // Air pollution endpoints only accept lat/lon; resolve city name automatically if provided.
-      if (coords) {
-        owmParams.lat = coords.lat;
-        owmParams.lon = coords.lon;
-      } else if (city) {
-        const resolved = await resolveCityCoords(city, apiKey);
-        if (resolved.error) {
-          sendJson(res, resolved.errorStatus || 502, { error: resolved.error });
-          return;
-        }
-        owmParams.lat = resolved.lat;
-        owmParams.lon = resolved.lon;
-      } else {
-        sendJson(res, 400, { error: "Provide either 'city'/'q' or both 'lat' and 'lon'." });
-        return;
-      }
-
-      if (target.kind === "air_history") {
-        const nowSec = Math.floor(Date.now() / 1000);
-        const start = parseIntInRange(query.start, 0, Number.MAX_SAFE_INTEGER);
-        const end = parseIntInRange(query.end, 0, Number.MAX_SAFE_INTEGER);
-        if (Number.isNaN(start) || Number.isNaN(end)) {
-          sendJson(res, 400, { error: "Parameters 'start' and 'end' must be valid Unix timestamps." });
-          return;
-        }
-        owmParams.start = start != null ? start : nowSec - 26 * 3600;
-        owmParams.end = end != null ? end : nowSec;
-        if (owmParams.start > owmParams.end) {
-          sendJson(res, 400, { error: "Parameter 'start' must be less than or equal to 'end'." });
-          return;
-        }
       }
     }
 

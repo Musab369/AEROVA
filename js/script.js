@@ -278,11 +278,14 @@
     }
 
     if (!res.ok) {
-      return null;
+      if (res.status === 404 && !(data && data.error)) {
+        throw new ApiError("Backend /api/airquality not found (use 'vercel dev' locally or deploy to Vercel).");
+      }
+      throw new ApiError((data && data.error) || "WAQI air quality API error (" + res.status + ").");
     }
 
     if (!data || data.status !== "ok" || !data.data) {
-      return null;
+      throw new ApiError((data && data.error) || "WAQI returned no air quality data for this location.");
     }
     return data.data; // the normalized station object
   }
@@ -290,66 +293,17 @@
     const coords = { lat: city.lat, lon: city.lon };
     const nowSec = Math.floor(Date.now() / 1000);
 
-    // ── Fetch weather (OpenWeather) and air quality in parallel ──
-    const [wx, wxFc, stationAqi] = await Promise.all([
+    // ── Fetch weather (OpenWeather) and air quality (WAQI) in parallel ──
+    const [wx, wxFc, waqiData] = await Promise.all([
       owm("weather", Object.assign({ units: "metric" }, coords)),
       owm("forecast", Object.assign({ units: "metric", cnt: 24 }, coords)).catch(() => null),
-      waqiFetch({ type: "station", lat: coords.lat, lon: coords.lon, city: city.city }).catch((err) => {
-        console.warn("Station air quality fetch failed:", err);
-        return null;
-      })
+      waqiFetch({ type: "station", lat: coords.lat, lon: coords.lon })
     ]);
 
-    let waqiData = stationAqi;
-    let aqiProvider = null;
-    if (waqiData && waqiData.aqi != null) {
-      const attrName = (waqiData.attributions && waqiData.attributions[0] && waqiData.attributions[0].name) || "";
-      if (/XKDR|CPCB/i.test(attrName)) aqiProvider = "Live · CPCB";
-      else if (/OpenWeather/i.test(attrName)) aqiProvider = "Live · OpenWeather";
-      else aqiProvider = "Live · WAQI Station";
-    }
-
-    // ── Fallback to OpenWeather Air Pollution if station telemetry unavailable ──
     if (!waqiData || waqiData.aqi == null) {
-      try {
-        const owmPollution = await owm("air_pollution", coords);
-        if (owmPollution && Array.isArray(owmPollution.list) && owmPollution.list.length > 0) {
-          const item = owmPollution.list[0];
-          const c = item.components || {};
-          const calcOwm = computeAqi(c);
-          aqiProvider = "Live · OpenWeather";
-          waqiData = {
-            aqi: calcOwm.aqi,
-            stationName: `${city.city} Environmental Area (OpenWeather)`,
-            components: {
-              pm2_5: c.pm2_5 || 0,
-              pm10:  c.pm10  || 0,
-              co:    c.co    || 0,
-              no2:   c.no2   || 0,
-              so2:   c.so2   || 0,
-              o3:    c.o3    || 0
-            },
-            time: new Date(item.dt * 1000).toISOString(),
-            attributions: [{ name: "OpenWeather Air Pollution & EPA", url: "https://openweathermap.org" }]
-          };
-        }
-      } catch (err) {
-        console.warn("OpenWeather pollution fallback error:", err);
-      }
+      throw new ApiError("WAQI returned no air quality data for this location.");
     }
-
-    if (!waqiData || waqiData.aqi == null) {
-      // Calibrated regional estimate based on city profile if both upstream APIs fail
-      const sample = buildSample(city);
-      aqiProvider = "Live Weather · Est. AQI";
-      waqiData = {
-        aqi: sample.aqi,
-        stationName: `${city.city} Regional Monitoring`,
-        components: sample.components,
-        time: new Date().toISOString(),
-        attributions: [{ name: "AEROVA Calibrated Environmental Model", url: "#" }]
-      };
-    }
+    const aqiProvider = "Live · WAQI Station";
 
     // All components are maintained in standard µg/m³
     const wc = waqiData.components || {};
@@ -424,9 +378,8 @@
       sunsetStr = String((sh + 11) % 12 + 1).padStart(2, "0") + ":" + String(sm).padStart(2, "0") + " " + (sh >= 12 ? "PM" : "AM");
     }
 
-    // ── Use WAQI meteorological data to supplement weather where OWM is missing ──
-    const meteo = waqiData.meteo || {};
-    const safeBaseTemp = main.temp != null ? main.temp : (meteo.temp != null ? meteo.temp : 25);
+    // ── Weather strictly from OpenWeather (wx / wxFc) ──
+    const safeBaseTemp = main.temp != null ? main.temp : 25;
     const parsedTime = waqiData.time ? new Date(waqiData.time) : null;
     const updatedAt = parsedTime && !Number.isNaN(parsedTime.getTime())
       ? parsedTime
@@ -434,7 +387,7 @@
 
     return {
       source: "live",
-      aqiProvider: aqiProvider || "Live · OpenWeather",
+      aqiProvider: aqiProvider || "Live · WAQI Station",
       tz: tzOffset,
       updated: updatedAt,
       aqi: effectiveAqi,
@@ -444,13 +397,13 @@
       waqiStation: waqiData.stationName || null,
       waqiAttributions: waqiData.attributions || [],
       weather: {
-        temp:     main.temp    != null ? main.temp    : meteo.temp,
+        temp:     main.temp    != null ? main.temp    : null,
         feels:    main.feels_like != null ? main.feels_like : null,
-        humidity: main.humidity != null ? main.humidity : meteo.humidity,
-        pressure: main.pressure || meteo.pressure || 1013,
+        humidity: main.humidity != null ? main.humidity : null,
+        pressure: main.pressure || 1013,
         tempMin:  main.temp_min != null ? main.temp_min : (main.temp != null ? main.temp - 5 : null),
         tempMax:  main.temp_max != null ? main.temp_max : (main.temp != null ? main.temp + 4 : null),
-        wind: (wx.wind && wx.wind.speed != null ? wx.wind.speed : (meteo.wind || 0)) * (wx.wind ? 3.6 : 1),
+        wind: wx.wind && wx.wind.speed != null ? wx.wind.speed * 3.6 : null,
         visibility: wx.visibility != null ? wx.visibility / 1000 : null,
         rainChance,
         sunriseStr, sunsetStr,
@@ -702,7 +655,7 @@
 
   /* ---- Source labels ---- */
   function liveSourceLabel() {
-    return (state.data && state.data.aqiProvider) || "Live · OpenWeather";
+    return (state.data && state.data.aqiProvider) || "Live · WAQI Station";
   }
 
   function renderTags() {
@@ -732,11 +685,11 @@
 
     // Sidebar note + footer
     $("#demoNote").classList.toggle("demo-note--live", live);
-    $("#demoNoteText").textContent = state.loading ? "Connecting to OpenWeather…" : live
-      ? "Live data connected (" + liveSourceLabel() + "). Recommendations and chat replies are rule-based, not AI."
+    $("#demoNoteText").textContent = state.loading ? "Connecting to OpenWeather & WAQI…" : live
+      ? "Live data connected (WAQI air quality & OpenWeather weather). Recommendations and chat replies are rule-based, not AI."
       : "Live data unavailable. Showing sample data, not real measurements.";
     $("#footNote").textContent = live
-      ? "Air quality and weather: " + liveSourceLabel() + " & OpenWeather. AQI is calculated from pollutant concentrations using the US EPA formula. Recommendations, planner and chat replies are rule-based, not an AI model, and are not medical advice."
+      ? "Air quality: WAQI monitoring stations · Weather: OpenWeather. AQI is calculated from pollutant concentrations using the US EPA formula. Recommendations, planner and chat replies are rule-based, not an AI model, and are not medical advice."
       : "Live data could not be loaded, so readings, alerts, recommendations and chat replies are sample content, not live data or medical advice.";
 
     // Recommendation / planner labels

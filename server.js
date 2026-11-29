@@ -118,9 +118,10 @@ http.createServer(async (req, res) => {
     console.log("     https://home.openweathermap.org/api_keys");
     console.log("");
   }
-  if (!process.env.WAQI_API_KEY && !process.env.AIRQUALITY_API_KEY) {
+  if (!process.env.WAQI_API_KEY) {
     console.log("  ⚠️  WAQI_API_KEY is not set in .env.local");
-    console.log("     Air quality station data will fall back to OpenWeather.");
+    console.log("     Air quality data will NOT load. Get a free WAQI token at:");
+    console.log("     https://aqicn.org/data-platform/token/");
     console.log("");
   }
 });
