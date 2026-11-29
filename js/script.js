@@ -289,6 +289,17 @@
     }
     return data.data; // the normalized station object
   }
+
+  async function cpcbCityStations(city) {
+    const query = new URLSearchParams({ type: "city", city });
+    const response = await fetch("/api/airquality?" + query.toString());
+    const body = await response.json().catch(() => null);
+    if (!response.ok || !body || body.status !== "ok") {
+      throw new ApiError((body && body.error) || "Could not load air quality stations for this city.");
+    }
+    return Array.isArray(body.data) ? body.data : [];
+  }
+
   async function fetchLive(city) {
     const coords = { lat: city.lat, lon: city.lon };
     const nowSec = Math.floor(Date.now() / 1000);
@@ -1370,7 +1381,7 @@
     const suggested = $$("li", list).map(cityFromItem);
     let recentCities = loadRecentCities();
     state.city = loadSavedCity() || suggested[0];
-    $("#locationLabel").textContent = state.city.city;
+    $("#locationLabel").textContent = state.city.stationName || state.city.city;
     $("#locCity").textContent = state.city.city;
     $("#locCountry").textContent = state.city.country;
     $("#locRegion").textContent = state.city.region;
@@ -1387,8 +1398,10 @@
         li.tabIndex = 0;
         li.setAttribute("aria-selected", String(sameCity(c, state.city)));
         const box = el("span", "loc-item");
-        const sub = [c.region && c.region !== c.country ? c.region : "", c.country].filter(Boolean).join(", ");
-        box.append(el("strong", "", c.city), el("small", "", sub));
+        const sub = c.stationName
+          ? ["CPCB station", c.aqi != null ? "AQI " + c.aqi : "", c.city, c.region, c.country].filter(Boolean).join(" · ")
+          : [c.region && c.region !== c.country ? c.region : "", c.country].filter(Boolean).join(", ");
+        box.append(el("strong", "", c.stationName || c.city), el("small", "", sub));
         li.append(box);
         li._city = c;
         targetList.append(li);
@@ -1410,7 +1423,7 @@
 
     function addRecentCity(city) {
       if (!isValidCity(city) || city.tracked) return;
-      const clean = { city: city.city, country: city.country, region: city.region, lat: city.lat, lon: city.lon };
+      const clean = { city: city.city, country: city.country, region: city.region, lat: city.lat, lon: city.lon, stationName: city.stationName, aqi: city.aqi };
       recentCities = [clean].concat(recentCities.filter((c) => !sameCity(c, clean))).slice(0, MAX_RECENT);
       saveRecentCities(recentCities);
     }
@@ -1437,7 +1450,7 @@
       state.city = city;
       saveCity(city); // Always persist to localStorage
 
-      $("#locationLabel").textContent = city.city;
+      $("#locationLabel").textContent = city.stationName || city.city;
       closeDropdowns();
 
       try {
@@ -1467,8 +1480,27 @@
           showEmpty("No cities found for “" + q + "”. Check the spelling or add the country, e.g. “Pune, IN”.");
           return [];
         }
-        renderList(cities, "Search results");
-        return cities;
+        const stationRecommendations = [];
+        const indianCities = cities.filter((city) => city.country.toLowerCase() === "india");
+        const stationLists = await Promise.all(indianCities.map((city) => cpcbCityStations(city.city).catch(() => [])));
+        if (seq !== searchSeq) return null;
+        stationLists.forEach((stations, index) => {
+          const city = indianCities[index];
+          stations.forEach((station) => {
+            stationRecommendations.push({
+              city: station.city || city.city,
+              country: "India",
+              region: station.state || city.region,
+              lat: station.latitude,
+              lon: station.longitude,
+              stationName: station.station,
+              aqi: station.aqi
+            });
+          });
+        });
+        const results = stationRecommendations.concat(cities);
+        renderList(results, stationRecommendations.length ? "Air quality stations & cities" : "Search results");
+        return results;
       } catch (err) {
         if (seq !== searchSeq) return null;
         heading.textContent = "Search results";

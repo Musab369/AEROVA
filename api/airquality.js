@@ -12,6 +12,7 @@
  */
 
 const WAQI_BASE = "https://api.waqi.info/";
+const CPCB_BASE = "https://api.dharun.dev/v1/air-quality";
 const REQUEST_TIMEOUT_MS = 10000;
 
 // US EPA AQI breakpoints [conc_low, conc_high, aqi_low, aqi_high]
@@ -93,6 +94,22 @@ async function fetchWaqi(endpointPath, token) {
   }
 }
 
+async function fetchCpcbCity(city) {
+  const url = new URL(CPCB_BASE);
+  url.searchParams.set("city", city);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    const text = await response.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (_) { data = null; }
+    return { ok: response.ok, status: response.status, data };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function normalizeStation(raw, fallbackLat, fallbackLon) {
   const d = raw && raw.data;
   if (!d || typeof d !== "object") return null;
@@ -155,15 +172,51 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  const query = getQueryParams(req);
+  const type = String(query.type || "station").trim();
+
+  if (type === "city") {
+    const city = String(query.city || query.q || "").trim();
+    if (!city || city.length > 100) {
+      sendJson(res, 400, { error: "Parameter 'city' is required and must be at most 100 characters." });
+      return;
+    }
+    try {
+      const result = await fetchCpcbCity(city);
+      if (!result.ok) {
+        sendJson(res, result.status, { error: "CPCB air quality API returned status " + result.status + "." });
+        return;
+      }
+      const stations = result.data && Array.isArray(result.data.data) ? result.data.data : [];
+      const normalized = stations.filter((station) => station && typeof station.station === "string")
+        .map((station) => ({
+          station: station.station,
+          city: station.city || city,
+          state: station.state || "",
+          latitude: Number(station.latitude),
+          longitude: Number(station.longitude),
+          aqi: Number.isFinite(Number(station.aqi)) ? Number(station.aqi) : null,
+          category: station.category || "",
+          updated: station.updated || ""
+        }))
+        .filter((station) => Number.isFinite(station.latitude) && Number.isFinite(station.longitude));
+      sendJson(res, 200, { status: "ok", data: normalized }, "s-maxage=300, stale-while-revalidate=60");
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        sendJson(res, 504, { error: "CPCB air quality request timed out." });
+        return;
+      }
+      sendJson(res, 502, { error: "Unable to reach CPCB air quality service." });
+    }
+    return;
+  }
+
   const rawToken = process.env.WAQI_API_KEY;
   const token = typeof rawToken === "string" ? rawToken.trim() : "";
   if (!token || token === "your_waqi_key_here") {
     sendJson(res, 500, { error: "Server configuration error: WAQI_API_KEY is missing." });
     return;
   }
-
-  const query = getQueryParams(req);
-  const type = String(query.type || "station").trim();
 
   try {
     if (type === "station") {
