@@ -116,7 +116,7 @@
         "<p>Top recommendations to keep indoor air clean:</p><ul><li><strong>Keep windows closed</strong> during rush hours or smog spikes.</li><li><strong>Run an indoor air purifier</strong> equipped with a genuine HEPA filter.</li><li><strong>Avoid indoor combustion</strong> such as incense sticks, unventilated candles, or frying without an exhaust fan.</li><li><strong>Damp-mop surfaces</strong> to capture settled fine particulate matter rather than dry sweeping.</li></ul>"
     },
     {
-      match: /aqi\s*\d+|what does.*aqi|aqi mean|what is.*aqi|current aqi/i,
+      match: /aqi\s*\d+|what does.*aqi|aqi mean|what is.*aqi|current aqi|current pollution levels/i,
       html: () => {
         const b = bandFor(context.aqi);
         return `<p>An Air Quality Index (AQI) of <strong>${context.aqi}</strong> indicates the <strong>${b.label}</strong> category.</p><p>${b.health}</p><p>Primary atmospheric concern: <strong>${context.mainPollutant}</strong>.</p>`;
@@ -167,11 +167,13 @@
     const sub = $("#assistantCitySub");
     const modeLabel = context.source === "live" ? "live telemetry" : "cached sample metrics";
     if (sub && context.city) {
-      sub.textContent = `Connected to ${modeLabel} for ${context.city} (Current AQI: ${context.aqi})`;
+      sub.textContent = `${modeLabel} · ${context.city} · Current AQI ${context.aqi}`;
     }
+    const connection = $("#assistantConnection");
+    if (connection) connection.textContent = `Connected · ${modeLabel} · ${context.city}`;
     const sug = $("#suggestAqi");
     if (sug) {
-      const q = `What does AQI ${context.aqi} mean?`;
+      const q = `What are the current pollution levels in ${context.city}? (AQI ${context.aqi})`;
       sug.textContent = q;
       sug.dataset.q = q;
     }
@@ -223,6 +225,9 @@
       const q = text.trim();
       if (!q || busy) return;
       busy = true;
+      const wrapper = log.closest(".assistant-card-wrap");
+      wrapper?.classList.remove("is-welcome");
+      log.closest(".chat")?.classList.remove("is-welcome");
       addMessage("user", q, false);
       input.value = "";
       reply(q);

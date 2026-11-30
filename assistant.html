@@ -13,44 +13,45 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230b6e78'/%3E%3Cstop offset='1' stop-color='%23249ba5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M8 21c4 0 5-3 8-3s4 3 8 3M8 15c4 0 5-3 8-3s4 3 8 3' stroke='%23ffffff' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    /* Specific styles for standalone Assistant Page */
     .assistant-page {
-      min-height: 100vh;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       background: var(--bg-0);
       color: var(--text);
+      overflow: hidden;
     }
     .assistant-header {
-      display: flex;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
-      justify-content: space-between;
-      padding: 1rem 1.75rem;
+      gap: 1rem;
+      padding: 0.85rem clamp(1rem, 3vw, 2rem);
       background: var(--surface);
       border-bottom: 1px solid var(--line);
       position: sticky;
       top: 0;
       z-index: 50;
-      backdrop-filter: blur(14px);
-    }
-    .assistant-header__left {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
     }
     .assistant-back-btn {
       display: inline-flex;
       align-items: center;
+      justify-self: start;
       gap: 0.5rem;
-      padding: 0.5rem 0.9rem;
-      border-radius: var(--r-md);
+      min-height: 42px;
+      padding: 0.5rem 0.8rem;
+      border-radius: 12px;
       background: var(--surface-2);
       border: 1px solid var(--line);
       color: var(--text);
       text-decoration: none;
       font-size: 0.88rem;
       font-weight: 600;
-      transition: all 0.2s ease;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
     }
     .assistant-back-btn:hover {
       background: rgba(6, 182, 212, 0.1);
@@ -59,70 +60,204 @@
       transform: translateX(-2px);
     }
     .assistant-header__title-group {
+      min-width: 0;
       display: flex;
       flex-direction: column;
+      gap: 3px;
     }
     .assistant-header__title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin: 0;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.7rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.25;
     }
     .assistant-header__sub {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-mute);
       margin: 0;
+      overflow-wrap: anywhere;
     }
     .assistant-main {
       flex: 1;
-      max-width: 960px;
+      min-height: 0;
+      max-width: 1120px;
       width: 100%;
-      margin: 2rem auto;
-      padding: 0 1.25rem 2.5rem;
+      margin: 0 auto;
+      padding: clamp(12px, 2.5vh, 24px) clamp(12px, 2.5vw, 28px);
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
     }
     .assistant-card-wrap {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
     }
+    .assistant-card-wrap.is-welcome { justify-content: center; }
     .assistant-card-wrap .chat.card {
       flex: 1;
-      min-height: 580px;
+      min-height: min(700px, calc(100dvh - 132px));
+      width: 100%;
+      max-width: none;
+      margin: 0;
       border-radius: var(--r-lg);
       box-shadow: var(--shadow);
     }
+    .assistant-card-wrap.is-welcome .chat.card {
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+    .assistant-card-wrap.is-welcome .chat__log {
+      flex: none;
+      min-height: 0;
+      height: auto;
+      max-height: none;
+    }
     .assistant-card-wrap .chat__log {
-      height: 480px;
-      max-height: calc(100vh - 340px);
+      flex: 1;
+      min-height: 0;
+      height: auto;
+      max-height: none;
+      padding: clamp(16px, 2.5vw, 28px);
+      gap: 16px;
+    }
+    .assistant-card-wrap .msg {
+      max-width: min(92%, 820px);
+    }
+    .assistant-card-wrap .msg__bubble {
+      padding: 14px 18px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .assistant-card-wrap .chat__bar {
+      padding: 13px clamp(14px, 2.5vw, 24px);
+      gap: 12px;
+    }
+    .assistant-card-wrap .chat__bar > div {
+      min-width: 0;
+    }
+    .assistant-card-wrap .chat__bar strong {
+      display: block;
+      font-size: 0.94rem;
+      line-height: 1.35;
+    }
+    .assistant-card-wrap .chat__bar small {
+      margin-top: 3px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+    .assistant-card-wrap .chat__bar .status-dot {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
     }
     .assistant-agent-badge {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.3rem 0.75rem;
+      gap: 0.45rem;
+      padding: 0.3rem 0.65rem;
       border-radius: 999px;
-      background: rgba(6, 182, 212, 0.12);
-      border: 1px solid rgba(6, 182, 212, 0.3);
-      color: var(--cyan);
-      font-size: 0.75rem;
+      background: rgba(11, 110, 120, 0.08);
+      border: 1px solid rgba(11, 110, 120, 0.18);
+      color: var(--emerald);
+      font-size: 0.7rem;
       font-weight: 600;
+      white-space: nowrap;
     }
-    @media (max-width: 768px) {
+    .assistant-agent-badge .status-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+    }
+    .assistant-header__right {
+      display: flex;
+      align-items: center;
+    }
+    .assistant-card-wrap .chat__suggest {
+      gap: 8px;
+      padding: 0 clamp(14px, 2.5vw, 24px) 12px;
+    }
+    .assistant-card-wrap .suggest {
+      min-height: 38px;
+      max-width: 100%;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      line-height: 1.35;
+      text-align: left;
+      white-space: normal;
+    }
+    .assistant-card-wrap .chat__form {
+      align-items: center;
+      padding: 12px clamp(14px, 2.5vw, 24px) max(14px, env(safe-area-inset-bottom));
+      gap: 10px;
+    }
+    .assistant-card-wrap .chat__input {
+      min-height: 50px;
+      border-radius: 16px;
+    }
+    .assistant-card-wrap .btn--send {
+      min-width: 106px;
+      min-height: 48px;
+      border-radius: 14px;
+    }
+    @media (max-width: 700px) {
       .assistant-header {
-        padding: 0.85rem 1rem;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 12px;
+        padding: 10px 14px;
       }
-      .assistant-main {
-        margin: 1rem auto;
-        padding: 0 0.85rem 1.5rem;
+      .assistant-header__title-group { grid-column: 1; grid-row: 1; }
+      .assistant-header__right { grid-column: 2; grid-row: 1; }
+      .assistant-back-btn { grid-column: 1; grid-row: 2; min-height: 38px; }
+      .assistant-header__sub { font-size: 0.7rem; }
+      .assistant-main { padding: 10px 10px max(10px, env(safe-area-inset-bottom)); }
+      .assistant-card-wrap.is-welcome { justify-content: stretch; }
+      .assistant-card-wrap.is-welcome .chat.card {
+        flex: 1;
+        min-height: max(420px, calc(100dvh - 150px));
       }
-      .assistant-card-wrap .chat__log {
-        height: 380px;
+      .assistant-card-wrap.is-welcome .chat__log {
+        flex: 1;
+        min-height: 0;
+        height: auto;
+        justify-content: flex-end;
       }
+      .assistant-card-wrap .chat.card {
+        min-height: max(420px, calc(100dvh - 150px));
+        border-radius: 18px;
+      }
+      .assistant-card-wrap .chat__log { padding: 14px 12px; }
+      .assistant-card-wrap .msg { max-width: 100%; gap: 8px; }
+      .assistant-card-wrap .msg__avatar { width: 30px; height: 30px; border-radius: 10px; }
+      .assistant-card-wrap .msg__bubble { padding: 11px 13px; font-size: 14px; }
+      .assistant-card-wrap .chat__suggest { padding: 0 12px 10px; gap: 6px; }
+      .assistant-card-wrap .suggest { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+      .assistant-card-wrap .chat__form { padding: 10px 12px max(12px, env(safe-area-inset-bottom)); gap: 8px; }
+      .assistant-card-wrap .chat__input { min-height: 46px; padding: 0 13px; }
+      .assistant-card-wrap .btn--send { min-width: 48px; width: 48px; min-height: 46px; padding: 0; }
+      .assistant-card-wrap .btn--send span { display: none; }
+    }
+    @media (max-width: 380px) {
+      .assistant-header { padding-inline: 11px; }
+      .assistant-agent-badge { padding-inline: 8px; font-size: 0.65rem; }
+      .assistant-card-wrap .chat__bar { padding-inline: 12px; }
+      .assistant-card-wrap .chat__bar strong { font-size: 0.86rem; }
+      .assistant-card-wrap .chat__bar small { font-size: 0.7rem; }
+    }
+    @media (max-height: 560px) {
+      .assistant-page {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+      .assistant-main { flex: none; }
+      .assistant-card-wrap .chat.card { min-height: 420px; }
     }
   </style>
 </head>
@@ -142,18 +277,16 @@
   </svg>
 
   <header class="assistant-header">
-    <div class="assistant-header__left">
-      <a href="index.html" class="assistant-back-btn" aria-label="Back to AEROVA Dashboard">
-        <svg class="icon" style="width:1.1rem;height:1.1rem;"><use href="#i-arrow-left"/></svg>
-        <span>Back to Dashboard</span>
-      </a>
-      <div class="assistant-header__title-group">
-        <h1 class="assistant-header__title">
-          <span>AEROVA Agent</span>
-          <span class="assistant-agent-badge"><span class="status-dot"></span> Live Assistant</span>
-        </h1>
-        <p class="assistant-header__sub" id="assistantCitySub">Query environmental intelligence, AQI guidance, and weather precautions</p>
-      </div>
+    <a href="index.html" class="assistant-back-btn" aria-label="Back to AEROVA Dashboard">
+      <svg class="icon" style="width:1.1rem;height:1.1rem;"><use href="#i-arrow-left"/></svg>
+      <span>Back to Dashboard</span>
+    </a>
+    <div class="assistant-header__title-group">
+      <h1 class="assistant-header__title">
+        <span>AEROVA Agent</span>
+        <span class="assistant-agent-badge"><span class="status-dot"></span> Live Assistant</span>
+      </h1>
+      <p class="assistant-header__sub" id="assistantCitySub">Connecting to city metrics…</p>
     </div>
     <div class="assistant-header__right">
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme">
@@ -163,13 +296,13 @@
   </header>
 
   <main class="assistant-main">
-    <div class="assistant-card-wrap">
-      <div class="chat card">
+    <div class="assistant-card-wrap is-welcome">
+      <div class="chat card is-welcome">
         <div class="chat__bar">
           <span class="bot-avatar" aria-hidden="true"><svg class="icon"><use href="#i-logo"/></svg></span>
           <div>
             <strong>AEROVA Environmental Intelligence Agent</strong>
-            <small><span class="status-dot"></span>Active · Connected to local atmospheric metrics</small>
+            <small><span class="status-dot"></span><span id="assistantConnection">Connecting to atmospheric metrics…</span></small>
           </div>
         </div>
 
@@ -178,9 +311,8 @@
         <div class="chat__suggest" id="chatSuggest" aria-label="Suggested questions">
           <button type="button" class="suggest" data-q="Is it safe to go outside today?">Is it safe to go outside today?</button>
           <button type="button" class="suggest" data-q="How can I improve indoor air quality?">How can I improve indoor air quality?</button>
-          <button type="button" class="suggest" id="suggestAqi" data-q="What does the current AQI mean?">What does current AQI mean?</button>
-          <button type="button" class="suggest" data-q="What mask should I wear?">What mask should I wear?</button>
-          <button type="button" class="suggest" data-q="Can I exercise outside today?">Can I exercise outside today?</button>
+          <button type="button" class="suggest" id="suggestAqi" data-q="What are the current pollution levels?">What are the current pollution levels?</button>
+          <button type="button" class="suggest" data-q="What precautions should I take today?">What precautions should I take today?</button>
         </div>
 
         <form class="chat__form" id="chatForm" autocomplete="off">
