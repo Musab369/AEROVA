@@ -1254,14 +1254,14 @@
     const closeBtn = $("#menuClose");
     const mq = window.matchMedia("(max-width: 960px)");
 
-    function setMenu(open) {
+    function setMenu(open, restoreFocus = true) {
       const wasOpen = sidebar.classList.contains("is-open");
       sidebar.classList.toggle("is-open", open);
       scrim.hidden = !open;
       document.body.classList.toggle("menu-open", open);
       toggle.setAttribute("aria-expanded", String(open));
       if (mq.matches) sidebar.toggleAttribute("inert", !open);
-      if (open) closeBtn.focus(); else if (mq.matches && wasOpen) toggle.focus();
+      if (open) closeBtn.focus(); else if (mq.matches && wasOpen && restoreFocus) toggle.focus({ preventScroll: true });
     }
 
     function syncInert() {
@@ -1295,10 +1295,19 @@
         const target = id && id.startsWith("#") ? $(id) : null;
         if (!target) return;
         e.preventDefault();
-        target.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+        const scrollToTarget = () => target.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start"
+        });
+        const mobileMenuOpen = mq.matches && sidebar.classList.contains("is-open");
+        if (mobileMenuOpen) {
+          setMenu(false);
+          requestAnimationFrame(scrollToTarget);
+        } else {
+          scrollToTarget();
+        }
         history.replaceState(null, "", id);
         setActive(id.slice(1));
-        if (sidebar.classList.contains("is-open")) setMenu(false);
       });
     });
 
