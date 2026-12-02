@@ -804,12 +804,12 @@
     const aqiBadge = $("#aqiMainStatus");
     if (aqiBadge) {
       aqiBadge.dataset.status = state.aqiStatus;
-      aqiBadge.childNodes[1].textContent = " " + statusLabel("aqi");
+      aqiBadge.querySelector(".aqi-status-text").textContent = statusLabel("aqi");
       aqiBadge.querySelector(".live-dot").hidden = !isLive();
     }
     const heroAqiBadge = $("#aqiLiveBadge");
     if (heroAqiBadge) {
-      heroAqiBadge.childNodes[1].textContent = " " + statusLabel("aqi");
+      heroAqiBadge.querySelector(".aqi-status-text").textContent = statusLabel("aqi");
       heroAqiBadge.classList.toggle("is-live", isLive());
       const pulse = heroAqiBadge.querySelector(".pulse-ring");
       if (pulse) pulse.hidden = !isLive();
