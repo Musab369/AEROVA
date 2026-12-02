@@ -3,10 +3,9 @@
    Vanilla JavaScript · OpenWeather weather and CPCB air quality
 
    Data flow
-   1. Page loads with clearly-labelled SAMPLE data.
-   2. It requests weather from OpenWeather and station AQI from CPCB.
-   3. On success the dashboard shows both live sources.
-      On failure the page stays on sample data and says why.
+   1. The dashboard shows a loading state while live requests are pending.
+   2. Weather and CPCB air quality are requested and validated independently.
+   3. Failed sources use labelled sample data only when no successful reading exists.
 
    Recommendations, planner and chat are RULE-BASED (no AI model).
    ========================================================= */
@@ -16,6 +15,7 @@
   document.documentElement.classList.add("js");
 
   const CFG = window.AEROVA_CONFIG || {};
+  const DATA_STATE = window.AEROVA_DATA_STATE;
   const HOUR = 3600 * 1000;
 
   /* ---------------------------------------------------------
@@ -98,10 +98,22 @@
      2. STATE & HELPERS
      --------------------------------------------------------- */
   const state = {
-    data: null,            // current dataset (live or sample)
+    data: null,            // composed view model for the dashboard
     city: null,            // { city, country, region, lat, lon }
     loading: true,
+    initialLoading: true,
+    contentLoading: true,
+    dataKey: "",
+    weatherStatus: "loading",
+    aqiStatus: "loading",
+    weatherData: null,
+    aqiData: null,
+    weatherUpdatedAt: null,
+    aqiUpdatedAt: null,
+    weatherError: "",
+    aqiError: "",
     seq: 0,                // guards against out-of-order responses
+    inFlightKey: "",
     shownAqi: 0,
     readNotifs: new Set(),
     chart: { range: 24 },
@@ -128,7 +140,18 @@
     return AQI_BANDS.find((b) => aqi <= b.max) || AQI_BANDS[AQI_BANDS.length - 1];
   }
   function statusFor(sub) { return sub == null ? "unavailable" : sub <= 50 ? "good" : sub <= 100 ? "moderate" : "high"; }
-  function isLive() { return state.data && state.data.source === "live"; }
+  function isLive() { return state.aqiStatus === "live" && !!state.aqiData; }
+  function isWeatherLive() { return state.weatherStatus === "live" && !!state.weatherData; }
+  function aqiValueLabel() {
+    if (state.aqiStatus === "live") return "Live";
+    if (state.aqiData) return "Last successful reading";
+    return "Sample data";
+  }
+  function formatLocalDateTime(date) {
+    return date instanceof Date && !Number.isNaN(date.getTime())
+      ? date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+      : "No successful update yet";
+  }
 
   function iconSvg(id) { return '<svg class="icon" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
 
@@ -201,6 +224,10 @@
      --------------------------------------------------------- */
   class ApiError extends Error {}
 
+  function isFiniteNumber(value) {
+    return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+  }
+
   async function owm(path, params = {}) {
     if (window.location.protocol === "file:") {
       throw new ApiError("Live backend requires serving via Vercel ('vercel dev' or deployed URL), not file://.");
@@ -220,6 +247,7 @@
     try {
       res = await fetch("/api/weather?" + query.toString(), {
         method: "GET",
+        cache: "no-store",
         signal: ctrl.signal
       });
     } catch (e) {
@@ -265,6 +293,7 @@
     try {
       res = await fetch("/api/airquality?" + query.toString(), {
         method: "GET",
+        cache: "no-store",
         signal: ctrl.signal
       });
     } catch (e) {
@@ -288,7 +317,7 @@
       throw new ApiError((data && data.error) || "Air quality API error (" + res.status + ").");
     }
 
-    if (!data || data.status !== "ok" || !data.data) {
+    if (!data || data.status !== "ok" || !Array.isArray(data.data)) {
       throw new ApiError((data && data.error) || "No air quality station data was returned for this location.");
     }
     return data.data;
@@ -300,87 +329,37 @@
     return airQualityFetch(params);
   }
 
-  async function fetchLive(city) {
-    if (!city.stationName && city.country && city.country !== "India") {
-      throw new ApiError("Live CPCB station data is available for locations in India.");
-    }
+  async function fetchWeatherData(city) {
     const coords = { lat: city.lat, lon: city.lon };
-    const nowSec = Math.floor(Date.now() / 1000);
-
-    // ── Fetch weather from OpenWeather and the selected CPCB air station ──
-    const stationRequest = city.stationName
-      ? airQualityFetch({ type: "station", city: city.city, station: city.stationName })
-      : airQualityFetch({ type: "station", lat: coords.lat, lon: coords.lon });
-    const [wx, wxFc, stationResults] = await Promise.all([
+    const [wx, wxFc] = await Promise.all([
       owm("weather", Object.assign({ units: "metric" }, coords)),
-      owm("forecast", Object.assign({ units: "metric", cnt: 24 }, coords)).catch(() => null),
-      stationRequest
+      owm("forecast", Object.assign({ units: "metric", cnt: 24 }, coords)).catch(() => null)
     ]);
-
-    const station = (stationResults || []).find((item) => !city.stationName || item.station.toLowerCase() === city.stationName.toLowerCase()) || stationResults[0];
-    if (!station || station.aqi == null) {
-      throw new ApiError("No CPCB air quality station was found for this location.");
-    }
-    const pollutantKeys = { pm2_5: "PM25", pm10: "PM10", no2: "NO2", so2: "SO2", co: "CO", o3: "OZONE" };
-    const subs = {};
-    POLLUTANTS.forEach((pollutant) => {
-      const value = station.pollutants && Number(station.pollutants[pollutantKeys[pollutant.key]]);
-      subs[pollutant.key] = Number.isFinite(value) ? value : null;
-    });
-    const primaryKey = String(station.main_pollutant || "").toUpperCase().replace(".", "");
-    const primary = Object.keys(pollutantKeys).find((key) => pollutantKeys[key] === primaryKey)
-      || POLLUTANTS.reduce((best, pollutant) => subs[pollutant.key] > subs[best] ? pollutant.key : best, "pm2_5");
-    const components = { pm2_5: null, pm10: null, co: null, no2: null, so2: null, o3: null };
-    const effectiveAqi = station.aqi;
-    const now = new Date();
-
-    // Build hourly sample curve around the real effective AQI
-    const hourly = [];
-    const base = new Date(now); base.setMinutes(0, 0, 0);
-    for (let i = 23; i >= 1; i--) {
-      const jitter = (Math.sin(i * 1.3) * 0.12 + Math.cos(i * 0.7) * 0.08);
-      const v = Math.max(5, Math.round(effectiveAqi * (1 + jitter)));
-      hourly.push({ t: new Date(base.getTime() - i * HOUR), v });
-    }
-    hourly.push({ t: now, v: effectiveAqi });
-
-    // Build 24-hour forecast using a diurnal pattern scaled to the real effective AQI
-    const forecast = [];
-    for (let i = 1; i <= 24; i++) {
-      const t = new Date(base.getTime() + i * HOUR);
-      const hOfDay = new Date(t.getTime()).getHours();
-      const diurnal = 1 + 0.18 * Math.sin((hOfDay - 6) * Math.PI / 12);
-      const v = Math.max(5, Math.round(effectiveAqi * diurnal));
-      forecast.push({ t, v });
+    const main = wx && wx.main;
+    if (!main || !isFiniteNumber(main.temp) || !isFiniteNumber(main.humidity) || !Array.isArray(wx.weather) || !wx.weather[0]) {
+      throw new ApiError("Weather service returned incomplete current conditions.");
     }
 
-    const w = (wx.weather && wx.weather[0]) || {};
-    const main = wx.main || {};
-    const nextFc = wxFc && wxFc.list && wxFc.list[0];
-    const rainChance = nextFc && nextFc.pop != null ? Math.round(nextFc.pop * 100) : null;
-
-    // Process hourly weather items from forecast
-    const tzOffset = wx.timezone || 0;
-    const weatherHourly = (wxFc && wxFc.list ? wxFc.list.slice(0, 8) : []).map((item) => {
-      const dt = new Date((item.dt + tzOffset) * 1000);
-      const h = dt.getUTCHours();
-      const timeStr = ((h + 11) % 12 + 1) + " " + (h >= 12 ? "PM" : "AM");
-      const iconKey = weatherIcon((item.weather && item.weather[0] && item.weather[0].main) || "Clear");
-      return {
-        time: timeStr,
-        temp: Math.round(item.main.temp),
-        icon: iconKey,
-        pop: item.pop != null ? Math.round(item.pop * 100) : 0,
-        desc: (item.weather && item.weather[0] && item.weather[0].description) || ""
-      };
-    });
-
-    // Process daily forecast items
+    const receivedAt = new Date();
+    const tzOffset = Number.isFinite(Number(wx.timezone)) ? Number(wx.timezone) : 0;
+    const nextFc = wxFc && wxFc.list && wxFc.list.find((item) => item && item.main && isFiniteNumber(item.main.temp));
+    const weatherHourly = (wxFc && Array.isArray(wxFc.list) ? wxFc.list : [])
+      .filter((item) => item && isFiniteNumber(item.dt) && item.main && isFiniteNumber(item.main.temp))
+      .slice(0, 8)
+      .map((item) => {
+        const dt = new Date((item.dt + tzOffset) * 1000);
+        const h = dt.getUTCHours();
+        return {
+          time: ((h + 11) % 12 + 1) + " " + (h >= 12 ? "PM" : "AM"),
+          temp: Math.round(item.main.temp),
+          icon: weatherIcon((item.weather && item.weather[0] && item.weather[0].main) || "Clear"),
+          pop: item.pop != null ? Math.round(item.pop * 100) : 0,
+          desc: (item.weather && item.weather[0] && item.weather[0].description) || ""
+        };
+      });
     const weatherWeekly = buildWeeklyForecastFromFc(wxFc, main.temp, tzOffset);
-
-    let sunriseStr = "06:48 AM";
-    let sunsetStr = "05:32 PM";
-    if (wx.sys && wx.sys.sunrise && wx.sys.sunset) {
+    let sunriseStr = "", sunsetStr = "";
+    if (wx.sys && isFiniteNumber(wx.sys.sunrise) && isFiniteNumber(wx.sys.sunset)) {
       const sRise = new Date((wx.sys.sunrise + tzOffset) * 1000);
       const sSet = new Date((wx.sys.sunset + tzOffset) * 1000);
       const rh = sRise.getUTCHours(), rm = sRise.getUTCMinutes();
@@ -388,42 +367,68 @@
       sunriseStr = String((rh + 11) % 12 + 1).padStart(2, "0") + ":" + String(rm).padStart(2, "0") + " " + (rh >= 12 ? "PM" : "AM");
       sunsetStr = String((sh + 11) % 12 + 1).padStart(2, "0") + ":" + String(sm).padStart(2, "0") + " " + (sh >= 12 ? "PM" : "AM");
     }
+    return {
+      updatedAt: receivedAt,
+      tz: tzOffset,
+      weather: {
+        temp: Number(main.temp),
+        feels: isFiniteNumber(main.feels_like) ? Number(main.feels_like) : null,
+        humidity: Number(main.humidity),
+        pressure: isFiniteNumber(main.pressure) ? Number(main.pressure) : null,
+        tempMin: isFiniteNumber(main.temp_min) ? Number(main.temp_min) : null,
+        tempMax: isFiniteNumber(main.temp_max) ? Number(main.temp_max) : null,
+        wind: wx.wind && isFiniteNumber(wx.wind.speed) ? Number(wx.wind.speed) * 3.6 : null,
+        visibility: isFiniteNumber(wx.visibility) ? Number(wx.visibility) / 1000 : null,
+        rainChance: nextFc && nextFc.pop != null ? Math.round(nextFc.pop * 100) : null,
+        sunriseStr, sunsetStr,
+        main: wx.weather[0].main || "",
+        desc: wx.weather[0].description || "",
+        hourly: weatherHourly,
+        weekly: weatherWeekly
+      }
+    };
+  }
 
-    // ── Weather strictly from OpenWeather (wx / wxFc) ──
-    const safeBaseTemp = main.temp != null ? main.temp : 25;
-    const parsedTime = station.updated ? new Date(station.updated) : null;
-    const updatedAt = parsedTime && !Number.isNaN(parsedTime.getTime())
-      ? parsedTime
-      : new Date((wx.dt || nowSec) * 1000);
-
+  async function fetchAqiData(city) {
+    if (!city.stationName && city.country && city.country !== "India") {
+      throw new ApiError("Live CPCB station data is available for locations in India.");
+    }
+    const stationResults = city.stationName
+      ? await airQualityFetch({ type: "station", city: city.city, station: city.stationName })
+      : await airQualityFetch({ type: "station", lat: city.lat, lon: city.lon });
+    if (!Array.isArray(stationResults)) throw new ApiError("Air-quality service returned an invalid station list.");
+    const station = (stationResults || []).find((item) => item && item.station && (!city.stationName || item.station.toLowerCase() === city.stationName.toLowerCase()))
+      || (stationResults || []).find((item) => item && item.station);
+    const aqi = station && Number(station.aqi);
+    if (!station || !Number.isFinite(aqi) || aqi < 0 || aqi > 500) {
+      throw new ApiError("No valid CPCB air-quality station reading was returned for this location.");
+    }
+    const pollutantKeys = { pm2_5: "PM25", pm10: "PM10", no2: "NO2", so2: "SO2", co: "CO", o3: "OZONE" };
+    const subs = {};
+    POLLUTANTS.forEach((pollutant) => {
+      const raw = station.pollutants && station.pollutants[pollutantKeys[pollutant.key]];
+      const value = raw == null ? NaN : Number(raw);
+      subs[pollutant.key] = Number.isFinite(value) ? value : null;
+    });
+    const primaryKey = String(station.main_pollutant || "").toUpperCase().replace(".", "");
+    const primary = Object.keys(pollutantKeys).find((key) => pollutantKeys[key] === primaryKey)
+      || POLLUTANTS.reduce((best, pollutant) => subs[pollutant.key] > subs[best] ? pollutant.key : best, "pm2_5");
+    const observedAt = station.updated ? new Date(station.updated) : null;
+    const observationTime = observedAt && !Number.isNaN(observedAt.getTime()) ? observedAt : null;
+    const updatedAt = new Date();
     return {
       source: "live",
-      aqiProvider: "Live · CPCB Station",
+      aqiProvider: "CPCB Station",
       aqiScale: "cpcb",
-      tz: tzOffset,
-      updated: updatedAt,
-      aqi: effectiveAqi,
+      aqi,
       primary,
       subs,
-      components,
+      components: { pm2_5: null, pm10: null, co: null, no2: null, so2: null, o3: null },
       stationName: station.station,
       stationCategory: station.category,
-      weather: {
-        temp:     main.temp    != null ? main.temp    : null,
-        feels:    main.feels_like != null ? main.feels_like : null,
-        humidity: main.humidity != null ? main.humidity : null,
-        pressure: main.pressure || 1013,
-        tempMin:  main.temp_min != null ? main.temp_min : (main.temp != null ? main.temp - 5 : null),
-        tempMax:  main.temp_max != null ? main.temp_max : (main.temp != null ? main.temp + 4 : null),
-        wind: wx.wind && wx.wind.speed != null ? wx.wind.speed * 3.6 : null,
-        visibility: wx.visibility != null ? wx.visibility / 1000 : null,
-        rainChance,
-        sunriseStr, sunsetStr,
-        main: w.main || "", desc: w.description || "",
-        hourly: weatherHourly.length ? weatherHourly : generateSampleWeatherHourly(safeBaseTemp),
-        weekly: weatherWeekly.length ? weatherWeekly : generateSampleWeatherWeekly(safeBaseTemp)
-      },
-      hourly, forecast
+      updatedAt,
+      hourly: [{ t: observationTime || updatedAt, v: aqi }],
+      forecast: []
     };
   }
 
@@ -459,13 +464,16 @@
   }
 
   function buildWeeklyForecastFromFc(wxFc, baseTemp, tzOffset) {
-    if (!wxFc || !Array.isArray(wxFc.list) || !wxFc.list.length) {
-      return generateSampleWeatherWeekly(baseTemp);
+    const records = wxFc && Array.isArray(wxFc.list)
+      ? wxFc.list.filter((item) => item && isFiniteNumber(item.dt) && item.main && isFiniteNumber(item.main.temp))
+      : [];
+    if (!records.length) {
+      return [];
     }
     const daysMap = new Map();
     const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    wxFc.list.forEach((item) => {
-      const dt = new Date((item.dt + tzOffset) * 1000);
+    records.forEach((item) => {
+      const dt = new Date((Number(item.dt) + tzOffset) * 1000);
       const dayKey = dt.toISOString().slice(0, 10);
       const dayName = dayNames[dt.getUTCDay()];
       if (!daysMap.has(dayKey)) {
@@ -478,8 +486,8 @@
         });
       }
       const dObj = daysMap.get(dayKey);
-      dObj.temps.push(item.main.temp);
-      if (item.pop != null) dObj.pops.push(item.pop * 100);
+      dObj.temps.push(Number(item.main.temp));
+      if (isFiniteNumber(item.pop)) dObj.pops.push(Number(item.pop) * 100);
     });
     const result = [];
     let idx = 0;
@@ -498,7 +506,7 @@
       });
       idx++;
     }
-    return result.length ? result : generateSampleWeatherWeekly(baseTemp);
+    return result;
   }
 
   const CITY_PROFILES = {
@@ -600,28 +608,130 @@
     };
   }
 
+  function composeData() {
+    const sample = buildSample(state.city);
+    const aqi = state.aqiData || {};
+    const weather = state.weatherData || {};
+    state.data = Object.assign({}, sample, aqi, {
+      source: isLive() && isWeatherLive() ? "live" : "partial",
+      aqiProvider: state.aqiData ? liveSourceLabel() : "Sample data",
+      tz: weather.tz != null ? weather.tz : sample.tz,
+      updated: state.aqiUpdatedAt || sample.updated,
+      weather: weather.weather || sample.weather,
+      hourly: state.aqiData ? state.aqiData.hourly : sample.hourly,
+      forecast: state.aqiData ? state.aqiData.forecast : sample.forecast
+    });
+  }
+
+  function updateSourceViews(source) {
+    if (source === "weather") renderWeather();
+    else {
+      renderAqi();
+      renderPollutants();
+      renderChart();
+      renderRecommendations();
+      renderPlanner();
+      renderNotifications();
+    }
+    renderTags();
+    setChip();
+    renderMisc();
+  }
+
   async function loadCity(opts) {
     const quiet = !!(opts && opts.quiet);
+    const city = state.city;
+    const key = [city.city, city.lat, city.lon, city.stationName || ""].join("|");
+    if (state.loading && state.inFlightKey === key) return;
+    const cityChanged = !!state.dataKey && state.dataKey !== key;
+    if (cityChanged) {
+      state.weatherData = null;
+      state.aqiData = null;
+      state.weatherUpdatedAt = null;
+      state.aqiUpdatedAt = null;
+      state.weatherError = "";
+      state.aqiError = "";
+      state.data = buildSample(city);
+    }
     const seq = ++state.seq;
-    if (!quiet) { state.loading = true; renderTags(); setChip(); }
+    state.inFlightKey = key;
+    state.loading = true;
+    const firstLoad = state.initialLoading || cityChanged;
+    state.contentLoading = firstLoad;
+    if (firstLoad) $("#main").classList.add("initial-fetching");
+    state.weatherStatus = state.weatherData ? "refreshing" : "loading";
+    state.aqiStatus = state.aqiData ? "refreshing" : "loading";
+    if (!firstLoad) {
+      renderTags();
+      setChip();
+    }
 
-    try {
-      const data = await fetchLive(state.city);
-      if (seq !== state.seq) return;
-      state.data = data;
-      state.loading = false;
-      renderAll();
-      if (!quiet) toast("Live air quality loaded for " + state.city.city + ".");
-    } catch (err) {
-      if (seq !== state.seq) return;
-      if (quiet && isLive()) return;               // keep last good data on a background refresh
-      state.data = buildSample(state.city);
-      state.loading = false;
-      renderAll();
-      const msg = err instanceof ApiError ? err.message : "Something went wrong loading live data.";
-      console.warn("Live data fallback:", msg);
-      if (!(err instanceof ApiError)) console.error(err);
-      if (!quiet) toast(msg + " Showing sample data.", 5500);
+    const tasks = [
+      fetchWeatherData(city).then((data) => {
+        if (seq !== state.seq) return { source: "weather", ok: false, ignored: true };
+        const next = DATA_STATE.applyResult({ data: state.weatherData, updatedAt: state.weatherUpdatedAt }, { ok: true, data, updatedAt: data.updatedAt });
+        state.weatherData = next.data;
+        state.weatherUpdatedAt = next.updatedAt;
+        state.weatherStatus = next.status;
+        state.weatherError = next.error;
+        composeData();
+        if (!firstLoad) updateSourceViews("weather");
+        return { source: "weather", ok: true };
+      }).catch((error) => {
+        if (seq !== state.seq) return { source: "weather", ok: false, ignored: true };
+        const next = DATA_STATE.applyResult({ data: state.weatherData, updatedAt: state.weatherUpdatedAt }, { ok: false, error: error instanceof Error ? error.message : "Weather data is unavailable." });
+        state.weatherData = next.data;
+        state.weatherUpdatedAt = next.updatedAt;
+        state.weatherStatus = next.status;
+        state.weatherError = next.error;
+        composeData();
+        if (!firstLoad) updateSourceViews("weather");
+        return { source: "weather", ok: false, error: state.weatherError };
+      }),
+      fetchAqiData(city).then((data) => {
+        if (seq !== state.seq) return { source: "aqi", ok: false, ignored: true };
+        const next = DATA_STATE.applyResult({ data: state.aqiData, updatedAt: state.aqiUpdatedAt }, { ok: true, data, updatedAt: data.updatedAt });
+        state.aqiData = next.data;
+        state.aqiUpdatedAt = next.updatedAt;
+        state.aqiStatus = next.status;
+        state.aqiError = next.error;
+        composeData();
+        if (!firstLoad) updateSourceViews("aqi");
+        return { source: "aqi", ok: true };
+      }).catch((error) => {
+        if (seq !== state.seq) return { source: "aqi", ok: false, ignored: true };
+        const next = DATA_STATE.applyResult({ data: state.aqiData, updatedAt: state.aqiUpdatedAt }, { ok: false, error: error instanceof Error ? error.message : "Air-quality data is unavailable." });
+        state.aqiData = next.data;
+        state.aqiUpdatedAt = next.updatedAt;
+        state.aqiStatus = next.status;
+        state.aqiError = next.error;
+        composeData();
+        if (!firstLoad) updateSourceViews("aqi");
+        return { source: "aqi", ok: false, error: state.aqiError };
+      })
+    ];
+
+    const results = await Promise.all(tasks);
+    if (seq !== state.seq) return;
+    state.loading = false;
+    state.inFlightKey = "";
+    state.initialLoading = false;
+    state.contentLoading = false;
+    state.dataKey = key;
+    $("#main").classList.remove("initial-fetching");
+    composeData();
+    renderAll(firstLoad);
+
+    const failures = results.filter((result) => !result.ok && !result.ignored);
+    if (failures.length) {
+      const details = failures.map((result) => result.error).filter(Boolean).join(" ");
+      console.warn("AEROVA live data status:", details);
+      if (!quiet) {
+        const fallbackUsed = (!state.weatherData && state.weatherStatus === "unavailable") || (!state.aqiData && state.aqiStatus === "unavailable");
+        toast(details + (fallbackUsed ? " Showing clearly labelled demo data for the unavailable source." : " Keeping the last successful readings."), 6000);
+      }
+    } else if (!quiet) {
+      toast("Weather and air-quality data updated for " + city.city + ".");
     }
   }
 
@@ -640,9 +750,11 @@
         wind: w.wind != null ? Math.round(w.wind) : null,
         pm25: d.components && d.components.pm2_5 != null ? Number(d.components.pm2_5.toFixed(1)) : null,
         mainPollutant: primaryObj ? primaryObj.name : "PM2.5",
-        source: d.source,
+        source: state.aqiStatus === "live" && state.weatherStatus === "live" ? "live" : "sample",
+        aqiSource: state.aqiStatus,
+        weatherSource: state.weatherStatus,
         provider: d.aqiProvider || null,
-        updated: d.updated ? d.updated.toISOString() : new Date().toISOString()
+        updated: state.aqiUpdatedAt ? state.aqiUpdatedAt.toISOString() : null
       }));
     } catch (e) { /* storage unavailable */ }
   }
@@ -667,49 +779,107 @@
 
   /* ---- Source labels ---- */
   function liveSourceLabel() {
-    return (state.data && state.data.aqiProvider) || "Live · CPCB Station";
+    if (state.aqiStatus === "live" && state.aqiData) return "Live · CPCB Station";
+    return state.aqiData ? "Last successful CPCB station reading" : "CPCB air-quality data";
+  }
+
+  function statusLabel(source) {
+    const status = source === "weather" ? state.weatherStatus : state.aqiStatus;
+    const name = source === "weather" ? "WEATHER" : "AQI";
+    if (status === "loading") return "FETCHING LIVE DATA...";
+    if (status === "refreshing") return "REFRESHING " + name + "...";
+    if (status === "live") return name + " LIVE";
+    if (status === "stale") return name + " STALE · LAST SUCCESS KEPT";
+    return state[source === "weather" ? "weatherData" : "aqiData"] ? name + " UNAVAILABLE" : "DEMO DATA · " + name + " UNAVAILABLE";
   }
 
   function renderTags() {
-    const live = isLive() && !state.loading;
-    const label = liveSourceLabel();
     $$("[data-source-tag]").forEach((t) => {
-      t.textContent = state.loading ? "Loading…" : live ? label : "Sample data";
-      t.classList.toggle("tag--live", live);
-      t.classList.toggle("tag--sample", !live && !state.loading);
-      t.classList.toggle("tag--demo", state.loading);
+      const source = t.closest("#weather") ? "weather" : "aqi";
+      const status = source === "weather" ? state.weatherStatus : state.aqiStatus;
+      t.textContent = statusLabel(source);
+      t.classList.toggle("tag--live", status === "live");
+      t.classList.toggle("tag--sample", status === "unavailable" || status === "stale");
+      t.classList.toggle("tag--demo", status === "loading" || status === "refreshing");
     });
+    const aqiBadge = $("#aqiMainStatus");
+    if (aqiBadge) {
+      aqiBadge.dataset.status = state.aqiStatus;
+      aqiBadge.childNodes[1].textContent = " " + statusLabel("aqi");
+      aqiBadge.querySelector(".live-dot").hidden = !isLive();
+    }
+    const heroAqiBadge = $("#aqiLiveBadge");
+    if (heroAqiBadge) {
+      heroAqiBadge.childNodes[1].textContent = " " + statusLabel("aqi");
+      heroAqiBadge.classList.toggle("is-live", isLive());
+      const pulse = heroAqiBadge.querySelector(".pulse-ring");
+      if (pulse) pulse.hidden = !isLive();
+    }
+    const wxBadge = $("#wxStatusTag");
+    if (wxBadge) {
+      wxBadge.textContent = statusLabel("weather");
+      wxBadge.className = isWeatherLive() ? "tag tag--live-pulse" : "tag tag--sample";
+      if (state.weatherStatus === "loading" || state.weatherStatus === "refreshing") wxBadge.classList.add("tag--demo");
+    }
   }
 
   function setChip() {
     const chip = $("#dataChip");
-    const live = isLive() && !state.loading;
-    $("#chipFull").textContent = state.loading ? "Connecting…" : live ? "Live data" : "Demo data";
-    $("#chipShort").textContent = state.loading ? "…" : live ? "Live" : "Demo";
-    chip.classList.toggle("chip--live", live);
-    chip.classList.toggle("chip--demo", !live);
-    chip.title = live ? (liveSourceLabel() + " & OpenWeather") : "Showing sample data";
+    const wxLive = isWeatherLive();
+    const aqiLive = isLive();
+    const label = DATA_STATE.summarize({
+      weatherStatus: state.weatherStatus,
+      aqiStatus: state.aqiStatus,
+      loading: state.loading,
+      contentLoading: state.contentLoading
+    });
+    $("#chipFull").textContent = label;
+    $("#chipShort").textContent = state.loading ? "..." : wxLive && aqiLive ? "LIVE" : wxLive ? "WX LIVE" : aqiLive ? "AQI LIVE" : "OFFLINE";
+    chip.classList.toggle("chip--live", wxLive && aqiLive && !state.loading);
+    chip.classList.toggle("chip--demo", !wxLive && !aqiLive && !state.loading);
+    chip.classList.toggle("chip--loading", state.loading);
+    chip.title = label;
   }
 
   function renderMisc() {
-    const live = isLive();
+    const live = isLive() && isWeatherLive();
     const d = state.data;
+    const sourceErrors = [
+      state.weatherError ? "Weather request: " + state.weatherError : "",
+      state.aqiError ? "Air-quality request: " + state.aqiError : ""
+    ].filter(Boolean).join(" · ");
+    const mainSub = $("#mainPageSub");
+    if (mainSub && mainSub.firstChild) {
+      const prefix = state.aqiData
+        ? (isLive() ? "Live CPCB station AQI and pollutant sub-indices in " : "Last successful CPCB station reading for ")
+        : state.aqiStatus === "unavailable" ? "Live AQI unavailable · demo information for " : "Fetching live AQI for ";
+      mainSub.firstChild.textContent = prefix;
+    }
 
     // Sidebar note + footer
     $("#demoNote").classList.toggle("demo-note--live", live);
-    $("#demoNoteText").textContent = state.loading ? "Connecting to OpenWeather & CPCB…" : live
-      ? "Live data connected (CPCB station air quality & OpenWeather weather). Recommendations and chat replies are rule-based, not AI."
-      : "Live data unavailable. Showing sample data, not real measurements.";
+    $("#demoNoteText").textContent = state.loading
+      ? "FETCHING LIVE DATA... Checking OpenWeather and CPCB independently."
+      : live
+        ? "Live data connected (CPCB station air quality & OpenWeather weather). Recommendations and chat replies are rule-based, not AI."
+        : "Weather: " + statusLabel("weather") + ". Air quality: " + statusLabel("aqi") + ". Demo readings are clearly labelled." + (sourceErrors ? " " + sourceErrors : "");
     $("#footNote").textContent = live
       ? "Air quality: CPCB monitoring stations · Weather: OpenWeather. AQI and pollutant sub-indices are reported by CPCB; pollutant concentrations are not supplied by this feed. Recommendations, planner and chat replies are rule-based, not an AI model, and are not medical advice."
-      : "Live data could not be loaded, so readings, alerts, recommendations and chat replies are sample content, not live data or medical advice.";
+      : "Weather status: " + statusLabel("weather") + " · AQI status: " + statusLabel("aqi") + ". Any fallback readings are demo data, not live measurements or medical advice.";
 
     // Recommendation / planner labels
-    $("#recoTag").textContent = live ? "Rule-based" : "Demonstration content";
-    $("#planTag").textContent = live ? "Forecast-based" : "Demonstration content";
-    $("#recoNotice").textContent = live
-      ? "These recommendations are generated by simple rules from the current live AQI. No AI model is connected."
+    $("#recoTag").textContent = state.aqiData ? (isLive() ? "Rule-based" : "Last successful AQI") : "Demonstration content";
+    $("#planTag").textContent = state.aqiData ? (state.data.forecast.length ? "Forecast-based" : "Current reading only") : "Demonstration content";
+    $("#recoNotice").textContent = state.aqiData
+      ? "These recommendations are generated by simple rules from the " + (isLive() ? "latest successful" : "last successful") + " AQI response. No AI model is connected."
       : "These recommendations are demonstration content built on sample data. No recommendation engine is connected.";
+    if ($("#trendSubTitle")) {
+      $("#trendSubTitle").textContent = state.aqiData
+        ? (isLive()
+          ? "The CPCB feed supplies the current station reading; historical hourly observations are not available here."
+          : "Showing the last successful CPCB station reading; historical hourly observations are not available here.")
+        : "DEMO DATA · Sample hourly values are shown because live AQI is unavailable.";
+    }
 
     // Chat suggestion with the current AQI (present on assistant.html, absent on index.html)
     const sug = $("#suggestAqi");
@@ -722,12 +892,11 @@
 
   /* ---- Location card & Commercial Header ---- */
   function renderLocation() {
-    const d = state.data;
     const city = state.city;
     if ($("#locCity")) $("#locCity").textContent = city.city;
     if ($("#locCountry")) $("#locCountry").textContent = city.country;
     if ($("#locRegion")) $("#locRegion").textContent = city.region;
-    if ($("#locTime")) $("#locTime").textContent = fmtClock(d.updated) + (isLive() ? " (local)" : " (sample)");
+    if ($("#locTime")) $("#locTime").textContent = state.aqiUpdatedAt ? "AQI updated " + formatLocalDateTime(state.aqiUpdatedAt) : statusLabel("aqi");
 
     // Commercial Header & Breadcrumbs
     if ($("#crumbCity")) $("#crumbCity").textContent = city.city;
@@ -737,12 +906,8 @@
     if ($("#pageCitySub")) $("#pageCitySub").textContent = city.city;
     if ($("#mapCityPin")) $("#mapCityPin").textContent = city.city;
 
-    let timeStr = "Just now";
-    if (d.updated && !Number.isNaN(d.updated.getTime())) {
-      const localDate = new Date(d.updated.getTime() + (d.tz || 0) * 1000).toISOString().slice(0, 10);
-      timeStr = localDate + " " + fmtClock(d.updated);
-    }
-    if ($("#mainUpdatedTime")) $("#mainUpdatedTime").textContent = timeStr;
+    if ($("#weatherUpdatedTime")) $("#weatherUpdatedTime").textContent = state.weatherUpdatedAt ? formatLocalDateTime(state.weatherUpdatedAt) : "Not updated yet";
+    if ($("#aqiUpdatedTime")) $("#aqiUpdatedTime").textContent = state.aqiUpdatedAt ? formatLocalDateTime(state.aqiUpdatedAt) : "Not updated yet";
   }
 
   /* ---- AQI card ---- */
@@ -843,17 +1008,17 @@
     if ($("#weatherIconMain")) $("#weatherIconMain").setAttribute("href", "#" + weatherIcon(w.main));
     if ($("#wxSectionCity")) $("#wxSectionCity").textContent = state.city.city;
     if ($("#wxLocationFull")) $("#wxLocationFull").textContent = state.city.city + (state.city.country ? ", " + state.city.country : "");
-    if ($("#wxHighLow")) $("#wxHighLow").textContent = "High: " + r(w.tempMax != null ? w.tempMax : (w.temp + 4)) + " °C · Low: " + r(w.tempMin != null ? w.tempMin : (w.temp - 5)) + " °C";
+    if ($("#wxHighLow")) $("#wxHighLow").textContent = "High: " + r(w.tempMax) + " °C · Low: " + r(w.tempMin) + " °C";
 
     if ($("#wxFeelsDetail")) $("#wxFeelsDetail").textContent = r(w.feels) + " °C";
     if ($("#wxHumidityDetail")) $("#wxHumidityDetail").textContent = r(w.humidity) + " %";
     if ($("#wxWindDetail")) $("#wxWindDetail").textContent = r(w.wind) + " km/h";
     if ($("#wxVisibilityDetail")) $("#wxVisibilityDetail").textContent = w.visibility == null ? "—" : (w.visibility >= 10 ? "10+" : w.visibility.toFixed(1)) + " km";
-    if ($("#wxRainDetail")) $("#wxRainDetail").textContent = (w.rainChance == null || Number.isNaN(w.rainChance) ? "0" : Math.round(w.rainChance)) + " %";
-    if ($("#wxPressureDetail")) $("#wxPressureDetail").textContent = (w.pressure || 1013) + " hPa";
+    if ($("#wxRainDetail")) $("#wxRainDetail").textContent = w.rainChance == null || Number.isNaN(w.rainChance) ? "—" : Math.round(w.rainChance) + " %";
+    if ($("#wxPressureDetail")) $("#wxPressureDetail").textContent = w.pressure == null ? "—" : w.pressure + " hPa";
 
-    if ($("#wxSunriseTime")) $("#wxSunriseTime").textContent = w.sunriseStr || "06:48 AM";
-    if ($("#wxSunsetTime")) $("#wxSunsetTime").textContent = w.sunsetStr || "05:32 PM";
+    if ($("#wxSunriseTime")) $("#wxSunriseTime").textContent = w.sunriseStr || "—";
+    if ($("#wxSunsetTime")) $("#wxSunsetTime").textContent = w.sunsetStr || "—";
 
     // Sun progress indicator (city local time)
     const orbitDot = $("#sunOrbitDot");
@@ -876,14 +1041,8 @@
       $("#heroO3Val").textContent = Math.round(state.data.components.o3) + " µg/m³";
     }
     if ($("#stationName")) {
-      $("#stationName").textContent = (isLive() && state.data.stationName) ? state.data.stationName : ("Sample station · " + state.city.city);
+      $("#stationName").textContent = state.aqiData && state.data.stationName ? state.data.stationName : ("Demo station · " + state.city.city);
     }
-    if ($("#wxStatusTag")) {
-      const live = isLive() && !state.loading;
-      $("#wxStatusTag").textContent = state.loading ? "Connecting…" : live ? "Live telemetry" : "Sample data";
-      $("#wxStatusTag").className = live ? "tag tag--live-pulse" : "tag tag--sample";
-    }
-
     // Render 24h Hourly Weather Strip
     renderHourlyWeather(w.hourly || []);
 
@@ -989,7 +1148,7 @@
       bar.append(fill);
 
       const foot = el("div", "pol__foot");
-      foot.append(el("span", "", sub == null ? "No reported reading" : cpcb ? "CPCB pollutant sub-index" : "AQI sub-index " + sub), el("span", "", isLive() ? "Live" : "Sample"));
+      foot.append(el("span", "", sub == null ? "No reported reading" : cpcb ? "CPCB pollutant sub-index" : "AQI sub-index " + sub), el("span", "", aqiValueLabel()));
 
       card.append(top, val, bar, foot);
       grid.append(card);
@@ -1009,6 +1168,10 @@
     const d = state.data;
     const plot = $("#chartPlot");
     const tip = $("#chartTip");
+    const chart = $("#trendChart");
+    if (chart) chart.setAttribute("aria-label", state.aqiData
+      ? (isLive() ? "Current CPCB station AQI reading" : "Last successful CPCB station AQI reading")
+      : "Hourly AQI chart using clearly labelled demo data");
     plot.textContent = "";
     tip.hidden = true;
 
@@ -1034,7 +1197,7 @@
       const col = el("div", "col");
       col.tabIndex = 0;
       col.setAttribute("role", "img");
-      col.setAttribute("aria-label", fmtHour(entry.t) + ": AQI " + entry.v + ", " + band.label + (isLive() ? "" : " (sample data)"));
+      col.setAttribute("aria-label", fmtHour(entry.t) + ": AQI " + entry.v + ", " + band.label + (isLive() ? "" : state.aqiData ? " (last successful reading)" : " (sample data)"));
       col.style.setProperty("--c", band.color);
       if (isNow) col.classList.add("is-now");
 
@@ -1076,7 +1239,7 @@
     tip.append(
       el("strong", "", "AQI " + entry.v),
       el("span", "", (isNow ? "Now · " : "") + fmtHour(entry.t) + " · " + band.label),
-      el("em", "", isLive() ? liveSourceLabel() : "Sample data")
+      el("em", "", aqiValueLabel() === "Sample data" ? "Sample data" : liveSourceLabel())
     );
     tip.hidden = false;
 
@@ -1210,10 +1373,10 @@
     const d = state.data;
     const band = bandFor(d.aqi);
     const ex = forecastExtremes(d);
-    const tag = isLive() ? "Live" : "Sample alert";
+    const tag = isLive() ? "AQI live" : state.aqiData ? "Last successful AQI" : "Sample alert";
     const tone = d.aqi <= 50 ? "ok" : d.aqi <= 100 ? "warn" : "bad";
     const items = [
-      { tone, text: "AQI is " + d.aqi + " (" + band.label + ") in " + state.city.city, sub: tag + " · updated " + fmtClock(d.updated) }
+      { tone, text: "AQI is " + d.aqi + " (" + band.label + ") in " + state.city.city, sub: tag + " · " + (state.aqiUpdatedAt ? formatLocalDateTime(state.aqiUpdatedAt) : "demo data") }
     ];
     if (ex.peak) items.push({ tone: ex.peak.v > 150 ? "bad" : ex.peak.v > 100 ? "warn" : "ok", text: "AQI expected to peak near " + ex.peak.v + " around " + fmtHour(ex.peak.t), sub: tag + " · next 24 hours" });
     if (ex.best) items.push({ tone: "ok", text: "Cleanest air expected around " + fmtHour(ex.best.t) + " (AQI " + ex.best.v + ")", sub: tag + " · next 24 hours" });
@@ -1230,9 +1393,9 @@
       li.append(dot, body);
       list.append(li);
     });
-    $("#notifFoot").textContent = isLive()
-      ? "Alerts are generated from " + liveSourceLabel() + " data."
-      : "Notifications are demonstration content.";
+    $("#notifFoot").textContent = state.aqiData
+      ? "Alerts are based on the " + (isLive() ? "latest" : "last successful") + " CPCB station response."
+      : "Notifications use DEMO DATA because live AQI is unavailable.";
     refreshBadge();
   }
 
@@ -1824,8 +1987,8 @@
       setTimeout(() => {
         const hit = REPLIES.find((r) => r.match.test(question));
         bubble.innerHTML = hit ? hit.html(state.data) : FALLBACK;
-        bubble.append(el("small", "", isLive()
-          ? "Rule-based reply using live CPCB station data · not medical advice"
+        bubble.append(el("small", "", isLive() && isWeatherLive()
+          ? "Rule-based reply using live CPCB station and OpenWeather data · not medical advice"
           : "Demo reply · sample data, not medical advice"));
         log.scrollTop = log.scrollHeight;
         busy = false;
@@ -1970,10 +2133,11 @@
     initChart();
     initProDashboard();
 
-    // 1) Show labelled sample data immediately, 2) swap to live data when it arrives
+    // Keep sample data out of view while the first provider requests are pending.
     state.data = buildSample(state.city);
     state.loading = true;
-    renderAll(true);
+    renderTags();
+    setChip();
     initChat();
     initReveal();
     observeOnce($("#pollutantGrid"), animateBars, 0.15);
@@ -1994,7 +2158,8 @@
     const minutes = Math.max(2, Number(CFG.REFRESH_MINUTES) || 10);
     state.refreshTimer = setInterval(() => { if (!document.hidden) loadCity({ quiet: true }); }, minutes * 60 * 1000);
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && state.data && Date.now() - state.data.updated.getTime() > minutes * 60 * 1000) loadCity({ quiet: true });
+      const latest = Math.max(state.weatherUpdatedAt ? state.weatherUpdatedAt.getTime() : 0, state.aqiUpdatedAt ? state.aqiUpdatedAt.getTime() : 0);
+      if (!document.hidden && !state.loading && (!latest || Date.now() - latest > minutes * 60 * 1000)) loadCity({ quiet: true });
     });
   }
 

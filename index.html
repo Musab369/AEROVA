@@ -130,8 +130,8 @@
         <h1 class="topbar__title" id="pageTitle">Overview</h1>
 
         <div class="topbar__actions">
-          <span class="chip chip--demo" id="dataChip" title="Data source status">
-            <span class="chip__dot"></span><span class="chip__full" id="chipFull">Demo data</span><span class="chip__short" id="chipShort">Demo</span>
+          <span class="chip chip--loading" id="dataChip" title="Checking live weather and air-quality data">
+            <span class="chip__dot"></span><span class="chip__full" id="chipFull">FETCHING LIVE DATA...</span><span class="chip__short" id="chipShort">...</span>
           </span>
 
           <div class="dropdown dropdown--right" id="locationDropdown">
@@ -195,7 +195,12 @@
         </div>
       </header>
 
-      <main id="main" tabindex="-1">
+      <main id="main" class="initial-fetching" tabindex="-1">
+        <div class="initial-data-loader" role="status" aria-live="polite">
+          <span class="initial-data-loader__spinner" aria-hidden="true"></span>
+          <strong>FETCHING LIVE DATA...</strong>
+          <span>Checking current weather and air quality</span>
+        </div>
 
         <!-- ============ OVERVIEW (PRO COMMERCIAL DASHBOARD) ============ -->
         <section class="section section--overview" id="overview" data-section data-title="Overview" aria-labelledby="mainCityTitle">
@@ -214,12 +219,13 @@
           <!-- Main Page Header & Meta Row -->
           <div class="page-meta-row">
             <div class="page-meta-left">
-              <div class="live-pulse-badge">
-                <span class="live-dot"></span> LIVE
+              <div class="live-pulse-badge" id="aqiMainStatus" data-status="loading">
+                <span class="live-dot"></span> FETCHING LIVE DATA...
               </div>
               <h1 class="main-page-title" id="mainCityTitle"><span id="pageCityTitle">New Delhi</span> Air Quality Index (AQI) | Air Pollution</h1>
-              <p class="main-page-sub">Real-time PM2.5, PM10 air pollution level in <span id="pageCitySub">New Delhi</span></p>
-              <p class="main-page-updated">Last Updated: <span id="mainUpdatedTime">2026-11-27 23:01</span> (Local Time)</p>
+              <p class="main-page-sub" id="mainPageSub">Air-quality conditions in <span id="pageCitySub">New Delhi</span></p>
+              <p class="main-page-updated">Weather last successful update: <span id="weatherUpdatedTime">Not updated yet</span></p>
+              <p class="main-page-updated">AQI last successful update: <span id="aqiUpdatedTime">Not updated yet</span></p>
             </div>
             <div class="page-meta-actions">
               <button class="btn-pill-action" id="headerLocateBtn" type="button" aria-label="Locate me">
@@ -267,7 +273,7 @@
             <!-- Left Side: AQI Telemetry & Scale -->
             <div class="mega-hero-main">
               <div class="mega-hero-badge-row">
-                <span class="live-indicator"><span class="pulse-ring"></span> Live AQI</span>
+                <span class="live-indicator" id="aqiLiveBadge"><span class="pulse-ring"></span> FETCHING LIVE DATA...</span>
                 <span class="station-meta-tag" id="stationBadge"><svg class="icon icon--sm"><use href="#i-target"/></svg> <span id="stationName">CPCB / EPA Monitoring Station</span></span>
                 <span class="tag tag--sample" data-source-tag>Sample data</span>
               </div>
@@ -439,7 +445,7 @@
         <section class="section section--weather" id="weather" data-section data-title="Weather" aria-labelledby="wx-section-title">
           <header class="section__head">
             <div>
-              <h2 class="section__title" id="wx-section-title">Live Weather & Detailed Forecast</h2>
+              <h2 class="section__title" id="wx-section-title">Weather &amp; Detailed Forecast</h2>
               <p class="section__sub">Current atmospheric conditions, 24-hour hourly outlook, and 7-day extended forecast for <span id="wxSectionCity">New Delhi</span>.</p>
             </div>
             <span class="tag tag--sample" data-source-tag>Sample data</span>
@@ -455,7 +461,7 @@
                   <span class="weather-loc-badge" id="wxCardHead"><svg class="icon icon--sm"><use href="#i-pin"/></svg> <span id="wxLocationFull">New Delhi, India</span></span>
                   <p class="card__sub" id="wxConditionSub">Observed conditions</p>
                 </div>
-                <span class="tag tag--live-pulse" id="wxStatusTag">Live telemetry</span>
+                <span class="tag tag--demo" id="wxStatusTag">FETCHING LIVE DATA...</span>
               </div>
 
               <div class="weather-hero-row">
@@ -597,7 +603,7 @@
             <div class="card__head card__head--wrap">
               <div>
                 <h3 class="card__title" id="trend-title">AQI trend · last 24 hours</h3>
-                <p class="card__sub">Hourly readings. Hover, tap or use arrow keys on a bar for details.</p>
+                <p class="card__sub" id="trendSubTitle">Hourly readings. Hover, tap or use arrow keys on a bar for details.</p>
               </div>
               <div class="trend-controls">
                 <span class="tag tag--sample" data-source-tag>Sample data</span>
@@ -818,6 +824,7 @@
   </aside>
 
   <script src="js/config.js"></script>
+  <script src="js/data-state.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>

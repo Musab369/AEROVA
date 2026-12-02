@@ -99,6 +99,34 @@ img, svg { max-width: 100%; display: block; }
 .app { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
 .content { min-width: 0; display: flex; flex-direction: column; }
 main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px; margin: 0 auto; }
+main.initial-fetching { position: relative; min-height: calc(100vh - var(--topbar-h)); }
+.initial-data-loader {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  min-height: calc(100vh - var(--topbar-h));
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  border-radius: var(--r-lg);
+  color: var(--text);
+  text-align: center;
+  background: color-mix(in srgb, var(--bg-0) 92%, transparent);
+  backdrop-filter: blur(7px);
+}
+.initial-data-loader strong { color: var(--cyan); font-size: 13px; letter-spacing: 0.12em; }
+.initial-data-loader > span:last-child { color: var(--text-mute); font-size: 13px; }
+.initial-data-loader__spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(56, 189, 248, 0.2);
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: liveDataSpin 0.8s linear infinite;
+}
+@keyframes liveDataSpin { to { transform: rotate(360deg); } }
 
 /* ---------- 4. Sidebar ---------- */
 .sidebar {
@@ -192,6 +220,8 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
 }
 .chip--demo { color: #8a5300; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(217, 119, 6, 0.35); }
+.chip--loading { color: #075985; background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.32); }
+.chip--loading .chip__dot { background: #0ea5e9; box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.5); }
 .chip__short { display: none; }
 .chip__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.5); animation: pulse 2s infinite; }
 
@@ -372,6 +402,11 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   margin-bottom: 8px;
   box-shadow: 0 0 14px rgba(220, 38, 38, 0.45);
 }
+.live-pulse-badge[data-status="loading"],
+.live-pulse-badge[data-status="refreshing"] { background: #0369a1; box-shadow: 0 0 14px rgba(14, 165, 233, 0.28); }
+.live-pulse-badge[data-status="unavailable"],
+.live-pulse-badge[data-status="stale"] { background: #475569; box-shadow: none; }
+.live-pulse-badge[data-status="demo"] { background: #b45309; box-shadow: none; }
 .live-dot {
   width: 7px;
   height: 7px;
@@ -548,9 +583,11 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--aq-unhealthy);
+  color: var(--text-mute);
   text-transform: uppercase;
 }
+.live-indicator.is-live { color: var(--aq-unhealthy); }
+.live-indicator .pulse-ring[hidden] { display: none; }
 .pulse-ring {
   width: 9px;
   height: 9px;
@@ -1581,7 +1618,7 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
     font-size: 16px;
     max-width: 140px;
   }
-  .chip--demo, .chip--live {
+  .chip--demo, .chip--live, .chip--loading {
     padding: 5px 9px;
     font-size: 11px;
     gap: 5px;
@@ -1793,7 +1830,7 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   .topbar__title {
     display: none; /* frees up critical horizontal space on 320px */
   }
-  .chip--demo, .chip--live {
+  .chip--demo, .chip--live, .chip--loading {
     padding: 4px 6px;
   }
   .select-btn {
@@ -2051,6 +2088,7 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
 [data-theme="dark"] .select-btn:hover { background: rgba(148, 178, 220, 0.14); border-color: var(--line-strong); }
 [data-theme="dark"] .chip--demo { color: #f6d28b; background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3); }
 [data-theme="dark"] .chip--live { color: #8ff0cf; background: rgba(16, 217, 160, 0.1); border-color: rgba(16, 211, 160, 0.35); }
+[data-theme="dark"] .chip--loading { color: #7dd3fc; background: rgba(14, 165, 233, 0.1); border-color: rgba(14, 165, 233, 0.35); }
 
 [data-theme="dark"] .dropdown__menu {
   background: rgba(18, 30, 51, 0.97); border-color: var(--line-strong); box-shadow: var(--shadow);

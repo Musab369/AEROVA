@@ -177,7 +177,7 @@ module.exports = async function handler(req, res) {
       return;
     }
 
-    sendJson(res, 200, result.data, "s-maxage=300, stale-while-revalidate=60");
+    sendJson(res, 200, result.data);
   } catch (err) {
     if (err && err.name === "AbortError") {
       sendJson(res, 504, { error: "OpenWeather API request timed out." });

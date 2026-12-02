@@ -41,20 +41,27 @@ async function fetchAirQuality(params) {
 
 function normalizeStation(station) {
   const pollutants = station && station.pollutants ? station.pollutants : {};
+  const rawAqi = station && station.aqi;
+  const parsedAqi = rawAqi == null || rawAqi === "" ? NaN : Number(rawAqi);
+  const rawLatitude = station && station.latitude;
+  const rawLongitude = station && station.longitude;
+  const latitude = rawLatitude == null || rawLatitude === "" ? NaN : Number(rawLatitude);
+  const longitude = rawLongitude == null || rawLongitude === "" ? NaN : Number(rawLongitude);
   const avg = {};
   Object.entries(pollutants).forEach(([name, values]) => {
     const key = name.toUpperCase().replace(".", "");
-    const value = values && Number(values.avg);
+    const rawValue = values && values.avg;
+    const value = rawValue == null || rawValue === "" ? NaN : Number(rawValue);
     if (Number.isFinite(value)) avg[key] = value;
   });
   return {
     station: station.station,
     city: station.city || "",
     state: station.state || "",
-    latitude: Number(station.latitude),
-    longitude: Number(station.longitude),
+    latitude,
+    longitude,
     updated: station.updated || "",
-    aqi: Number.isFinite(Number(station.aqi)) ? Number(station.aqi) : null,
+    aqi: Number.isFinite(parsedAqi) ? parsedAqi : null,
     category: station.category || "",
     main_pollutant: station.main_pollutant || "",
     pollutants: avg
@@ -116,7 +123,7 @@ module.exports = async function handler(req, res) {
       .filter((station) => station && typeof station.station === "string")
       .map(normalizeStation)
       .filter((station) => Number.isFinite(station.latitude) && Number.isFinite(station.longitude) && station.aqi != null);
-    sendJson(res, 200, { status: "ok", data: normalized }, "s-maxage=300, stale-while-revalidate=60");
+    sendJson(res, 200, { status: "ok", data: normalized });
   } catch (err) {
     if (err && err.name === "AbortError") {
       sendJson(res, 504, { error: "Air quality request timed out." });
