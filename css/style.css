@@ -2358,7 +2358,7 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
 
 .site-footer__grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1.6fr;
+  grid-template-columns: 2fr 1fr 1fr 1.6fr;
   gap: 3rem;
 }
 
