@@ -243,13 +243,16 @@
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 15000);
 
-    let res;
+    let res, text;
     try {
       res = await fetch("/api/weather?" + query.toString(), {
         method: "GET",
         cache: "no-store",
         signal: ctrl.signal
       });
+      // Keep the deadline active through body reading; fetch() can resolve at
+      // headers while the response body is still stalled.
+      text = await res.text();
     } catch (e) {
       throw new ApiError(
         e.name === "AbortError"
@@ -259,8 +262,6 @@
     } finally {
       clearTimeout(timer);
     }
-
-    const text = await res.text();
     let data = null;
     try {
       data = text ? JSON.parse(text) : null;
@@ -289,20 +290,20 @@
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 15000);
 
-    let res;
+    let res, text;
     try {
       res = await fetch("/api/airquality?" + query.toString(), {
         method: "GET",
         cache: "no-store",
         signal: ctrl.signal
       });
+      // Include response body reading in the request deadline too.
+      text = await res.text();
     } catch (e) {
       throw new ApiError(e.name === "AbortError" ? "Air quality station request timed out." : "Could not reach AEROVA air quality server.");
     } finally {
       clearTimeout(timer);
     }
-
-    const text = await res.text();
     let data = null;
     try {
       data = text ? JSON.parse(text) : null;
