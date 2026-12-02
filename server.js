@@ -84,11 +84,6 @@ http.createServer(async (req, res) => {
 
   // ── Static files ──
   let filePath = pathname === "/" ? "/index.html" : pathname;
-  const pageRoutes = {
-    "/privacy-policy": "/privacy-policy/index.html",
-    "/terms-and-conditions": "/terms-and-conditions/index.html"
-  };
-  filePath = pageRoutes[filePath] || filePath;
   const fullPath = path.resolve(__dirname, "." + filePath);
 
   // Security: prevent directory traversal and block hidden files (.env.local, .git, .vercel)
