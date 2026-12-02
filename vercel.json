@@ -6,5 +6,9 @@
     "api/airquality.js": {
       "maxDuration": 15
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/privacy-policy", "destination": "/privacy-policy/index.html" },
+    { "source": "/terms-and-conditions", "destination": "/terms-and-conditions/index.html" }
+  ]
 }

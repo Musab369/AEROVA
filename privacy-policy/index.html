@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Learn what information AEROVA processes, how location and browser storage work, and which weather and air-quality services provide data." />
+  <meta name="theme-color" content="#d9ecea" id="themeMeta" />
+  <script>try{if(localStorage.getItem("aerova.theme")==="dark"){document.documentElement.dataset.theme="dark";document.getElementById("themeMeta").content="#0a1220";}}catch(e){}</script>
+  <title>Privacy Policy | AEROVA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <main class="legal-page">
+    <header class="legal-page__header">
+      <a class="legal-page__back" href="/" aria-label="Back to AEROVA home">← <span>Back to home</span></a>
+      <p class="legal-page__eyebrow">AEROVA · Legal</p>
+      <h1 class="legal-page__title">Privacy Policy</h1>
+      <p class="legal-page__updated">Last updated: December 2, 2026</p>
+    </header>
+
+    <article class="legal-document">
+      <p class="legal-document__intro">This policy describes how the current AEROVA website handles information when you visit it and use its weather, air-quality, city-search, and location features. AEROVA does not provide visitor accounts or a form for submitting personal information.</p>
+
+      <section class="legal-section">
+        <h2>1. Information processed when you use AEROVA</h2>
+        <p>When you request weather, forecasts, city search, or air-quality information, your browser sends the selected city name or the relevant latitude and longitude to AEROVA’s API routes. The hosting platform (Vercel) receives requests to serve the site and process those API calls. As with web hosting generally, request handling can involve technical data such as an IP address, request path, timestamps, and browser or device information. The application source does not include an analytics system, visitor account database, or contact-submission form.</p>
+        <p>If live data cannot be loaded, parts of the interface may display sample data. Sample data is not a measurement of your location.</p>
+      </section>
+
+      <section class="legal-section">
+        <h2>2. Browser location and city selection</h2>
+        <p>AEROVA asks for browser location permission only after you choose a “Use my current location” or “Locate me” control. If you grant permission, the browser supplies coordinates. AEROVA sends those coordinates to its Vercel weather API for weather and reverse geocoding, and may send them to the air-quality API route to find nearby monitoring stations. If OpenWeather reverse geocoding fails, the browser may request a city or locality from BigDataCloud using those coordinates.</p>
+        <p>You can instead select a suggested city or search by city name. City searches use OpenWeather geocoding through AEROVA’s weather API. You can deny or revoke location permission in your browser settings and continue by choosing a city manually.</p>
+      </section>
+
+      <section class="legal-section">
+        <h2>3. Local storage and cookies</h2>
+        <p>The site uses browser local storage to remember your theme, selected city, up to five recent city searches, and a recent weather and air-quality context used by the assistant page. A selected location can include coordinates. These values remain in your browser until you clear the site’s storage or your browser removes it. A short-lived message between page loads may be held in session storage for the current browser session.</p>
+        <p>The current application code does not set or read browser cookies. It also does not currently include Google AdSense or advertising cookies. If advertising is added or enabled, this policy will be updated to explain the advertising technology and relevant cookie choices before that functionality is used.</p>
+      </section>
+
+      <section class="legal-section">
+        <h2>4. Weather and air-quality providers</h2>
+        <p>Weather conditions, forecasts, and city geocoding are requested from OpenWeather through AEROVA’s Vercel serverless API. The API key is configured on the server rather than embedded in the browser code.</p>
+        <p>Air-quality station information is requested from <a href="https://api.dharun.dev/" target="_blank" rel="noopener noreferrer">India API (api.dharun.dev)</a>, which the project identifies as its source for CPCB monitoring-station data. AEROVA’s API passes city or nearby-coordinate queries to that service. The application does not use WAQI in the inspected implementation. The available feed reports AQI and pollutant sub-indices; it does not provide pollutant concentrations.</p>
+        <p>These providers receive the query information needed to return the requested data and may process it under their own privacy terms. AEROVA does not control their practices.</p>
+      </section>
+
+      <section class="legal-section">
+        <h2>5. Vercel and API processing</h2>
+        <p>The site is deployed on Vercel, and its weather and air-quality requests are handled by serverless functions. Those functions forward the relevant city or coordinate query to the data provider and return a response to your browser. Successful API responses may be cached at the hosting edge for up to five minutes; the air-quality response also permits stale content to be served while it refreshes. The project does not write these queries to an application database.</p>
+        <p>Vercel may process technical request data and operational logs as part of hosting and security. How long that infrastructure data is retained depends on the provider and deployment settings; AEROVA’s source code does not define a separate log-retention period.</p>
+      </section>
+
+      <section class="legal-section">
+        <h2>6. Fonts, external links, and other services</h2>
+        <p>The site loads its typefaces from Google Fonts. Your browser connects to Google’s font services to retrieve those files. The site also links to third-party destinations, including social platforms and data-provider websites. When you follow an external link, that destination’s privacy policy and practices apply. AEROVA does not control those sites.</p>
+      </section>
+
+      <section class="legal-section">
+        <h2>7. Advertising</h2>
+        <p>No Google AdSense code or other advertising integration was found in the current application source. AEROVA therefore does not currently use advertising cookies through the application. If advertising is enabled in a future release, this section and the cookie information above will be revised to describe the actual setup.</p>
+      </section>
+
+      <section class="legal-section">
+        <h2>8. Security and retention</h2>
+        <p>The OpenWeather key is read by the server-side function from an environment variable and is not intended to be exposed to the browser. The application has no visitor account database, and its server functions do not save query details to an application database. City preferences and the assistant context are stored in your browser as described above. Hosting and external providers may retain technical or request information under their own settings and policies.</p>
+        <p>Internet transmission and storage cannot be guaranteed to be completely secure. Do not treat the site as a place to submit sensitive personal information.</p>
+      </section>
+
+      <section class="legal-section">
+        <h2>9. Your choices and privacy rights</h2>
+        <p>You can decline browser location access, choose a city manually, and clear AEROVA’s local and session storage through your browser settings. Depending on where you live, privacy laws may give you additional rights regarding personal information processed by a service provider. Because AEROVA does not maintain a visitor account or a database of user profiles, requests about hosting or provider records may need to be directed to the relevant provider.</p>
+      </section>
+
+      <section class="legal-section">
+        <h2>10. Contact</h2>
+        <p>For questions about this policy or AEROVA, contact <a href="mailto:mussababdullah68@gmail.com">mussababdullah68@gmail.com</a>.</p>
+      </section>
+    </article>
+
+    <footer class="site-footer" role="contentinfo">
+      <div class="site-footer__inner">
+        <div class="site-footer__bottom">
+          <div class="site-footer__meta">
+            <p class="site-footer__copy">&copy; 2026 AEROVA. All rights reserved.</p>
+            <p class="site-footer__motto"><a href="/terms-and-conditions">Terms &amp; Conditions</a></p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
