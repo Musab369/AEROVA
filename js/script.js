@@ -659,7 +659,6 @@
     state.loading = true;
     const firstLoad = state.initialLoading || cityChanged;
     state.contentLoading = firstLoad;
-    if (firstLoad) $("#main").classList.add("initial-fetching");
     state.weatherStatus = state.weatherData ? "refreshing" : "loading";
     state.aqiStatus = state.aqiData ? "refreshing" : "loading";
     if (!firstLoad) {
@@ -719,7 +718,6 @@
     state.initialLoading = false;
     state.contentLoading = false;
     state.dataKey = key;
-    $("#main").classList.remove("initial-fetching");
     composeData();
     renderAll(firstLoad);
 
