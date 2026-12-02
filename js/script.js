@@ -343,6 +343,24 @@
 
     const receivedAt = new Date();
     const tzOffset = Number.isFinite(Number(wx.timezone)) ? Number(wx.timezone) : 0;
+    const localDayKey = new Date(receivedAt.getTime() + tzOffset * 1000).toISOString().slice(0, 10);
+    const todayForecastTemps = (wxFc && Array.isArray(wxFc.list) ? wxFc.list : [])
+      .filter((item) => {
+        if (!item || !isFiniteNumber(item.dt) || !item.main) return false;
+        const itemDayKey = new Date((Number(item.dt) + tzOffset) * 1000).toISOString().slice(0, 10);
+        return itemDayKey === localDayKey;
+      })
+      .flatMap((item) => [
+        isFiniteNumber(item.main.temp_min) ? Number(item.main.temp_min) : Number(item.main.temp),
+        isFiniteNumber(item.main.temp_max) ? Number(item.main.temp_max) : Number(item.main.temp)
+      ])
+      .filter(Number.isFinite);
+    // The current-weather endpoint's temp_min/temp_max are location-range
+    // fields, not today's min/max. Build today's range from date-matched
+    // forecast intervals plus the observed current temperature.
+    if (todayForecastTemps.length) todayForecastTemps.push(Number(main.temp));
+    const dailyTempMin = todayForecastTemps.length ? Math.round(Math.min.apply(null, todayForecastTemps)) : null;
+    const dailyTempMax = todayForecastTemps.length ? Math.round(Math.max.apply(null, todayForecastTemps)) : null;
     const nextFc = wxFc && wxFc.list && wxFc.list.find((item) => item && item.main && isFiniteNumber(item.main.temp));
     const weatherHourly = (wxFc && Array.isArray(wxFc.list) ? wxFc.list : [])
       .filter((item) => item && isFiniteNumber(item.dt) && item.main && isFiniteNumber(item.main.temp))
@@ -376,8 +394,8 @@
         feels: isFiniteNumber(main.feels_like) ? Number(main.feels_like) : null,
         humidity: Number(main.humidity),
         pressure: isFiniteNumber(main.pressure) ? Number(main.pressure) : null,
-        tempMin: isFiniteNumber(main.temp_min) ? Number(main.temp_min) : null,
-        tempMax: isFiniteNumber(main.temp_max) ? Number(main.temp_max) : null,
+        tempMin: dailyTempMin,
+        tempMax: dailyTempMax,
         wind: wx.wind && isFiniteNumber(wx.wind.speed) ? Number(wx.wind.speed) * 3.6 : null,
         visibility: isFiniteNumber(wx.visibility) ? Number(wx.visibility) / 1000 : null,
         rainChance: nextFc && nextFc.pop != null ? Math.round(nextFc.pop * 100) : null,
