@@ -1139,7 +1139,7 @@
       const unit = cpcb ? "index" : p.unit;
       const pct = sub == null ? 0 : Math.min(100, Math.round((sub / 200) * 100));
 
-      const card = el("article", "card pol pol--" + status + (first ? " reveal" : ""));
+      const card = el("article", "card pol pol--" + status + (first ? " reveal is-visible" : ""));
       card.dataset.pol = p.key;
       const valueText = value == null ? "—" : fmtValue(value);
       card.setAttribute("aria-label", p.name + " " + valueText + " " + unit + ", " + (STATUS_LABEL[status] || "Unavailable"));
@@ -1333,7 +1333,7 @@
     const grid = $("#recoGrid");
     grid.textContent = "";
     recommendationsFor(state.data).forEach((r) => {
-      const card = el("article", "card reco reco--" + r.priority + (first ? " reveal" : ""));
+      const card = el("article", "card reco reco--" + r.priority + (first ? " reveal is-visible" : ""));
       const top = el("div", "reco__top");
       const ic = el("span", "reco__icon");
       ic.innerHTML = iconSvg(r.icon); // trusted static markup
@@ -1358,7 +1358,7 @@
     PLANNER_SLOTS.forEach((s) => {
       const aqi = slotAqi(d, s.hour);
       const status = aqi == null ? "caution" : aqi <= 100 ? "ok" : aqi <= 150 ? "caution" : "avoid";
-      const li = el("li", "slot slot--" + status + (first ? " reveal" : ""));
+      const li = el("li", "slot slot--" + status + (first ? " reveal is-visible" : ""));
 
       const time = el("div", "slot__time");
       time.append(el("strong", "", s.time), el("span", "", s.period));
