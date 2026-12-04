@@ -2686,11 +2686,13 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   }
 
   .contact-card {
-    padding: 0.55rem 0.75rem;
+    width: 48px;
+    height: 48px;
+    padding: 0;
   }
 
   .contact-value {
-    font-size: 0.72rem;
+    display: none;
   }
 }
 
