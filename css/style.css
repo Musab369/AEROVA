@@ -2522,9 +2522,9 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   color: #0284c7;
 }
 
-.contact-icon--whatsapp {
-  background: rgba(37, 211, 102, 0.14);
-  color: #25d366;
+.contact-icon--linkedin {
+  background: rgba(10, 102, 194, 0.14);
+  color: #0a66c2;
 }
 
 .contact-details {
@@ -2637,8 +2637,8 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   color: #38bdf8;
 }
 
-[data-theme="dark"] .contact-icon--whatsapp {
-  color: #4ade80;
+[data-theme="dark"] .contact-icon--linkedin {
+  color: #70b5f9;
 }
 
 /* ============================================================

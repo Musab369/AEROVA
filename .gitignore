@@ -8,3 +8,4 @@ node_modeules/
 # Vercel local files
 .vercel/
 .vercel
+.env*
