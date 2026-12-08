@@ -388,7 +388,9 @@
     const coords = { lat: city.lat, lon: city.lon };
     const [wx, wxFc] = await Promise.all([
       owm("weather", Object.assign({ units: "metric" }, coords)),
-      owm("forecast", Object.assign({ units: "metric", cnt: 24 }, coords)).catch(() => null)
+      // OpenWeather's standard endpoint returns 3-hour intervals; 40 entries
+      // are its full five-day forecast window.
+      owm("forecast", Object.assign({ units: "metric", cnt: 40 }, coords)).catch(() => null)
     ]);
     const main = wx && wx.main;
     if (!main || !isFiniteNumber(main.temp) || !isFiniteNumber(main.humidity) || !Array.isArray(wx.weather) || !wx.weather[0]) {
@@ -526,7 +528,7 @@
     const rain = [15, 10, 5, 0, 20, 45, 10];
     const minDeltas = [-6, -7, -5, -6, -4, -5, -6];
     const maxDeltas = [3, 4, 3, 5, 2, 1, 3];
-    return days.map((day, i) => ({
+    return days.slice(0, 5).map((day, i) => ({
       day,
       cond: conds[i],
       icon: icons[i],
@@ -565,7 +567,7 @@
     const result = [];
     let idx = 0;
     for (const [, val] of daysMap) {
-      if (idx >= 7) break;
+      if (idx >= 5) break;
       const min = Math.round(Math.min.apply(null, val.temps));
       const max = Math.round(Math.max.apply(null, val.temps));
       const popAvg = val.pops.length ? Math.round(val.pops.reduce((a, b) => a + b, 0) / val.pops.length) : 0;
