@@ -17,6 +17,8 @@
   const CFG = window.AEROVA_CONFIG || {};
   const DATA_STATE = window.AEROVA_DATA_STATE;
   const HOUR = 3600 * 1000;
+  const WEATHER_CACHE_KEY = "aerova_last_weather";
+  const AQI_CACHE_KEY = "aerova_last_aqi";
 
   /* ---------------------------------------------------------
      1. REFERENCE DATA
@@ -226,6 +228,58 @@
 
   function isFiniteNumber(value) {
     return value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+  }
+
+  function locationCacheId(city) {
+    return [city.city || "", Number(city.lat).toFixed(4), Number(city.lon).toFixed(4), city.stationName || ""].join("|").toLowerCase();
+  }
+
+  function validWeatherCache(data) {
+    return !!(data && data.weather && isFiniteNumber(data.weather.temp) &&
+      isFiniteNumber(data.weather.humidity) && typeof data.weather.main === "string" &&
+      typeof data.weather.desc === "string" &&
+      (!data.weather.hourly || (Array.isArray(data.weather.hourly) && data.weather.hourly.every((entry) => entry && isFiniteNumber(entry.temp)))) &&
+      (!data.weather.weekly || (Array.isArray(data.weather.weekly) && data.weather.weekly.every((entry) => entry && isFiniteNumber(entry.min) && isFiniteNumber(entry.max)))));
+  }
+
+  function validAqiCache(data) {
+    return !!(data && isFiniteNumber(data.aqi) && Number(data.aqi) >= 0 && Number(data.aqi) <= 500 &&
+      data.subs && typeof data.subs === "object" && data.components && typeof data.components === "object" &&
+      ["pm2_5", "pm10", "co", "no2", "so2", "o3"].every((key) => data.subs[key] == null || isFiniteNumber(data.subs[key])) &&
+      (!data.hourly || (Array.isArray(data.hourly) && data.hourly.every((entry) => entry && Number.isFinite(new Date(entry.t).getTime()) && isFiniteNumber(entry.v)))) &&
+      (!data.forecast || (Array.isArray(data.forecast) && data.forecast.every((entry) => entry && Number.isFinite(new Date(entry.t).getTime()) && isFiniteNumber(entry.v)))));
+  }
+
+  function reviveCachedData(source, data) {
+    if (data.updatedAt) data.updatedAt = new Date(data.updatedAt);
+    if (source === "aqi") {
+      ["hourly", "forecast"].forEach((key) => {
+        if (Array.isArray(data[key])) data[key] = data[key].map((entry) => Object.assign({}, entry, { t: new Date(entry.t) }));
+      });
+    }
+    return data;
+  }
+
+  function readCachedSource(source, city) {
+    try {
+      const key = source === "weather" ? WEATHER_CACHE_KEY : AQI_CACHE_KEY;
+      const record = JSON.parse(localStorage.getItem(key));
+      const validate = source === "weather" ? validWeatherCache : validAqiCache;
+      const updatedAt = record && new Date(record.updatedAt);
+      if (!record || record.location !== locationCacheId(city) || !validate(record.data) || !updatedAt || Number.isNaN(updatedAt.getTime())) return null;
+      return { data: reviveCachedData(source, record.data), updatedAt };
+    } catch (e) { return null; }
+  }
+
+  function saveCachedSource(source, city, data, updatedAt) {
+    const validate = source === "weather" ? validWeatherCache : validAqiCache;
+    if (!validate(data) || !(updatedAt instanceof Date) || Number.isNaN(updatedAt.getTime())) return;
+    try {
+      localStorage.setItem(source === "weather" ? WEATHER_CACHE_KEY : AQI_CACHE_KEY, JSON.stringify({
+        location: locationCacheId(city), city: { city: city.city, country: city.country, region: city.region, lat: city.lat, lon: city.lon, stationName: city.stationName || "" },
+        updatedAt: updatedAt.toISOString(), data
+      }));
+    } catch (e) { /* storage can be disabled or full; live data still works */ }
   }
 
   async function owm(path, params = {}) {
@@ -672,13 +726,27 @@
       state.aqiError = "";
       state.data = buildSample(city);
     }
+    // Rehydrate the selected location's two sources independently before any
+    // network request. A cache for another location is never eligible.
+    if (!state.weatherData) {
+      const cached = readCachedSource("weather", city);
+      if (cached) { state.weatherData = cached.data; state.weatherUpdatedAt = cached.updatedAt; state.weatherStatus = "stale"; }
+    }
+    if (!state.aqiData) {
+      const cached = readCachedSource("aqi", city);
+      if (cached) { state.aqiData = cached.data; state.aqiUpdatedAt = cached.updatedAt; state.aqiStatus = "stale"; }
+    }
     const seq = ++state.seq;
     state.inFlightKey = key;
     state.loading = true;
     const firstLoad = state.initialLoading || cityChanged;
     state.contentLoading = firstLoad;
-    state.weatherStatus = state.weatherData ? "refreshing" : "loading";
-    state.aqiStatus = state.aqiData ? "refreshing" : "loading";
+    state.weatherStatus = state.weatherData ? "stale" : "loading";
+    state.aqiStatus = state.aqiData ? "stale" : "loading";
+    if (firstLoad && (state.weatherData || state.aqiData)) {
+      composeData();
+      renderAll(true);
+    }
     if (!firstLoad) {
       renderTags();
       setChip();
@@ -692,6 +760,7 @@
         state.weatherUpdatedAt = next.updatedAt;
         state.weatherStatus = next.status;
         state.weatherError = next.error;
+        saveCachedSource("weather", city, data, next.updatedAt);
         composeData();
         if (!firstLoad) updateSourceViews("weather");
         return { source: "weather", ok: true };
@@ -713,6 +782,7 @@
         state.aqiUpdatedAt = next.updatedAt;
         state.aqiStatus = next.status;
         state.aqiError = next.error;
+        saveCachedSource("aqi", city, data, next.updatedAt);
         composeData();
         if (!firstLoad) updateSourceViews("aqi");
         return { source: "aqi", ok: true };
@@ -767,7 +837,8 @@
         wind: w.wind != null ? Math.round(w.wind) : null,
         pm25: d.components && d.components.pm2_5 != null ? Number(d.components.pm2_5.toFixed(1)) : null,
         mainPollutant: primaryObj ? primaryObj.name : "PM2.5",
-        source: state.aqiStatus === "live" && state.weatherStatus === "live" ? "live" : "sample",
+        source: state.aqiStatus === "live" && state.weatherStatus === "live" ? "live" :
+          state.aqiStatus === "stale" || state.weatherStatus === "stale" ? "cached" : "sample",
         aqiSource: state.aqiStatus,
         weatherSource: state.weatherStatus,
         provider: d.aqiProvider || null,
@@ -805,8 +876,8 @@
     const name = source === "weather" ? "WEATHER" : "AQI";
     if (status === "loading") return "FETCHING LIVE DATA...";
     if (status === "refreshing") return "REFRESHING " + name + "...";
-    if (status === "live") return name + " LIVE";
-    if (status === "stale") return name + " STALE · LAST SUCCESS KEPT";
+    if (status === "live") return "Live Data";
+    if (status === "stale") return "Showing Last Available Data";
     return state[source === "weather" ? "weatherData" : "aqiData"] ? name + " UNAVAILABLE" : "DEMO DATA · " + name + " UNAVAILABLE";
   }
 
@@ -879,10 +950,10 @@
       ? "FETCHING LIVE DATA... Checking OpenWeather and CPCB independently."
       : live
         ? "Live data connected (CPCB station air quality & OpenWeather weather). Recommendations and chat replies are rule-based, not AI."
-        : "Weather: " + statusLabel("weather") + ". Air quality: " + statusLabel("aqi") + ". Demo readings are clearly labelled." + (sourceErrors ? " " + sourceErrors : "");
+        : "Weather: " + statusLabel("weather") + ". Air quality: " + statusLabel("aqi") + ". Previously successful readings stay available during an outage; demo data is used only when no saved reading exists." + (sourceErrors ? " " + sourceErrors : "");
     $("#footNote").textContent = live
       ? "Air quality: CPCB monitoring stations · Weather: OpenWeather. AQI and pollutant sub-indices are reported by CPCB; pollutant concentrations are not supplied by this feed. Recommendations, planner and chat replies are rule-based, not an AI model, and are not medical advice."
-      : "Weather status: " + statusLabel("weather") + " · AQI status: " + statusLabel("aqi") + ". Any fallback readings are demo data, not live measurements or medical advice.";
+      : "Weather status: " + statusLabel("weather") + " · AQI status: " + statusLabel("aqi") + ". Saved readings retain their last successful update time; demo data appears only when no saved reading exists.";
 
     // Recommendation / planner labels
     $("#recoTag").textContent = state.aqiData ? (isLive() ? "Rule-based" : "Last successful AQI") : "Demonstration content";
