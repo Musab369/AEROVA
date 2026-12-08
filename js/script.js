@@ -1050,12 +1050,12 @@
     if ($("#heroPm25Val") && d.components && d.components.pm2_5 != null) {
       $("#heroPm25Val").textContent = d.components.pm2_5.toFixed(1) + " µg/m³";
     } else if ($("#heroPm25Val") && d.aqiScale === "cpcb") {
-      $("#heroPm25Val").textContent = (d.subs.pm2_5 || "—") + " sub-index";
+      $("#heroPm25Val").textContent = (d.subs.pm2_5 == null ? "—" : d.subs.pm2_5) + " AQI index";
     }
     if ($("#heroPm10Val") && d.components && d.components.pm10 != null) {
       $("#heroPm10Val").textContent = Math.round(d.components.pm10) + " µg/m³";
     } else if ($("#heroPm10Val") && d.aqiScale === "cpcb") {
-      $("#heroPm10Val").textContent = (d.subs.pm10 || "—") + " sub-index";
+      $("#heroPm10Val").textContent = (d.subs.pm10 == null ? "—" : d.subs.pm10) + " AQI index";
     }
 
     if ($("#mapSensorCenter")) {
@@ -1121,12 +1121,12 @@
 
     // Secondary hero pollutant chips
     if ($("#heroNo2Val") && state.data.aqiScale === "cpcb") {
-      $("#heroNo2Val").textContent = (state.data.subs.no2 || "—") + " sub-index";
+      $("#heroNo2Val").textContent = (state.data.subs.no2 == null ? "—" : state.data.subs.no2) + " AQI index";
     } else if ($("#heroNo2Val") && state.data.components && state.data.components.no2 != null) {
       $("#heroNo2Val").textContent = Math.round(state.data.components.no2) + " µg/m³";
     }
     if ($("#heroO3Val") && state.data.aqiScale === "cpcb") {
-      $("#heroO3Val").textContent = (state.data.subs.o3 || "—") + " sub-index";
+      $("#heroO3Val").textContent = (state.data.subs.o3 == null ? "—" : state.data.subs.o3) + " AQI index";
     } else if ($("#heroO3Val") && state.data.components && state.data.components.o3 != null) {
       $("#heroO3Val").textContent = Math.round(state.data.components.o3) + " µg/m³";
     }
@@ -1209,8 +1209,9 @@
       const cpcb = d.aqiScale === "cpcb";
       const rawValue = cpcb ? sub : d.components[p.key];
       const value = rawValue == null ? null : rawValue * (cpcb ? 1 : p.scale);
-      const unit = cpcb ? "index" : p.unit;
-      const pct = sub == null ? 0 : Math.min(100, Math.round((sub / 200) * 100));
+      const unit = cpcb ? "AQI index" : p.unit;
+      const scaleMax = cpcb ? 500 : 200;
+      const pct = sub == null ? 0 : Math.min(100, Math.round((sub / scaleMax) * 100));
 
       const card = el("article", "card pol pol--" + status + (first ? " reveal is-visible" : ""));
       card.dataset.pol = p.key;
@@ -1230,8 +1231,8 @@
       const bar = el("div", "bar");
       bar.setAttribute("role", "progressbar");
       bar.setAttribute("aria-valuemin", "0");
-      bar.setAttribute("aria-valuemax", "100");
-      bar.setAttribute("aria-valuenow", String(pct));
+      bar.setAttribute("aria-valuemax", String(scaleMax));
+      bar.setAttribute("aria-valuenow", String(sub == null ? 0 : Math.min(scaleMax, Math.max(0, Number(sub)))));
       bar.setAttribute("aria-label", p.name + " AQI sub-index " + (sub == null ? "unavailable" : sub));
       const fill = el("span", "bar__fill");
       fill.dataset.width = pct + "%";
