@@ -468,9 +468,12 @@
     if (!city.stationName && city.country && city.country !== "India") {
       throw new ApiError("Live CPCB station data is available for locations in India.");
     }
-    const stationResults = city.stationName
-      ? await airQualityFetch({ type: "station", city: city.city, station: city.stationName })
-      : await airQualityFetch({ type: "station", lat: city.lat, lon: city.lon });
+    const [stationResults, openWeatherPollution] = await Promise.all([
+      city.stationName
+        ? airQualityFetch({ type: "station", city: city.city, station: city.stationName })
+        : airQualityFetch({ type: "station", lat: city.lat, lon: city.lon }),
+      owm("air_pollution", { lat: city.lat, lon: city.lon }).catch(() => null)
+    ]);
     if (!Array.isArray(stationResults)) throw new ApiError("Air-quality service returned an invalid station list.");
     const station = (stationResults || []).find((item) => item && item.station && (!city.stationName || item.station.toLowerCase() === city.stationName.toLowerCase()))
       || (stationResults || []).find((item) => item && item.station);
@@ -491,6 +494,19 @@
     const observedAt = station.updated ? new Date(station.updated) : null;
     const observationTime = observedAt && !Number.isNaN(observedAt.getTime()) ? observedAt : null;
     const updatedAt = new Date();
+    const pollution = openWeatherPollution && Array.isArray(openWeatherPollution.list)
+      ? openWeatherPollution.list.find((item) => item && item.components)
+      : null;
+    const rawComponents = pollution && pollution.components || {};
+    const components = {};
+    ["pm2_5", "pm10", "co", "no2", "so2", "o3"].forEach((key) => {
+      const value = rawComponents[key] == null ? NaN : Number(rawComponents[key]);
+      const previousValue = state.aqiData && state.aqiData.components && state.aqiData.components[key];
+      const previous = previousValue == null ? NaN : Number(previousValue);
+      components[key] = Number.isFinite(value) && value >= 0
+        ? value
+        : Number.isFinite(previous) && previous >= 0 ? previous : null;
+    });
     return {
       source: "live",
       aqiProvider: "CPCB Station",
@@ -498,7 +514,7 @@
       aqi,
       primary,
       subs,
-      components: { pm2_5: null, pm10: null, co: null, no2: null, so2: null, o3: null },
+      components,
       stationName: station.station,
       stationCategory: station.category,
       updatedAt,
@@ -1120,15 +1136,15 @@
     }
 
     // Secondary hero pollutant chips
-    if ($("#heroNo2Val") && state.data.aqiScale === "cpcb") {
-      $("#heroNo2Val").textContent = (state.data.subs.no2 == null ? "—" : state.data.subs.no2) + " AQI index";
-    } else if ($("#heroNo2Val") && state.data.components && state.data.components.no2 != null) {
+    if ($("#heroNo2Val") && state.data.components && state.data.components.no2 != null) {
       $("#heroNo2Val").textContent = Math.round(state.data.components.no2) + " µg/m³";
+    } else if ($("#heroNo2Val") && state.data.aqiScale === "cpcb") {
+      $("#heroNo2Val").textContent = (state.data.subs.no2 == null ? "—" : state.data.subs.no2) + " AQI index";
     }
-    if ($("#heroO3Val") && state.data.aqiScale === "cpcb") {
-      $("#heroO3Val").textContent = (state.data.subs.o3 == null ? "—" : state.data.subs.o3) + " AQI index";
-    } else if ($("#heroO3Val") && state.data.components && state.data.components.o3 != null) {
+    if ($("#heroO3Val") && state.data.components && state.data.components.o3 != null) {
       $("#heroO3Val").textContent = Math.round(state.data.components.o3) + " µg/m³";
+    } else if ($("#heroO3Val") && state.data.aqiScale === "cpcb") {
+      $("#heroO3Val").textContent = (state.data.subs.o3 == null ? "—" : state.data.subs.o3) + " AQI index";
     }
     if ($("#stationName")) {
       $("#stationName").textContent = state.aqiData && state.data.stationName ? state.data.stationName : ("Demo station · " + state.city.city);
@@ -1207,9 +1223,11 @@
       const sub = d.subs[p.key];
       const status = statusFor(sub);
       const cpcb = d.aqiScale === "cpcb";
-      const rawValue = cpcb ? sub : d.components[p.key];
-      const value = rawValue == null ? null : rawValue * (cpcb ? 1 : p.scale);
-      const unit = cpcb ? "AQI index" : p.unit;
+      const concentration = d.components && d.components[p.key];
+      const concentrationAvailable = concentration != null && Number.isFinite(Number(concentration));
+      const rawValue = concentrationAvailable ? concentration : cpcb ? sub : null;
+      const value = rawValue == null ? null : rawValue * (concentrationAvailable ? p.scale : 1);
+      const unit = concentrationAvailable ? p.unit : cpcb ? "AQI index" : p.unit;
       const scaleMax = cpcb ? 500 : 200;
       const pct = sub == null ? 0 : Math.min(100, Math.round((sub / scaleMax) * 100));
 
@@ -1239,7 +1257,10 @@
       bar.append(fill);
 
       const foot = el("div", "pol__foot");
-      foot.append(el("span", "", sub == null ? "No reported reading" : cpcb ? "CPCB pollutant sub-index" : "AQI sub-index " + sub), el("span", "", aqiValueLabel()));
+      const detail = concentrationAvailable
+        ? (cpcb ? "OpenWeather concentration · CPCB sub-index shown in bar" : "AQI sub-index " + sub)
+        : sub == null ? "No reported reading" : cpcb ? "CPCB pollutant sub-index · concentration unavailable" : "AQI sub-index " + sub;
+      foot.append(el("span", "", detail), el("span", "", aqiValueLabel()));
 
       card.append(top, val, bar, foot);
       grid.append(card);

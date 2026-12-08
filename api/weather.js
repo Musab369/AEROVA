@@ -12,6 +12,7 @@ const REQUEST_TIMEOUT_MS = 10000;
 const ENDPOINTS = {
   weather: { url: OWM_DATA_BASE + "weather", kind: "weather" },
   forecast: { url: OWM_DATA_BASE + "forecast", kind: "weather" },
+  air_pollution: { url: OWM_DATA_BASE + "air_pollution", kind: "air_pollution" },
   "geo/1.0/direct": { url: OWM_GEO_BASE + "direct", kind: "geo_direct" },
   "geo/1.0/reverse": { url: OWM_GEO_BASE + "reverse", kind: "geo_reverse" }
 };
@@ -115,7 +116,14 @@ module.exports = async function handler(req, res) {
   const owmParams = {};
 
   try {
-    if (target.kind === "geo_direct") {
+    if (target.kind === "air_pollution") {
+      if (!coords) {
+        sendJson(res, 400, { error: "Air pollution requires valid 'lat' and 'lon' coordinates." });
+        return;
+      }
+      owmParams.lat = coords.lat;
+      owmParams.lon = coords.lon;
+    } else if (target.kind === "geo_direct") {
       if (!city) {
         sendJson(res, 400, { error: "Query parameter 'q' or 'city' is required for direct geocoding." });
         return;
