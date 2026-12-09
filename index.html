@@ -631,11 +631,10 @@
         <!-- ============ RECOMMENDATIONS ============ -->
         <section class="section global-aqi-section" id="global-air-quality" data-section data-title="Global AQI Map" aria-labelledby="global-aqi-title">
           <div class="section__head">
-            <div><p class="eyebrow">Worldwide coverage</p><h2 class="section__title" id="global-aqi-title">Global air quality</h2><p class="section__sub">Explore OpenAQ monitoring stations and Open-Meteo model estimates. Station observations and modeled values are labeled separately.</p></div>
+            <div><p class="eyebrow">Worldwide coverage</p><h2 class="section__title" id="global-aqi-title">Global air quality</h2><p class="section__sub">Showing air quality for your selected navbar location. Choose another city from the top search, or click the map to inspect a model estimate.</p></div>
           </div>
           <article class="card global-aqi-card">
-            <form class="global-aqi-search" id="globalAqiSearch" role="search"><label class="sr-only" for="globalAqiQuery">Search city or country</label><input id="globalAqiQuery" type="search" placeholder="Search any city or country…" autocomplete="off"><button class="btn btn--primary" type="submit">Search</button><button class="btn btn--ghost" id="globalAqiLocate" type="button">Use my location</button></form>
-            <p class="global-aqi-message" id="globalAqiMessage" role="status" aria-live="polite">Search for a place or click the map to get AQI.</p>
+            <p class="global-aqi-message" id="globalAqiMessage" role="status" aria-live="polite">Select a location from the top navbar, or click the map to get model-based AQI.</p>
             <div class="global-aqi-summary" id="globalAqiSummary" hidden><div><span class="global-aqi-place" id="globalAqiPlace"></span><span class="global-aqi-source" id="globalAqiSource"></span></div><div class="global-aqi-value" id="globalAqiValue">—</div><div class="global-aqi-detail" id="globalAqiDetail"></div><div class="global-aqi-pollutants" id="globalAqiPollutants"></div><small id="globalAqiTimes"></small></div>
             <div class="global-aqi-map-wrap"><div id="globalAqiMap" aria-label="Worldwide interactive air quality map"></div><div class="global-aqi-legend"><strong>US AQI</strong><span><i class="good"></i>Good</span><span><i class="moderate"></i>Moderate</span><span><i class="sensitive"></i>Sensitive</span><span><i class="unhealthy"></i>Unhealthy</span><span><i class="very"></i>Very unhealthy</span><span><i class="hazard"></i>Hazardous</span><span class="legend-stations">Markers show station data only</span></div></div>
           </article>

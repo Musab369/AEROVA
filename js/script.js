@@ -1745,6 +1745,8 @@
       if (!city) return;
       if (opts && opts.fromSearch) addRecentCity(city);
       state.city = city;
+      window.AEROVA_CURRENT_LOCATION = { city: city.city, country: city.country || "", lat: city.lat, lon: city.lon, stationName: city.stationName || "" };
+      window.dispatchEvent(new CustomEvent("aerova:locationchange", { detail: window.AEROVA_CURRENT_LOCATION }));
       saveCity(city); // Always persist to localStorage
 
       $("#locationLabel").textContent = city.stationName || city.city;
@@ -2240,6 +2242,7 @@
     initTheme();
     initNavigation();
     initLocation();
+    window.AEROVA_CURRENT_LOCATION = { city: state.city.city, country: state.city.country || "", lat: state.city.lat, lon: state.city.lon, stationName: state.city.stationName || "" };
     initNotifications();
     initProfile();
     initChart();

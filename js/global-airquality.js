@@ -104,16 +104,14 @@
       else message("No suitable recent station observation was available. Showing the Open-Meteo CAMS model estimate.");
     } catch (error) { message(error.message, true); }
   }
-  async function geocode(query) {
-    const url = new URL("https://nominatim.openstreetmap.org/search");
-    url.search = new URLSearchParams({ q: query, format: "jsonv2", limit: "1", addressdetails: "1" }).toString();
-    const response = await fetch(url, { headers: { Accept: "application/json" } });
-    if (!response.ok) throw new Error("Place search is unavailable.");
-    const matches = await response.json();
-    if (!matches.length) throw new Error("No matching city or country found.");
-    const p = matches[0], a = p.address || {};
-    const place = [a.city || a.town || a.village || a.county || p.name, a.country].filter(Boolean).join(", ");
-    return { lat: Number(p.lat), lon: Number(p.lon), place, countryCode: (a.country_code || "").toLowerCase() };
+  function showSelectedLocation(location) {
+    if (!location || !Number.isFinite(Number(location.lat)) || !Number.isFinite(Number(location.lon))) return;
+    const lat = Number(location.lat), lon = Number(location.lon);
+    const title = [location.city, location.country].filter(Boolean).join(", ") || "Selected location";
+    const countryCode = String(location.countryCode || (String(location.country || "").toLowerCase() === "india" ? "in" : ""));
+    map.setView([lat, lon], 10);
+    showHybrid(lat, lon, title, countryCode);
+    loadStations(true);
   }
   function init() {
     if (!$("globalAqiMap") || !window.L) { message("The interactive map could not be loaded. Check your connection and reload.", true); return; }
@@ -122,20 +120,11 @@
     markerLayer = L.layerGroup().addTo(map);
     map.on("click", (e) => showModel(e.latlng.lat, e.latlng.lng));
     map.on("moveend", () => { clearTimeout(requestTimer); requestTimer = setTimeout(() => loadStations(false), 650); });
-    $("globalAqiSearch").addEventListener("submit", async (e) => {
-      e.preventDefault(); const query = $("globalAqiQuery").value.trim(); if (!query) return;
-      message("Searching for " + query + "…");
-      try { const place = await geocode(query); map.setView([place.lat, place.lon], 10); await showHybrid(place.lat, place.lon, place.place, place.countryCode); await loadStations(true); }
-      catch (error) { message(error.message, true); }
-    });
-    $("globalAqiLocate").addEventListener("click", () => {
-      if (!navigator.geolocation) { message("Location access is not available in this browser.", true); return; }
-      message("Finding your location…");
-      navigator.geolocation.getCurrentPosition(async (pos) => { const { latitude, longitude } = pos.coords; map.setView([latitude, longitude], 10); try { const reverse = await fetch("https://nominatim.openstreetmap.org/reverse?" + new URLSearchParams({ lat: latitude, lon: longitude, format: "jsonv2", addressdetails: "1" }), { headers: { Accept: "application/json" } }); const data = await reverse.json(); const a = data.address || {}; await showHybrid(latitude, longitude, "Your location", (a.country_code || "").toLowerCase()); } catch (_) { await showHybrid(latitude, longitude, "Your location"); } loadStations(true); }, () => message("Location could not be determined. Search for a place instead.", true), { timeout: 10000 });
-    });
-    // Start without invented readings or stations; markers load only from the station API.
-    message("Loading nearby OpenAQ monitoring stations…");
-    loadStations(true);
+    window.addEventListener("aerova:locationchange", (event) => showSelectedLocation(event.detail));
+    // Follow the location selected by AEROVA's existing top navbar search.
+    const selected = window.AEROVA_CURRENT_LOCATION;
+    if (selected) showSelectedLocation(selected);
+    else { message("Choose a location from the top navbar to load air quality."); loadStations(true); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
