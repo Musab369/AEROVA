@@ -31,6 +31,7 @@ if (fs.existsSync(envPath)) {
 // ── Load serverless function handlers ──
 const weatherHandler = require("./api/weather");
 const airqualityHandler = require("./api/airquality");
+const globalAirqualityHandler = require("./api/global-airquality");
 
 // ── MIME types for static files ──
 const MIME = {
@@ -75,6 +76,19 @@ http.createServer(async (req, res) => {
       await airqualityHandler(req, res);
     } catch (err) {
       console.error("Air quality handler error:", err);
+      res.statusCode = 500;
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.end(JSON.stringify({ error: "Internal server error" }));
+    }
+    return;
+  }
+
+  if (pathname === "/api/global-airquality") {
+    req.query = Object.fromEntries(parsed.searchParams.entries());
+    try {
+      await globalAirqualityHandler(req, res);
+    } catch (err) {
+      console.error("Global air quality handler error:", err);
       res.statusCode = 500;
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.end(JSON.stringify({ error: "Internal server error" }));

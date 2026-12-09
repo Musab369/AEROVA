@@ -5,6 +5,9 @@
     },
     "api/airquality.js": {
       "maxDuration": 15
+    },
+    "api/global-airquality.js": {
+      "maxDuration": 15
     }
   }
 }

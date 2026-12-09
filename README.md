@@ -38,19 +38,23 @@ CSS3| Design and styling
 JavaScript| Functionality
 OpenWeather API| Weather and city geocoding
 India API / CPCB| Station AQI and pollutant sub-indices
+Open-Meteo CAMS| Global model-based AQI and pollutant concentrations
+OpenAQ v3| International monitoring station observations (optional API key)
+Leaflet / OpenStreetMap| Worldwide interactive map
 Vercel| Deployment and backend hosting
 
 ⚙️ How It Works
 
 AEROVA uses OpenWeather for weather and city geocoding. Air quality comes from CPCB monitoring stations through the public India API endpoint `https://api.dharun.dev/v1/air-quality`. The station feed reports AQI and pollutant sub-indices, not pollutant concentrations.
 
-The frontend communicates with backend serverless functions. The OpenWeather API key is kept in an environment variable; air quality requests are proxied through `api/airquality.js`.
+The frontend communicates with backend serverless functions. The OpenWeather API key is kept in an environment variable; India station requests are proxied through `api/airquality.js`. Global requests use `api/global-airquality.js`, which uses Open-Meteo CAMS and, when configured, nearby OpenAQ v3 stations. The map distinguishes monitoring observations from model estimates.
 
 📂 Project Structure
 
 AEROVA/
 ├── api/
 │   ├── airquality.js
+│   ├── global-airquality.js
 │   └── weather.js
 ├── css/
 ├── js/
@@ -78,6 +82,10 @@ Create a ".env.local" file:
 
 OPENWEATHER_API_KEY=your_api_key
 
+Optional OpenAQ v3 station access:
+
+OPENAQ_API_KEY=your_openaq_key
+
 5. Start the development server
 
 vercel dev
@@ -89,6 +97,7 @@ Open the local URL provided by Vercel.
 - The OpenWeather API key is stored in an environment variable.
 - Sensitive configuration files are excluded through ".gitignore".
 - The frontend does not need direct access to the private API key.
+- The optional OpenAQ key is read only by the serverless endpoint. Without it, global locations use Open-Meteo model data.
 
 Never commit your API key or ".env.local" file to GitHub.
 
