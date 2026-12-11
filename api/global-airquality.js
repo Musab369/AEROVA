@@ -96,7 +96,8 @@ module.exports = async function handler(req, res) {
   const { lat, lon } = coords, type = String(q.type || "model");
   const key = type + ":" + lat.toFixed(3) + ":" + lon.toFixed(3);
   const previous = cache.get(key);
-  if (previous && Date.now() - previous.cachedAt < CACHE_MS) return send(res, 200, previous.body, "public, s-maxage=300, stale-while-revalidate=600");
+  const forceRefresh = String(q.refresh || "") === "1";
+  if (!forceRefresh && previous && Date.now() - previous.cachedAt < CACHE_MS) return send(res, 200, previous.body, "public, s-maxage=300, stale-while-revalidate=600");
   try {
     if (type === "stations") {
       const stations = await stationList(lat, lon, (process.env.OPENAQ_API_KEY || "").trim());

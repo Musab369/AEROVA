@@ -61,6 +61,23 @@ test("keeps a successful model response for an outage fallback", async () => {
   } finally { global.fetch = original; Date.now = fixedNow; }
 });
 
+test("forced refresh bypasses a successful response cache for live map/dashboard updates", async () => {
+  const original = global.fetch;
+  let calls = 0;
+  global.fetch = async (url) => {
+    const body = model(Number(new URL(url).searchParams.get("latitude")), Number(new URL(url).searchParams.get("longitude")));
+    body.hourly.us_aqi = [++calls * 10];
+    return { ok: true, json: async () => body };
+  };
+  try {
+    const first = await invoke({ lat: 11.234, lon: 77.891, type: "model" });
+    const refreshed = await invoke({ lat: 11.234, lon: 77.891, type: "model", refresh: "1" });
+    assert.equal(first.body.aqi, 10);
+    assert.equal(refreshed.body.aqi, 20);
+    assert.equal(calls, 2);
+  } finally { global.fetch = original; }
+});
+
 test("uses fresh station observations with their original units", async () => {
   const originalFetch = global.fetch, originalKey = process.env.OPENAQ_API_KEY;
   process.env.OPENAQ_API_KEY = "test-key";

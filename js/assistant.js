@@ -54,6 +54,9 @@
     let mainPollutant = "PM2.5";
     let pm25 = 40.5;
     let source = "sample";
+    let provider = "";
+    let pm25Provider = "";
+    let aqiStandard = "US AQI";
 
     try {
       const savedCity = localStorage.getItem("aerova.city");
@@ -73,9 +76,12 @@
           if (c.temp != null && Number.isFinite(Number(c.temp))) temp = Number(c.temp);
           if (c.humidity != null && Number.isFinite(Number(c.humidity))) humidity = Number(c.humidity);
           if (c.wind != null && Number.isFinite(Number(c.wind))) wind = Number(c.wind);
-          if (c.pm25 != null && Number.isFinite(Number(c.pm25))) pm25 = Number(c.pm25);
+          if (Object.prototype.hasOwnProperty.call(c, "pm25")) pm25 = c.pm25 != null && Number.isFinite(Number(c.pm25)) ? Number(c.pm25) : null;
           if (c.mainPollutant) mainPollutant = c.mainPollutant;
           if (c.source) source = c.source;
+          if (c.provider) provider = c.provider;
+          if (c.pm25Provider) pm25Provider = c.pm25Provider;
+          if (c.aqiStandard) aqiStandard = c.aqiStandard;
         }
       } else {
         const savedAqi = localStorage.getItem("aerova.latestAqi");
@@ -83,12 +89,19 @@
       }
     } catch (e) {}
 
-    return { city, aqi, temp, humidity, wind, mainPollutant, pm25, source };
+    return { city, aqi, temp, humidity, wind, mainPollutant, pm25, source, provider, pm25Provider, aqiStandard };
   }
 
   const context = getCachedContext();
 
-  function bandFor(aqi) {
+  function bandFor(aqi, standard) {
+    if (standard === "European AQI") {
+      if (aqi <= 20) return { label: "Good", color: "#10b981", health: "Air quality is good." };
+      if (aqi <= 40) return { label: "Fair", color: "#84cc16", health: "Air quality is fair." };
+      if (aqi <= 60) return { label: "Moderate", color: "#f59e0b", health: "Air quality is moderate." };
+      if (aqi <= 80) return { label: "Poor", color: "#f97316", health: "Air quality is poor." };
+      return { label: "Very poor", color: "#ef4444", health: "Air quality is very poor." };
+    }
     if (aqi <= 50) return { label: "Good", color: "#10b981", health: "Air quality is satisfactory and poses little or no risk." };
     if (aqi <= 100) return { label: "Moderate", color: "#f59e0b", health: "Air quality is acceptable; unusually sensitive people should consider limiting heavy outdoor exertion." };
     if (aqi <= 150) return { label: "Unhealthy for Sensitive Groups", color: "#f97316", health: "Members of sensitive groups may experience health effects. The general public is less likely to be affected." };
@@ -101,8 +114,8 @@
     {
       match: /safe.*(outside|out)|go outside|outdoor|outside|go out/i,
       html: () => {
-        const band = bandFor(context.aqi);
-        const head = `<p>Current AQI in <strong>${context.city}</strong> is <strong>${context.aqi} (${band.label})</strong>.</p>`;
+        const band = bandFor(context.aqi, context.aqiStandard);
+        const head = `<p>Current AQI in <strong>${context.city}</strong> is <strong>${context.aqi} (${band.label})</strong> · ${context.provider || "AQI provider"}</p>`;
         if (context.aqi <= 50) return head + "<p>Air quality is clean and healthy. It is safe and ideal for outdoor workouts and leisure.</p>";
         if (context.aqi <= 100) return head + "<p>Most people can go outside without restrictions. Unusually sensitive individuals with asthma should take it easy during long activities.</p>";
         if (context.aqi <= 150) return head + "<ul><li>Sensitive groups (children, seniors, individuals with respiratory conditions) should reduce prolonged outdoor exertion.</li><li>Others can go out but should avoid heavy exercise near busy arterial roads.</li></ul>";
@@ -118,8 +131,8 @@
     {
       match: /aqi\s*\d+|what does.*aqi|aqi mean|what is.*aqi|current aqi|current pollution levels/i,
       html: () => {
-        const b = bandFor(context.aqi);
-        return `<p>An Air Quality Index (AQI) of <strong>${context.aqi}</strong> indicates the <strong>${b.label}</strong> category.</p><p>${b.health}</p><p>Primary atmospheric concern: <strong>${context.mainPollutant}</strong>.</p>`;
+        const b = bandFor(context.aqi, context.aqiStandard);
+        return `<p>An ${context.aqiStandard || "Air Quality"} Index (AQI) of <strong>${context.aqi}</strong> indicates the <strong>${b.label}</strong> category · ${context.provider || "selected provider"}.</p><p>${b.health}</p><p>Primary atmospheric concern: <strong>${context.mainPollutant}</strong>.</p>`;
       }
     },
     {
@@ -142,8 +155,9 @@
     },
     {
       match: /pm\s*2\.?5|pm2|particulate|pollutant/i,
-      html: () =>
-        `<p><strong>PM2.5</strong> refers to fine particulate matter with aerodynamic diameters smaller than 2.5 microns (about 30 times smaller than a human hair). Because of their micro size, they bypass nasal cilia and penetrate alveolar regions. Current level in ${context.city} is estimated at <strong>${context.pm25} µg/m³</strong>.</p>`
+      html: () => context.pm25 == null
+        ? `<p>A PM2.5 concentration was not reported for ${context.city}. The AQI reading is from ${context.provider || "the selected air-quality provider"}.</p>`
+        : `<p><strong>PM2.5</strong> refers to fine particulate matter with aerodynamic diameters smaller than 2.5 microns. The current concentration in ${context.city} is <strong>${context.pm25} µg/m³</strong> · ${context.pm25Provider || context.provider || "sample data"}.</p>`
     },
     {
       match: /\b(hello|hi|hey|namaste)\b/i,
@@ -165,12 +179,12 @@
     if (!log || !form || !input) return;
 
     const sub = $("#assistantCitySub");
-    const modeLabel = context.source === "live" ? "live telemetry" : "cached sample metrics";
+    const modeLabel = context.source === "live" ? "live telemetry" : context.source === "cached" ? "cached readings" : "sample metrics";
     if (sub && context.city) {
-      sub.textContent = `${modeLabel} · ${context.city} · Current AQI ${context.aqi}`;
+      sub.textContent = `${modeLabel} · ${context.city} · Current AQI ${context.aqi} · ${context.provider || context.aqiStandard}`;
     }
     const connection = $("#assistantConnection");
-    if (connection) connection.textContent = `Connected · ${modeLabel} · ${context.city}`;
+    if (connection) connection.textContent = `Connected · ${modeLabel} · ${context.city} · ${context.provider || context.aqiStandard}`;
     const sug = $("#suggestAqi");
     if (sug) {
       const q = `What are the current pollution levels in ${context.city}? (AQI ${context.aqi})`;

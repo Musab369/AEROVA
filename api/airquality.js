@@ -132,3 +132,5 @@ module.exports = async function handler(req, res) {
     sendJson(res, 502, { error: "Unable to reach the air quality service." });
   }
 };
+
+module.exports.normalizeStation = normalizeStation;

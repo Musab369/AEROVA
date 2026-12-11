@@ -127,9 +127,9 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   position: relative; display: flex; align-items: center; gap: 12px;
   padding: 12px 14px; border-radius: 14px; min-height: 46px;
   color: #2f5c63; font-weight: 500;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease), box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease), transform 0.16s var(--ease);
 }
-.nav__link .icon { color: #16848d; transition: color 0.25s var(--ease); }
+.nav__link .icon { color: #16848d; transition: color 0.16s var(--ease); }
 .nav__link:hover { background: rgba(255, 255, 255, 0.62); color: var(--text); }
 .nav__link.is-active {
   background: var(--grad); color: #ffffff; font-weight: 600;
@@ -853,73 +853,29 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
 /* Mini AQI Map Preview Card */
 .hero-map-card {
   position: relative;
-  min-height: 160px;
+  min-height: 320px;
   border-radius: var(--r-lg);
   overflow: hidden;
   background: #0f172a;
   border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.35);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 12px;
+  display: block;
+  padding: 0;
 }
 .hero-map-canvas {
   position: absolute;
-  inset: 0;
+  inset: 0 0 56px;
+  z-index: 0;
   overflow: hidden;
 }
-.map-grid-layer {
-  position: absolute;
-  inset: 0;
-  opacity: 0.25;
-  background-image:
-    linear-gradient(to right, rgba(56, 189, 248, 0.15) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.15) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-.map-radar {
-  position: absolute;
-  top: 45%;
-  left: 50%;
-  width: 120px;
-  height: 120px;
-  margin: -60px 0 0 -60px;
-  border-radius: 50%;
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
-  animation: radarWave 3s ease-out infinite;
-  pointer-events: none;
-}
-@keyframes radarWave {
-  0% { transform: scale(0.2); opacity: 0.9; }
-  100% { transform: scale(1.6); opacity: 0; }
-}
-.map-sensor {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--pill-c, var(--aq-unhealthy));
-  box-shadow: 0 0 12px var(--pill-c, var(--aq-unhealthy));
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 800;
-  border: 2px solid #fff;
-  transition: transform 0.2s;
-}
-.map-sensor::after {
-  content: var(--val);
-}
-.map-sensor:hover {
-  transform: translate(-50%, -50%) scale(1.2);
-  z-index: 10;
-}
+#heroGlobalAqiMap { position:absolute; inset:0; width:100%; height:100%; min-height:0; background:#0f172a; }
+.hero-map-card .leaflet-control-attribution { font-size:8px; }
+.hero-map-card .leaflet-control-zoom a { width:22px; height:22px; line-height:22px; }
 .hero-map-header {
-  position: relative;
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -950,7 +906,9 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 .hero-map-footer {
-  position: relative;
+  position: absolute;
+  left: 12px;
+  bottom: 66px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -966,12 +924,47 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   backdrop-filter: blur(8px);
 }
 .hero-map-footer .icon { color: #38bdf8; }
+.hero-map-legend {
+  position:absolute;
+  inset:auto 0 0;
+  z-index:3;
+  min-height:56px;
+  box-sizing:border-box;
+  display:flex;
+  flex-wrap:wrap;
+  align-content:center;
+  align-items:center;
+  gap:4px 10px;
+  padding:6px 12px;
+  color:#cbd5e1;
+  background:rgba(15,23,42,.97);
+  border-top:1px solid rgba(255,255,255,.12);
+  font-size:10px;
+  line-height:1.25;
+}
+.hero-map-legend strong { color:#f8fafc; font-size:10px; }
+.hero-map-legend span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+.hero-map-legend i { width:8px; height:8px; display:inline-block; flex:0 0 8px; border-radius:50%; }
+.hero-map-legend .good { background:#22c55e; }.hero-map-legend .moderate { background:#eab308; }.hero-map-legend .sensitive { background:#f97316; }.hero-map-legend .unhealthy { background:#ef4444; }.hero-map-legend .very { background:#a855f7; }.hero-map-legend .hazard { background:#7f1d1d; }
+.hero-map-legend .hero-map-legend-note { margin-left:auto; }
 
 @media (max-width: 1024px) {
   .mega-hero-card {
     grid-template-columns: 1fr;
     padding: clamp(18px, 3.5vw, 24px);
   }
+}
+@media (max-width: 600px) {
+  .hero-map-card { min-height: 216px; }
+  .hero-map-canvas { inset: 0 0 56px; }
+  .hero-map-legend { min-height:56px; }
+}
+@media (max-width: 430px) {
+  .hero-map-card { min-height: 218px; }
+  .hero-map-canvas { inset: 0 0 58px; }
+  .hero-map-legend { min-height:58px; gap:4px 7px; padding:5px 9px; font-size:9px; }
+  .hero-map-legend strong { font-size:9px; }
+  .hero-map-legend .hero-map-legend-note { margin-left:0; }
 }
 
 /* ---------- 8. Weather Dashboard Component Styles ---------- */
@@ -1493,7 +1486,7 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
     inset: 0 auto 0 0;
     width: min(310px, 86vw);
     transform: translateX(-102%);
-    transition: transform 0.35s var(--ease);
+    transition: transform 0.24s var(--ease);
     box-shadow: var(--shadow);
     background: rgba(242, 249, 248, 0.96);
     padding-top: max(22px, env(safe-area-inset-top));
@@ -1509,7 +1502,7 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
     background: rgba(15, 36, 42, 0.45);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    animation: pop 0.25s;
+    animation: pop 0.16s ease-out;
   }
   .scrim[hidden] { display: none; }
   body.menu-open { overflow: hidden; }
@@ -1585,10 +1578,9 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
     --pad: 14px;
     --topbar-h: 62px;
   }
-  .topbar__title {
-    font-size: 16px;
-    max-width: 140px;
-  }
+  /* Section headings are repeated in the page content; hide the narrow
+     navbar copy so it cannot be clipped between the menu and controls. */
+  .topbar__title { display: none; }
   .chip--demo, .chip--live, .chip--loading {
     padding: 5px 9px;
     font-size: 11px;
@@ -1661,27 +1653,29 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
 
 /* Global AQI map */
 .global-aqi-card { padding: clamp(1rem, 2vw, 1.5rem); }
-.global-aqi-message { margin:.85rem 0; color:var(--text-muted, #94a3b8); font-size:.9rem; }
-.global-aqi-message.is-error { color:#fb7185; }
+.global-aqi-message { margin:.85rem 0; color:var(--text-dim); font-size:.9rem; }
+.global-aqi-message.is-error { color:#be123c; }
 .global-aqi-summary { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem 1rem; padding:1rem 0 1.2rem; }
 .global-aqi-summary[hidden] { display:none; }
 .global-aqi-place { display:block; font-size:1.1rem; font-weight:700; }
-.global-aqi-source,.global-aqi-detail,.global-aqi-summary small { color:var(--text-muted, #94a3b8); font-size:.82rem; }
+.global-aqi-source,.global-aqi-detail,.global-aqi-summary small { color:var(--text-dim); font-size:.82rem; }
 .global-aqi-value { grid-column:2; grid-row:1 / span 2; align-self:center; font-size:2.5rem; font-weight:800; }
 .global-aqi-detail,.global-aqi-pollutants,.global-aqi-summary small { grid-column:1 / -1; }
 .global-aqi-pollutants { display:flex; flex-wrap:wrap; gap:.5rem; }
-.global-aqi-pollutants span { padding:.4rem .65rem; border:1px solid var(--border, rgba(148,163,184,.2)); border-radius:999px; color:var(--text-muted, #cbd5e1); font-size:.8rem; }
-.global-aqi-map-wrap { overflow:hidden; border:1px solid var(--border, rgba(148,163,184,.22)); border-radius:16px; }
-#globalAqiMap { width:100%; height:min(62vh, 560px); min-height:350px; background:#0f172a; }
-.global-aqi-legend { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center; padding:.85rem 1rem; font-size:.75rem; color:var(--text-muted, #cbd5e1); background:var(--surface-2, rgba(15,23,42,.7)); }
+.global-aqi-pollutants span { padding:.4rem .65rem; border:1px solid var(--line-strong); border-radius:999px; color:var(--text-dim); font-size:.8rem; }
+.global-aqi-map-wrap { overflow:hidden; border:1px solid var(--line-strong); border-radius:16px; }
+#globalAqiMap { width:100%; height:320px; min-height:0; background:#0f172a; }
+.global-aqi-legend { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center; padding:.85rem 1rem; font-size:.75rem; color:var(--text-dim); background:var(--surface-2); }
 .global-aqi-legend span { display:inline-flex; align-items:center; gap:.35rem; }
 .global-aqi-legend i { width:.65rem; height:.65rem; border-radius:50%; display:inline-block; }
 .global-aqi-legend .good { background:#22c55e; }.global-aqi-legend .moderate { background:#eab308; }.global-aqi-legend .sensitive { background:#f97316; }.global-aqi-legend .unhealthy { background:#ef4444; }.global-aqi-legend .very { background:#a855f7; }.global-aqi-legend .hazard { background:#7f1d1d; }
 .global-aqi-legend .legend-stations { margin-left:auto; }
-.leaflet-popup-content-wrapper,.leaflet-popup-tip { background:#111827; color:#e5e7eb; }
+.leaflet-popup-content-wrapper,.leaflet-popup-tip { background:var(--surface-solid); color:var(--text); }
 .leaflet-popup-content { max-width:min(280px, 70vw); overflow-wrap:anywhere; }
 .leaflet-popup-content p { margin:.55rem 0; }
-@media (max-width:600px) { #globalAqiMap { height:55vh; min-height:330px; }.global-aqi-legend { gap:.5rem .7rem; }.global-aqi-legend .legend-stations { margin-left:0; flex-basis:100%; } }
+[data-theme="dark"] .global-aqi-message.is-error { color:#fb7185; }
+@media (max-width:600px) { .global-aqi-section, .nav__link[href="#global-air-quality"] { display:none; } #globalAqiMap { height:216px; }.global-aqi-legend { gap:.5rem .7rem; }.global-aqi-legend .legend-stations { margin-left:0; flex-basis:100%; } }
+@media (max-width:430px) { #globalAqiMap { height:218px; } }
 
 /* Standard Mobile (<= 430px) */
 @media (max-width: 430px) {

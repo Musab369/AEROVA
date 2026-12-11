@@ -3,15 +3,20 @@
   const $ = (id) => document.getElementById(id);
   const POLLUTANTS = [["pm2_5", "PM2.5"], ["pm10", "PM10"], ["co", "CO"], ["no2", "NO₂"], ["so2", "SO₂"], ["o3", "O₃"]];
   const cache = new Map();
-  let map, markerLayer, requestTimer, lastStationCenter = null;
+  const inFlight = new Map();
+  const lastStationCenters = new WeakMap();
+  let map, markerLayer, miniMap, miniMarkerLayer, requestTimer;
 
-  async function request(lat, lon, type) {
+  async function request(lat, lon, type, forceRefresh) {
     const key = type + ":" + lat.toFixed(3) + ":" + lon.toFixed(3);
-    if (cache.has(key)) return cache.get(key);
+    if (!forceRefresh && cache.has(key)) return cache.get(key);
+    if (inFlight.has(key)) return inFlight.get(key);
     let saved = null;
     try { const raw = localStorage.getItem("aerova_global_" + key); if (raw) saved = JSON.parse(raw).data; } catch (_) { /* storage may be unavailable */ }
-    try {
-      const response = await fetch("/api/global-airquality?" + new URLSearchParams({ lat, lon, type }), { cache: "no-store" });
+    const pending = (async () => { try {
+      const params = new URLSearchParams({ lat, lon, type });
+      if (forceRefresh) params.set("refresh", "1");
+      const response = await fetch("/api/global-airquality?" + params, { cache: "no-store" });
       const data = await response.json().catch(() => null);
       if (!response.ok || !data || data.status !== "ok") throw new Error(data && data.error || "Global air-quality data is unavailable.");
       cache.set(key, data);
@@ -20,9 +25,20 @@
     } catch (error) {
       if (saved && saved.status === "ok") { saved.stale = true; saved.cacheFallback = true; cache.set(key, saved); return saved; }
       throw error;
-    }
+    } })();
+    inFlight.set(key, pending);
+    try { return await pending; } finally { inFlight.delete(key); }
   }
-  function band(aqi) {
+  function band(aqi, standard, category) {
+    if (standard === "India AQI") {
+      const label = String(category || "").toLowerCase();
+      const color = label.includes("good") ? "#22c55e"
+        : label.includes("satisfactory") ? "#84cc16"
+          : label.includes("moderate") ? "#eab308"
+            : label.includes("poor") ? "#f97316"
+              : label.includes("very") ? "#ef4444" : "#7e22ce";
+      return [category || "India AQI", color];
+    }
     return aqi <= 50 ? ["Good", "#22c55e"] : aqi <= 100 ? ["Moderate", "#eab308"] : aqi <= 150 ? ["Unhealthy for sensitive groups", "#f97316"] : aqi <= 200 ? ["Unhealthy", "#ef4444"] : aqi <= 300 ? ["Very unhealthy", "#a855f7"] : ["Hazardous", "#7f1d1d"];
   }
   function message(text, isError) { const node = $("globalAqiMessage"); node.textContent = text; node.classList.toggle("is-error", !!isError); }
@@ -31,7 +47,7 @@
     $("globalAqiSummary").hidden = false;
     $("globalAqiPlace").textContent = label || data.location || (data.latitude.toFixed(3) + ", " + data.longitude.toFixed(3));
     $("globalAqiSource").textContent = data.dataType === "monitoring-station" ? "Monitoring station · " + data.dataProvider : "Model-based · " + data.dataProvider;
-    const [category, color] = band(Number(data.aqi));
+    const [category, color] = band(Number(data.aqi), data.aqiStandard, data.category);
     $("globalAqiValue").textContent = String(data.aqi);
     $("globalAqiValue").style.color = color;
     $("globalAqiDetail").textContent = (data.category || category) + " · " + (data.aqiStandard || "US AQI");
@@ -50,17 +66,19 @@
     time.textContent = "Observation: " + fmtTime(latest);
     wrap.append(title, source, list, time); return wrap;
   }
-  async function loadStations(force) {
-    const center = map.getCenter();
-    if (!force && lastStationCenter && map.distance(center, lastStationCenter) < 18000) return;
-    lastStationCenter = center;
+  async function loadStations(force, targetMap, targetLayer, forceRefresh) {
+    const activeMap = targetMap || map, activeLayer = targetLayer || markerLayer;
+    if (!activeMap || !activeLayer) return;
+    const center = activeMap.getCenter(), lastStationCenter = lastStationCenters.get(activeMap);
+    if (!force && lastStationCenter && activeMap.distance(center, lastStationCenter) < 18000) return;
+    lastStationCenters.set(activeMap, center);
     try {
-      const result = await request(center.lat, center.lng, "stations");
-      markerLayer.clearLayers();
+      const result = await request(center.lat, center.lng, "stations", forceRefresh);
+      activeLayer.clearLayers();
       (result.stations || []).forEach((station) => {
         const color = station.aqi == null ? "#94a3b8" : band(station.aqi)[1];
         const marker = L.circleMarker([station.latitude, station.longitude], { radius: 7, color, fillColor: color, fillOpacity: 0.86, weight: 2 });
-        marker.bindPopup(popupNode(station)); marker.addTo(markerLayer);
+        marker.bindPopup(popupNode(station)); marker.addTo(activeLayer);
       });
       if (!(result.stations || []).length) message("No nearby OpenAQ stations returned for this map area. Click anywhere to view model data.");
       else message((result.stations.length) + " nearby monitoring stations shown. Click a location for model-based AQI.");
@@ -74,7 +92,7 @@
       message("Model estimate from Open-Meteo CAMS. Station observations remain separately marked on the map.");
     } catch (error) { message(error.message, true); }
   }
-  async function showHybrid(lat, lon, label, countryCode) {
+  async function showHybrid(lat, lon, label, countryCode, forceRefresh) {
     message("Checking nearby monitoring stations, then the model fallback…");
     try {
       // Keep the existing India station provider authoritative inside the India map area.
@@ -87,7 +105,11 @@
           const station = body && body.data && body.data.find((item) => Number.isFinite(Number(item.aqi)));
           if (!station) throw new Error("No valid India AQI station reading is available for this location.");
           const pollutants = {}, pollutantUnits = {};
-          Object.entries(station.pollutants || {}).forEach(([key, value]) => { pollutants[key.toLowerCase()] = value; pollutantUnits[key.toLowerCase()] = "AQI sub-index"; });
+          const indiaPollutantKeys = { PM25: "pm2_5", PM2_5: "pm2_5", PM10: "pm10", CO: "co", NO2: "no2", SO2: "so2", OZONE: "o3", O3: "o3" };
+          Object.entries(station.pollutants || {}).forEach(([key, value]) => {
+            const canonical = indiaPollutantKeys[key.toUpperCase().replace(".", "")];
+            if (canonical) { pollutants[canonical] = value; pollutantUnits[canonical] = "CPCB AQI sub-index"; }
+          });
           const reading = { status: "ok", location: station.station, latitude: station.latitude, longitude: station.longitude, aqi: station.aqi, aqiStandard: "India AQI", category: station.category || "", pollutants, pollutantUnits, dataProvider: "India CPCB station feed", dataType: "monitoring-station", observationTime: station.updated };
           renderReading(reading, label || station.station);
           try { localStorage.setItem(cacheKey, JSON.stringify(reading)); } catch (_) { /* optional cache */ }
@@ -98,33 +120,48 @@
           throw indiaError;
         }
       }
-      const result = await request(lat, lon, "hybrid");
+      const result = await request(lat, lon, "hybrid", forceRefresh);
       renderReading(result, label || result.location);
       if (result.dataType === "monitoring-station") message("Using a valid nearby OpenAQ station observation. Station data is distinct from model estimates.");
       else message("No suitable recent station observation was available. Showing the Open-Meteo CAMS model estimate.");
     } catch (error) { message(error.message, true); }
   }
-  function showSelectedLocation(location) {
+  function showSelectedLocation(location, forceRefresh) {
     if (!location || !Number.isFinite(Number(location.lat)) || !Number.isFinite(Number(location.lon))) return;
     const lat = Number(location.lat), lon = Number(location.lon);
     const title = [location.city, location.country].filter(Boolean).join(", ") || "Selected location";
     const countryCode = String(location.countryCode || (String(location.country || "").toLowerCase() === "india" ? "in" : ""));
     map.setView([lat, lon], 10);
-    showHybrid(lat, lon, title, countryCode);
-    loadStations(true);
+    miniMap.setView([lat, lon], 10);
+    showHybrid(lat, lon, title, countryCode, forceRefresh);
+    loadStations(true, map, markerLayer, forceRefresh);
+    loadStations(true, miniMap, miniMarkerLayer, forceRefresh);
   }
   function init() {
-    if (!$("globalAqiMap") || !window.L) { message("The interactive map could not be loaded. Check your connection and reload.", true); return; }
-    map = L.map("globalAqiMap", { worldCopyJump: true }).setView([20, 0], 2);
+    if (!$("globalAqiMap") || !$("heroGlobalAqiMap") || !window.L) { message("The interactive map could not be loaded. Check your connection and reload.", true); return; }
+    map = L.map("globalAqiMap", { worldCopyJump: true, scrollWheelZoom: false }).setView([20, 0], 2);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
     markerLayer = L.layerGroup().addTo(map);
-    map.on("click", (e) => showModel(e.latlng.lat, e.latlng.lng));
-    map.on("moveend", () => { clearTimeout(requestTimer); requestTimer = setTimeout(() => loadStations(false), 650); });
+    miniMap = L.map("heroGlobalAqiMap", { worldCopyJump: true, zoomControl: false, scrollWheelZoom: false }).setView([20, 0], 2);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(miniMap);
+    miniMarkerLayer = L.layerGroup().addTo(miniMap);
+    [map, miniMap].forEach((activeMap) => {
+      activeMap.on("click", (e) => {
+        activeMap.scrollWheelZoom.enable();
+        showModel(e.latlng.lat, e.latlng.lng);
+      });
+      activeMap.on("moveend", () => { clearTimeout(requestTimer); requestTimer = setTimeout(() => loadStations(false, activeMap, activeMap === map ? markerLayer : miniMarkerLayer), 650); });
+    });
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      map.on("mouseout", () => map.scrollWheelZoom.disable());
+    }
+    window.addEventListener("resize", () => requestAnimationFrame(() => { map.invalidateSize(); miniMap.invalidateSize(); }));
     window.addEventListener("aerova:locationchange", (event) => showSelectedLocation(event.detail));
+    window.addEventListener("aerova:dashboardrefresh", (event) => showSelectedLocation(event.detail, true));
     // Follow the location selected by AEROVA's existing top navbar search.
     const selected = window.AEROVA_CURRENT_LOCATION;
     if (selected) showSelectedLocation(selected);
-    else { message("Choose a location from the top navbar to load air quality."); loadStations(true); }
+    else { message("Choose a location from the top navbar to load air quality."); loadStations(true, map, markerLayer); loadStations(true, miniMap, miniMarkerLayer); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

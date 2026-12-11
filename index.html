@@ -288,7 +288,7 @@
                     </svg>
                     <div class="gauge__center">
                       <span class="hero-aqi-number" id="aqiNumber" data-target="164">164</span>
-                      <span class="hero-aqi-unit">AQI · US</span>
+                      <span class="hero-aqi-unit" id="aqiStandardLabel">AQI · US</span>
                     </div>
                   </div>
                 </div>
@@ -408,23 +408,17 @@
 
               <!-- Mini AQI Map Preview Card -->
               <div class="hero-map-card" id="heroMapCard">
-                <div class="hero-map-canvas" aria-hidden="true">
-                  <div class="map-grid-layer"></div>
-                  <!-- Sensor points -->
-                  <div class="map-sensor s-center" id="mapSensorCenter" style="--val:'164';top:45%;left:50%"></div>
-                  <div class="map-sensor s-north" style="--val:'148';top:22%;left:38%"></div>
-                  <div class="map-sensor s-east" style="--val:'172';top:35%;left:75%"></div>
-                  <div class="map-sensor s-south" style="--val:'159';top:68%;left:62%"></div>
-                  <div class="map-sensor s-west" style="--val:'135';top:60%;left:25%"></div>
-                  <div class="map-radar"></div>
-                </div>
+                <div class="hero-map-canvas"><div id="heroGlobalAqiMap" aria-label="Live air quality stations near the selected location"></div></div>
                 <div class="hero-map-header">
-                  <span class="hero-map-tag"><svg class="icon icon--sm"><use href="#i-target"/></svg> AQI Map</span>
-                  <span class="map-expand-btn"><svg class="icon icon--sm"><use href="#i-chev"/></svg></span>
+                  <span class="hero-map-tag"><svg class="icon icon--sm"><use href="#i-target"/></svg> Live AQI Map</span>
+                  <a class="map-expand-btn" href="#global-air-quality" aria-label="Open worldwide AQI map"><svg class="icon icon--sm"><use href="#i-chev"/></svg></a>
                 </div>
                 <div class="hero-map-footer">
                   <svg class="icon icon--sm"><use href="#i-pin"/></svg>
                   <span id="mapCityPin">New Delhi</span>
+                </div>
+                <div class="hero-map-legend" aria-label="US AQI categories and station marker note">
+                  <strong>US AQI</strong><span><i class="good"></i>Good</span><span><i class="moderate"></i>Moderate</span><span><i class="sensitive"></i>Sensitive</span><span><i class="unhealthy"></i>Unhealthy</span><span><i class="very"></i>Very unhealthy</span><span><i class="hazard"></i>Hazardous</span><span class="hero-map-legend-note">Markers show station data only</span>
                 </div>
               </div>
 
@@ -592,7 +586,7 @@
           <header class="section__head">
             <div>
               <h2 class="section__title" id="aq-title">Pollutant monitoring</h2>
-              <p class="section__sub">Pollutant values use OpenWeather concentrations (µg/m³; CO in mg/m³). Bars show CPCB pollutant AQI sub-indices when available.</p>
+              <p class="section__sub">India AQI and pollutant sub-indices come from CPCB stations; concentration values are separate OpenWeather readings. International values use the labeled station or model provider.</p>
             </div>
             <span class="tag tag--sample" data-source-tag>Sample data</span>
           </header>
@@ -631,7 +625,7 @@
         <!-- ============ RECOMMENDATIONS ============ -->
         <section class="section global-aqi-section" id="global-air-quality" data-section data-title="Global AQI Map" aria-labelledby="global-aqi-title">
           <div class="section__head">
-            <div><p class="eyebrow">Worldwide coverage</p><h2 class="section__title" id="global-aqi-title">Global air quality</h2><p class="section__sub">Showing air quality for your selected navbar location. Choose another city from the top search, or click the map to inspect a model estimate.</p></div>
+            <div><p class="eyebrow">Worldwide coverage</p><h2 class="section__title" id="global-aqi-title">Global air quality</h2><p class="section__sub">Showing air quality for your selected navbar location. Choose another city from the top search, or click the map to inspect a model estimate. On desktop, click the map before scrolling to zoom; leaving the map resets this.</p></div>
           </div>
           <article class="card global-aqi-card">
             <p class="global-aqi-message" id="globalAqiMessage" role="status" aria-live="polite">Select a location from the top navbar, or click the map to get model-based AQI.</p>
