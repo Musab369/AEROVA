@@ -113,7 +113,7 @@
           const reading = { status: "ok", location: station.station, latitude: station.latitude, longitude: station.longitude, aqi: station.aqi, aqiStandard: "India AQI", category: station.category || "", pollutants, pollutantUnits, dataProvider: "India CPCB station feed", dataType: "monitoring-station", observationTime: station.updated };
           renderReading(reading, label || station.station);
           try { localStorage.setItem(cacheKey, JSON.stringify(reading)); } catch (_) { /* optional cache */ }
-          message("Using the existing India AQI station provider. Pollutant values are station sub-indices, not concentrations.");
+          message("Data from local monitoring stations. Values reflect regional AQI ratings.");
           return;
         } catch (indiaError) {
           try { const saved = JSON.parse(localStorage.getItem(cacheKey)); if (saved && saved.status === "ok") { saved.stale = true; renderReading(saved, label || saved.location); message("India station service is unavailable. Showing the last successful India station reading with its original observation time.", true); return; } } catch (_) { /* no cached India reading */ }
@@ -158,10 +158,10 @@
     window.addEventListener("resize", () => requestAnimationFrame(() => { map.invalidateSize(); miniMap.invalidateSize(); }));
     window.addEventListener("aerova:locationchange", (event) => showSelectedLocation(event.detail));
     window.addEventListener("aerova:dashboardrefresh", (event) => showSelectedLocation(event.detail, true));
-    // Follow the location selected by AEROVA's existing top navbar search.
+    // Follow the location selected in AEROVA's city selector.
     const selected = window.AEROVA_CURRENT_LOCATION;
     if (selected) showSelectedLocation(selected);
-    else { message("Choose a location from the top navbar to load air quality."); loadStations(true, map, markerLayer); loadStations(true, miniMap, miniMarkerLayer); }
+      else { message("Select a city to load its air quality."); loadStations(true, map, markerLayer); loadStations(true, miniMap, miniMarkerLayer); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

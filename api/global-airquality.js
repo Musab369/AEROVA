@@ -102,7 +102,7 @@ module.exports = async function handler(req, res) {
     if (type === "stations") {
       const stations = await stationList(lat, lon, (process.env.OPENAQ_API_KEY || "").trim());
       const body = { status: "ok", stations, dataProvider: "OpenAQ", dataType: "monitoring-station" };
-      cache.set(key, { body, cachedAt: Date.now() }); return send(res, 200, body, "public, s-maxage=300, stale-while-revalidate=600");
+      cache.set(key, { body, cachedAt: Date.now() }); return send(res, 200, body, forceRefresh ? "no-store" : "public, s-maxage=300, stale-while-revalidate=600");
     }
     if (type !== "model" && type !== "hybrid") return send(res, 400, { error: "type must be model, stations, or hybrid." });
     let stations = [];
@@ -118,7 +118,7 @@ module.exports = async function handler(req, res) {
     if (!reading.location && stations.length) reading.location = stations[0].name;
     reading.lastSuccessfulUpdate = new Date().toISOString();
     const body = { status: "ok", ...reading, stations: type === "hybrid" ? stations : undefined };
-    cache.set(key, { body, cachedAt: Date.now() }); return send(res, 200, body, "public, s-maxage=300, stale-while-revalidate=600");
+    cache.set(key, { body, cachedAt: Date.now() }); return send(res, 200, body, forceRefresh ? "no-store" : "public, s-maxage=300, stale-while-revalidate=600");
   } catch (err) {
     console.error("Global air-quality provider failure:", err && err.message);
     if (previous) return send(res, 200, { ...previous.body, stale: true, cacheFallback: true }, "no-store");

@@ -1,10 +1,10 @@
 ﻿/* =========================================================
    AEROVA – Urban Air Quality Assistant
-   Vanilla JavaScript · OpenWeather weather and CPCB air quality
+   Live weather, India station AQI, and international air-quality data
 
    Data flow
    1. The dashboard shows a loading state while live requests are pending.
-   2. Weather and CPCB air quality are requested and validated independently.
+   2. Weather and air-quality sources are requested and validated independently.
    3. Failed sources use labelled sample data only when no successful reading exists.
 
    Recommendations, planner and chat are RULE-BASED (no AI model).
@@ -389,12 +389,14 @@
     return data.data;
   }
 
-  async function globalAirQualityFetch(city) {
+  async function globalAirQualityFetch(city, forceRefresh) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 14000);
     let response, text;
     try {
-      response = await fetch("/api/global-airquality?" + new URLSearchParams({ lat: city.lat, lon: city.lon, type: "hybrid" }), { method: "GET", cache: "no-store", signal: ctrl.signal });
+      const params = new URLSearchParams({ lat: city.lat, lon: city.lon, type: "hybrid" });
+      if (forceRefresh) params.set("refresh", "1");
+      response = await fetch("/api/global-airquality?" + params, { method: "GET", cache: "no-store", signal: ctrl.signal });
       text = await response.text();
     } catch (error) {
       throw new ApiError(error.name === "AbortError" ? "Global air-quality request timed out." : "Could not reach AEROVA global air-quality server.");
@@ -421,8 +423,8 @@
     return null;
   }
 
-  async function fetchGlobalAqiData(city) {
-    const result = await globalAirQualityFetch(city);
+  async function fetchGlobalAqiData(city, forceRefresh) {
+    const result = await globalAirQualityFetch(city, forceRefresh);
     const values = result.pollutants || {}, units = result.pollutantUnits || {};
     const components = {};
     POLLUTANTS.forEach((p) => { components[p.key] = concentrationInMicrograms(values[p.key], units[p.key], p.key); });
@@ -536,8 +538,8 @@
     };
   }
 
-  async function fetchAqiData(city) {
-    if (city.country && String(city.country).trim().toLowerCase() !== "india") return fetchGlobalAqiData(city);
+  async function fetchAqiData(city, opts) {
+    if (city.country && String(city.country).trim().toLowerCase() !== "india") return fetchGlobalAqiData(city, !!(opts && opts.forceRefresh));
     const [stationResults, openWeatherPollution] = await Promise.all([
       city.stationName
         ? airQualityFetch({ type: "station", city: city.city, station: city.stationName })
@@ -803,6 +805,7 @@
 
   async function loadCity(opts) {
     const quiet = !!(opts && opts.quiet);
+    const forceRefresh = !!(opts && opts.forceRefresh);
     const city = state.city;
     const key = [city.city, city.lat, city.lon, city.stationName || ""].join("|");
     if (state.loading && state.inFlightKey === key) return;
@@ -865,7 +868,7 @@
         if (!firstLoad) updateSourceViews("weather");
         return { source: "weather", ok: false, error: state.weatherError };
       }),
-      fetchAqiData(city).then((data) => {
+      fetchAqiData(city, { forceRefresh }).then((data) => {
         if (seq !== state.seq) return { source: "aqi", ok: false, ignored: true };
         const next = DATA_STATE.applyResult({ data: state.aqiData, updatedAt: state.aqiUpdatedAt }, { ok: true, data, updatedAt: data.updatedAt });
         state.aqiData = next.data;
@@ -1043,37 +1046,36 @@
     const d = state.data;
     const provider = state.aqiData && state.aqiData.aqiProvider || "CPCB station";
     const globalAqi = !!(state.aqiData && state.aqiData.aqiDataType);
-    const sourceErrors = [
-      state.weatherError ? "Weather request: " + state.weatherError : "",
-      state.aqiError ? "Air-quality request: " + state.aqiError : ""
-    ].filter(Boolean).join(" · ");
+    const hasSavedReadings = !!(state.weatherData || state.aqiData);
     const mainSub = $("#mainPageSub");
     if (mainSub && mainSub.firstChild) {
       const prefix = state.aqiData
-        ? (isLive() ? (globalAqi ? "Live " + provider + " AQI in " : "Live CPCB station AQI and pollutant sub-indices in ") : "Last successful " + provider + " reading for ")
-        : state.aqiStatus === "unavailable" ? "Live AQI unavailable · demo information for " : "Fetching live AQI for ";
+        ? (isLive() ? "Live air-quality information for " : "Showing the latest available air-quality information for ")
+        : state.aqiStatus === "unavailable" ? "Air-quality data is unavailable for " : "Loading air-quality data for ";
       mainSub.firstChild.textContent = prefix;
     }
 
     // Sidebar note + footer
     $("#demoNote").classList.toggle("demo-note--live", live);
     $("#demoNoteText").textContent = state.loading
-      ? "FETCHING LIVE DATA... Checking weather and the applicable air-quality provider."
+      ? "Checking live weather and air-quality readings…"
       : live
-        ? "Live data connected (" + provider + " air quality & OpenWeather weather). Recommendations and chat replies are rule-based, not AI."
-        : "Weather: " + statusLabel("weather") + ". Air quality: " + statusLabel("aqi") + ". Previously successful readings stay available during an outage; demo data is used only when no saved reading exists." + (sourceErrors ? " " + sourceErrors : "");
+        ? "Live readings are available for your selected location."
+        : hasSavedReadings
+          ? "Showing the latest available readings. Sample data fills any gaps."
+          : "Live data is unavailable. Showing sample readings.";
     $("#footNote").textContent = live
       ? (globalAqi
-        ? "Air quality: " + provider + " (" + (state.aqiData.aqiDataType === "model-based" ? "model-based estimate" : "monitoring-station data") + ") · Weather: OpenWeather. Observation time: " + formatLocalDateTime(state.aqiData.observationTime) + ". Recommendations, planner and chat replies are rule-based and are not medical advice."
-        : "Air quality: CPCB monitoring stations · Weather: OpenWeather. AQI and pollutant sub-indices are reported by CPCB; pollutant concentrations are not supplied by this feed. Recommendations, planner and chat replies are rule-based, not an AI model, and are not medical advice.")
-      : "Weather status: " + statusLabel("weather") + " · AQI status: " + statusLabel("aqi") + ". Saved readings retain their last successful update time; demo data appears only when no saved reading exists.";
+        ? "Weather: OpenWeather · Air quality: " + provider + " (" + (state.aqiData.aqiDataType === "model-based" ? "estimate" : "station reading") + ") · Observed: " + formatLocalDateTime(state.aqiData.observationTime) + "."
+        : "Weather: OpenWeather · Air quality: CPCB monitoring stations · Latest station observation: " + formatLocalDateTime(state.aqiData.observationTime) + ".")
+      : "Some live readings are unavailable. The latest available readings are kept, with sample data used for any gaps.";
 
     // Recommendation / planner labels
-    $("#recoTag").textContent = state.aqiData ? (isLive() ? "Rule-based" : "Last successful AQI") : "Demonstration content";
+    $("#recoTag").textContent = state.aqiData ? (isLive() ? "Live AQI" : "Latest available reading") : "Sample guidance";
     $("#planTag").textContent = state.aqiData ? (state.data.forecast.length ? "Forecast-based" : "Current reading only") : "Demonstration content";
     $("#recoNotice").textContent = state.aqiData
-      ? "These recommendations are generated by simple rules from the " + (isLive() ? "latest successful" : "last successful") + " AQI response. No AI model is connected."
-      : "These recommendations are demonstration content built on sample data. No recommendation engine is connected.";
+      ? "These tips use the latest available air-quality information for your location."
+      : "Sample tips are shown because local air-quality data is unavailable.";
     if ($("#trendSubTitle")) {
       $("#trendSubTitle").textContent = state.aqiData
         ? (isLive()
@@ -2301,14 +2303,24 @@
   }
 
   function initProDashboard() {
-    // Favorite button
-    const favBtn = $("#favoriteBtn");
-    if (favBtn) {
-      favBtn.addEventListener("click", () => {
-        favBtn.classList.toggle("is-active");
-        const active = favBtn.classList.contains("is-active");
-        favBtn.style.color = active ? "#ef4444" : "";
-        toast(active ? state.city.city + " saved to your favorites." : "Removed from favorites.");
+    const refreshBtn = $("#refreshBtn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", async () => {
+        if (state.loading) return;
+        refreshBtn.disabled = true;
+        refreshBtn.classList.add("is-refreshing");
+        refreshBtn.setAttribute("aria-busy", "true");
+        refreshBtn.setAttribute("aria-label", "Refreshing weather and air quality");
+        refreshBtn.title = "Refreshing data";
+        try {
+          await loadCity({ forceRefresh: true });
+        } finally {
+          refreshBtn.disabled = false;
+          refreshBtn.classList.remove("is-refreshing");
+          refreshBtn.removeAttribute("aria-busy");
+          refreshBtn.setAttribute("aria-label", "Refresh weather and air quality");
+          refreshBtn.title = "Refresh data";
+        }
       });
     }
 
