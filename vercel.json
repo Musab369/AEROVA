@@ -14,6 +14,15 @@
     },
     "api/history/temperature.js": {
       "maxDuration": 30
+    },
+    "api/history/air-quality.js": {
+      "maxDuration": 30
+    },
+    "api/history/records.js": {
+      "maxDuration": 30
+    },
+    "api/history/seasons.js": {
+      "maxDuration": 30
     }
   }
 }
