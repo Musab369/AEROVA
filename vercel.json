@@ -11,6 +11,9 @@
     },
     "api/history/location.js": {
       "maxDuration": 30
+    },
+    "api/history/temperature.js": {
+      "maxDuration": 30
     }
   }
 }
