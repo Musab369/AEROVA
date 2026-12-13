@@ -1,4 +1,3 @@
-"use strict";
 
 // GET ?id=<uuid>[&year=2026][&season=winter][&type=all|temperature|air]
 const { statsEndpoint } = require("../../lib/history-query");
