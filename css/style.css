@@ -859,8 +859,8 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   border-radius: var(--r-lg);
   overflow: hidden;
   background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24), 0 8px 24px -8px rgba(0, 0, 0, 0.35);
   display: block;
   padding: 0;
 }
@@ -889,9 +889,9 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: color-mix(in srgb, var(--surface-solid) 96%, transparent);
+  border: 1px solid color-mix(in srgb, var(--emerald) 45%, transparent);
+  color: var(--text);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -903,9 +903,9 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(15, 23, 42, 0.85);
-  color: #cbd5e1;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--surface-solid) 96%, transparent);
+  color: var(--emerald);
+  border: 1px solid color-mix(in srgb, var(--emerald) 45%, transparent);
 }
 .hero-map-footer {
   position: absolute;
@@ -917,15 +917,15 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
+  background: color-mix(in srgb, var(--surface-solid) 96%, transparent);
+  border: 1px solid color-mix(in srgb, var(--emerald) 45%, transparent);
+  color: var(--text);
   font-size: 12px;
   font-weight: 600;
   align-self: flex-start;
   backdrop-filter: blur(8px);
 }
-.hero-map-footer .icon { color: #38bdf8; }
+.hero-map-footer .icon { color: var(--emerald); }
 .hero-map-legend {
   position:absolute;
   inset:auto 0 0;
@@ -938,13 +938,13 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   align-items:center;
   gap:4px 10px;
   padding:6px 12px;
-  color:#cbd5e1;
-  background:rgba(15,23,42,.97);
-  border-top:1px solid rgba(255,255,255,.12);
+  color:var(--text-dim);
+  background:color-mix(in srgb, var(--surface-solid) 97%, transparent);
+  border-top:1px solid var(--line-strong);
   font-size:10px;
   line-height:1.25;
 }
-.hero-map-legend strong { color:#f8fafc; font-size:10px; }
+.hero-map-legend strong { color:var(--text); font-size:10px; }
 .hero-map-legend span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
 .hero-map-legend i { width:8px; height:8px; display:inline-block; flex:0 0 8px; border-radius:50%; }
 .hero-map-legend .good { background:#22c55e; }.hero-map-legend .moderate { background:#eab308; }.hero-map-legend .sensitive { background:#f97316; }.hero-map-legend .unhealthy { background:#ef4444; }.hero-map-legend .very { background:#a855f7; }.hero-map-legend .hazard { background:#7f1d1d; }
@@ -957,12 +957,12 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   }
 }
 @media (max-width: 600px) {
-  .hero-map-card { min-height: 216px; }
+  .hero-map-card { min-height: 240px; border-width: 2px; }
   .hero-map-canvas { inset: 0 0 56px; }
   .hero-map-legend { min-height:56px; }
 }
 @media (max-width: 430px) {
-  .hero-map-card { min-height: 218px; }
+  .hero-map-card { min-height: 240px; }
   .hero-map-canvas { inset: 0 0 58px; }
   .hero-map-legend { min-height:58px; gap:4px 7px; padding:5px 9px; font-size:9px; }
   .hero-map-legend strong { font-size:9px; }
@@ -2046,6 +2046,11 @@ main { padding: 0 var(--pad) 40px; outline: none; width: 100%; max-width: 1280px
   --bad: #ef4444;
 
   --shadow: 0 16px 44px -12px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="dark"] .hero-map-card {
+  border-color: #000;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.72), 0 8px 24px -8px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="dark"] .pro-breadcrumbs .crumb { color: #38bdf8; }

@@ -8,6 +8,9 @@
     },
     "api/global-airquality.js": {
       "maxDuration": 15
+    },
+    "api/history/location.js": {
+      "maxDuration": 30
     }
   }
 }
