@@ -5,10 +5,10 @@
   --surface-solid: #f4f9f9;
   --line: rgba(18, 68, 76, 0.12);
   --text: #162429;
-  --dim: #4c646c;
-  --mute: #6d858d;
+  --dim: #3d5259;
+  --mute: #4d646d;
   --accent: #0b6e78;
-  --accent-hover: #087b85;
+  --accent-hover: #085c64;
   --shadow: 0 24px 70px rgba(19, 58, 66, 0.14);
   --font: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
@@ -44,7 +44,7 @@ body {
 .page { width: min(100% - 2rem, 920px); margin: 0 auto; padding: clamp(2.5rem, 7vw, 5rem) 0; }
 .brand { display: inline-flex; align-items: center; gap: 0.7rem; margin-bottom: 2.5rem; color: var(--text); font: 800 1rem var(--display); letter-spacing: 0.2em; text-decoration: none; }
 .brand:hover { color: var(--accent); }
-.mark { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: 0.8rem; background: linear-gradient(135deg, #0b6e78, #249ba5); color: #fff; font-size: 1.05rem; letter-spacing: 0; }
+.mark { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: 0.8rem; background: linear-gradient(135deg, #0b6e78, #0f7b85); color: #fff; font-size: 1.05rem; letter-spacing: 0; }
 :root[data-theme="dark"] .mark { background: linear-gradient(135deg, #0284c7, #38bdf8); }
 .page-header { margin-bottom: 1.5rem; }
 .eyebrow { margin: 0 0 0.65rem; color: var(--accent); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; }

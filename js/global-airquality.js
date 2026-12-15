@@ -85,9 +85,19 @@
           : label.includes("moderate") ? "#eab308"
             : label.includes("poor") ? "#f97316"
               : label.includes("very") ? "#ef4444" : "#7e22ce";
-      return [category || "India AQI", color];
+      const textColor = label.includes("good") ? "var(--aq-good)"
+        : label.includes("satisfactory") ? "var(--aq-good)"
+          : label.includes("moderate") ? "var(--aq-moderate)"
+            : label.includes("poor") ? "var(--aq-sensitive)"
+              : label.includes("very") ? "var(--aq-unhealthy)" : "var(--aq-very)";
+      return [category || "India AQI", color, textColor];
     }
-    return aqi <= 50 ? ["Good", "#22c55e"] : aqi <= 100 ? ["Moderate", "#eab308"] : aqi <= 150 ? ["Unhealthy for sensitive groups", "#f97316"] : aqi <= 200 ? ["Unhealthy", "#ef4444"] : aqi <= 300 ? ["Very unhealthy", "#a855f7"] : ["Hazardous", "#7f1d1d"];
+    return aqi <= 50 ? ["Good", "#22c55e", "var(--aq-good)"]
+      : aqi <= 100 ? ["Moderate", "#eab308", "var(--aq-moderate)"]
+        : aqi <= 150 ? ["Unhealthy for sensitive groups", "#f97316", "var(--aq-sensitive)"]
+          : aqi <= 200 ? ["Unhealthy", "#ef4444", "var(--aq-unhealthy)"]
+            : aqi <= 300 ? ["Very unhealthy", "#a855f7", "var(--aq-very)"]
+              : ["Hazardous", "#7f1d1d", "var(--aq-hazard)"];
   }
   function message(text, isError) { const node = $("globalAqiMessage"); node.textContent = text; node.classList.toggle("is-error", !!isError); }
   function fmtTime(value) { const d = value && new Date(value); return d && Number.isFinite(d.getTime()) ? d.toLocaleString() : "Time unavailable"; }
@@ -95,9 +105,9 @@
     $("globalAqiSummary").hidden = false;
     $("globalAqiPlace").textContent = label || data.location || (data.latitude.toFixed(3) + ", " + data.longitude.toFixed(3));
     $("globalAqiSource").textContent = data.dataType === "monitoring-station" ? "Monitoring station · " + data.dataProvider : "Model-based · " + data.dataProvider;
-    const [category, color] = band(Number(data.aqi), data.aqiStandard, data.category);
+    const [category, , textColor] = band(Number(data.aqi), data.aqiStandard, data.category);
     $("globalAqiValue").textContent = String(data.aqi);
-    $("globalAqiValue").style.color = color;
+    $("globalAqiValue").style.color = textColor;
     $("globalAqiDetail").textContent = (data.category || category) + " · " + (data.aqiStandard || "US AQI");
     const pollutants = data.pollutants || {};
     $("globalAqiPollutants").replaceChildren(...POLLUTANTS.filter(([key]) => pollutants[key] != null && Number.isFinite(Number(pollutants[key]))).map(([key, name]) => {

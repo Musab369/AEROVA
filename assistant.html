@@ -63,9 +63,13 @@
     }
     .assistant-back-btn:hover {
       background: rgba(6, 182, 212, 0.1);
+      border-color: var(--emerald);
+      color: var(--emerald);
+      transform: translateX(-2px);
+    }
+    [data-theme="dark"] .assistant-back-btn:hover {
       border-color: var(--cyan);
       color: var(--cyan);
-      transform: translateX(-2px);
     }
     .assistant-header__title-group {
       min-width: 0;
@@ -271,8 +275,10 @@
 </head>
 <body class="assistant-page">
 
+  <a class="skip-link" href="#main">Skip to chat</a>
+
   <!-- SVG Sprite -->
-  <svg style="display:none;" xmlns="http://www.w3.org/2000/svg">
+  <svg style="display:none;" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z" fill="currentColor"/></symbol>
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -285,38 +291,38 @@
   </svg>
 
   <header class="assistant-header">
-    <a href="index.html" class="assistant-back-btn" aria-label="Back to AEROVA Dashboard">
-      <svg class="icon" style="width:1.1rem;height:1.1rem;"><use href="#i-arrow-left"/></svg>
+    <a href="index.html" class="assistant-back-btn">
+      <svg class="icon" style="width:1.1rem;height:1.1rem;" aria-hidden="true"><use href="#i-arrow-left"/></svg>
       <span>Back to Dashboard</span>
     </a>
     <div class="assistant-header__title-group">
       <h1 class="assistant-header__title">
         <span>AEROVA Agent</span>
-        <span class="assistant-agent-badge"><span class="status-dot"></span> Live Assistant</span>
+        <span class="assistant-agent-badge"><span class="status-dot" aria-hidden="true"></span> Live Assistant</span>
       </h1>
       <p class="assistant-header__sub" id="assistantCitySub">Connecting to city metrics…</p>
     </div>
     <div class="assistant-header__right">
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme">
-        <svg class="icon"><use id="themeIconUse" href="#i-moon"/></svg>
+        <svg class="icon" aria-hidden="true"><use id="themeIconUse" href="#i-moon"/></svg>
       </button>
     </div>
   </header>
 
-  <main class="assistant-main">
+  <main class="assistant-main" id="main" tabindex="-1">
     <div class="assistant-card-wrap is-welcome">
       <div class="chat card is-welcome">
         <div class="chat__bar">
-          <span class="bot-avatar" aria-hidden="true"><svg class="icon"><use href="#i-logo"/></svg></span>
+          <span class="bot-avatar" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-logo"/></svg></span>
           <div>
             <strong>AEROVA Environmental Intelligence Agent</strong>
-            <small><span class="status-dot"></span><span id="assistantConnection">Connecting to atmospheric metrics…</span></small>
+            <small><span class="status-dot" aria-hidden="true"></span><span id="assistantConnection">Connecting to atmospheric metrics…</span></small>
           </div>
         </div>
 
         <div class="chat__log" id="chatLog" role="log" aria-live="polite" aria-label="Conversation with AEROVA Agent"></div>
 
-        <div class="chat__suggest" id="chatSuggest" aria-label="Suggested questions">
+        <div class="chat__suggest" id="chatSuggest" role="group" aria-label="Suggested questions">
           <button type="button" class="suggest" data-q="Is it safe to go outside today?">Is it safe to go outside today?</button>
           <button type="button" class="suggest" data-q="How can I improve indoor air quality?">How can I improve indoor air quality?</button>
           <button type="button" class="suggest" id="suggestAqi" data-q="What are the current pollution levels?">What are the current pollution levels?</button>
@@ -327,7 +333,7 @@
           <label class="sr-only" for="chatInput">Ask the agent anything about today's air quality, weather, or health precautions</label>
           <input class="chat__input" id="chatInput" type="text" placeholder="Ask the agent about today's air, weather, or health advice…" maxlength="300" enterkeyhint="send" />
           <button class="btn btn--primary btn--send" type="submit" aria-label="Send query">
-            <svg class="icon"><use href="#i-send"/></svg><span>Send</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span>Send</span>
           </button>
         </form>
       </div>

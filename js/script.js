@@ -141,11 +141,11 @@
     }
     if (scale === "global" && state.data && state.data.aqiStandard === "European AQI") {
       const bands = [
-        { max: 20, label: "Good", color: "#16a34a", health: "Air quality is good." },
-        { max: 40, label: "Fair", color: "#84cc16", health: "Air quality is fair." },
-        { max: 60, label: "Moderate", color: "#eab308", health: "Air quality is moderate." },
-        { max: 80, label: "Poor", color: "#f97316", health: "Air quality is poor. Consider reducing prolonged outdoor exertion." },
-        { max: 100, label: "Very poor", color: "#dc2626", health: "Air quality is very poor. Reduce outdoor exertion." }
+        { max: 20, label: "Good", color: "var(--aq-good)", health: "Air quality is good." },
+        { max: 40, label: "Fair", color: "#4d7c0f", health: "Air quality is fair." },
+        { max: 60, label: "Moderate", color: "var(--aq-moderate)", health: "Air quality is moderate." },
+        { max: 80, label: "Poor", color: "var(--aq-sensitive)", health: "Air quality is poor. Consider reducing prolonged outdoor exertion." },
+        { max: 100, label: "Very poor", color: "var(--aq-unhealthy)", health: "Air quality is very poor. Reduce outdoor exertion." }
       ];
       return bands.find((b) => aqi <= b.max) || bands[bands.length - 1];
     }
@@ -1420,6 +1420,7 @@
     const frag = document.createDocumentFragment();
     items.forEach((item) => {
       const row = el("div", "wx-day-row");
+      row.setAttribute("role", "listitem");
       const day = el("span", "wx-day-name", item.day);
       const iconWrap = el("span", "wx-day-icon");
       iconWrap.innerHTML = iconSvg(item.icon);
@@ -1626,8 +1627,12 @@
     const segBtns = $$(".segmented button");
     segBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        segBtns.forEach((b) => b.classList.remove("is-active"));
+        segBtns.forEach((b) => {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-pressed", "false");
+        });
         btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
         state.chart.range = parseInt(btn.dataset.range, 10);
         renderMisc();
         renderChart();
@@ -1792,7 +1797,10 @@
       const id = state.city.city + "|" + n.text;
       const li = el("li", "notif" + (state.readNotifs.has(id) ? "" : " is-unread"));
       li.dataset.id = id;
+      li.tabIndex = 0;
+      li.setAttribute("role", "button");
       const dot = el("span", "notif__dot notif__dot--" + n.tone);
+      dot.setAttribute("aria-hidden", "true");
       const body = el("div");
       body.append(el("p", "", n.text), el("small", "", n.sub));
       li.append(dot, body);
@@ -1860,19 +1868,38 @@
       if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) stopSectionScroll();
     });
 
+    const contentShell = $(".content");
+    const floatingAgent = $(".floating-agent");
+
     function setMenu(open, restoreFocus = true) {
       const wasOpen = sidebar.classList.contains("is-open");
       sidebar.classList.toggle("is-open", open);
       scrim.hidden = !open;
       document.body.classList.toggle("menu-open", open);
       toggle.setAttribute("aria-expanded", String(open));
-      if (mq.matches) sidebar.toggleAttribute("inert", !open);
+      if (mq.matches) {
+        sidebar.toggleAttribute("inert", !open);
+        if (contentShell) contentShell.toggleAttribute("inert", open);
+        if (floatingAgent) floatingAgent.toggleAttribute("inert", open);
+      }
       if (open) closeBtn.focus(); else if (mq.matches && wasOpen && restoreFocus) toggle.focus({ preventScroll: true });
     }
 
     function syncInert() {
-      if (mq.matches) sidebar.toggleAttribute("inert", !sidebar.classList.contains("is-open"));
-      else { sidebar.removeAttribute("inert"); sidebar.classList.remove("is-open"); scrim.hidden = true; document.body.classList.remove("menu-open"); toggle.setAttribute("aria-expanded", "false"); }
+      if (mq.matches) {
+        const isOpen = sidebar.classList.contains("is-open");
+        sidebar.toggleAttribute("inert", !isOpen);
+        if (contentShell) contentShell.toggleAttribute("inert", isOpen);
+        if (floatingAgent) floatingAgent.toggleAttribute("inert", isOpen);
+      } else {
+        sidebar.removeAttribute("inert");
+        if (contentShell) contentShell.removeAttribute("inert");
+        if (floatingAgent) floatingAgent.removeAttribute("inert");
+        sidebar.classList.remove("is-open");
+        scrim.hidden = true;
+        document.body.classList.remove("menu-open");
+        toggle.setAttribute("aria-expanded", "false");
+      }
     }
     syncInert();
     (mq.addEventListener ? mq.addEventListener("change", syncInert) : mq.addListener(syncInert));
@@ -1881,7 +1908,14 @@
     closeBtn.addEventListener("click", () => setMenu(false));
     scrim.addEventListener("click", () => setMenu(false));
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { setMenu(false); closeDropdowns(); }
+      if (e.key === "Escape") {
+        const locOpen = !$("#locationMenu").hidden;
+        const notifOpen = !$("#notifPanel").hidden;
+        setMenu(false);
+        closeDropdowns();
+        if (locOpen) $("#locationBtn").focus({ preventScroll: true });
+        else if (notifOpen) $("#notifBtn").focus({ preventScroll: true });
+      }
     });
 
     const sections = $$("[data-section]");
@@ -2301,12 +2335,22 @@
     panel.addEventListener("click", (e) => e.stopPropagation());
 
     // Items are re-rendered with the data, so use event delegation
-    $("#notifList").addEventListener("click", (e) => {
-      const n = e.target.closest(".notif");
+    const markNotifRead = (n) => {
       if (!n) return;
       n.classList.remove("is-unread");
       state.readNotifs.add(n.dataset.id);
       refreshBadge();
+    };
+    $("#notifList").addEventListener("click", (e) => {
+      markNotifRead(e.target.closest(".notif"));
+    });
+    $("#notifList").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        const n = e.target.closest(".notif");
+        if (!n) return;
+        e.preventDefault();
+        markNotifRead(n);
+      }
     });
     $("#markRead").addEventListener("click", () => {
       $$(".notif").forEach((n) => { n.classList.remove("is-unread"); state.readNotifs.add(n.dataset.id); });
@@ -2465,8 +2509,12 @@
     const pills = $$("#paramPills .filter-pill");
     pills.forEach((btn) => {
       btn.addEventListener("click", () => {
-        pills.forEach((p) => p.classList.remove("is-active"));
+        pills.forEach((p) => {
+          p.classList.remove("is-active");
+          p.setAttribute("aria-pressed", "false");
+        });
         btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
         const param = btn.dataset.param;
         if (param === "aqi") {
           window.location.hash = "overview";
@@ -2479,7 +2527,7 @@
           const targetCard = $('[data-pol="' + param + '"]');
           if (targetCard) {
             targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
-            targetCard.style.outline = "2px solid #0284c7";
+            targetCard.style.outline = "2px solid #0369a1";
             setTimeout(() => { targetCard.style.outline = ""; }, 1800);
           }
         }

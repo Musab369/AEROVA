@@ -43,7 +43,7 @@
     link.href = "#history";
     link.dataset.navLink = "";
     link.dataset.title = "Historical Records";
-    link.innerHTML = '<svg class="icon"><use href="#i-cal"/></svg><span>Historical Records</span>';
+    link.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg><span>Historical Records</span>';
     planner.after(link);
   }
 

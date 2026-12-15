@@ -76,51 +76,51 @@
     <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
       <div class="sidebar__top">
         <a class="brand" href="#overview" data-nav-link>
-          <span class="brand__mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+          <span class="brand__mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-logo"/></svg></span>
           <span class="brand__text">
             <span class="brand__name">AEROVA</span>
             <span class="brand__sub">Air Intelligence</span>
           </span>
         </a>
         <button class="icon-btn sidebar__close" id="menuClose" aria-label="Close menu" type="button">
-          <svg class="icon"><use href="#i-close"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </div>
 
-      <nav class="nav" id="nav">
+      <nav class="nav" id="nav" aria-label="Dashboard sections">
         <p class="nav__label">Dashboard</p>
         <a class="nav__link is-active" href="#overview" data-nav-link data-title="Overview">
-          <svg class="icon"><use href="#i-grid"/></svg><span>Overview</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Overview</span>
         </a>
         <a class="nav__link" href="#weather" data-nav-link data-title="Weather">
-          <svg class="icon"><use href="#i-sun"/></svg><span>Weather</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Weather</span>
         </a>
         <a class="nav__link" href="#air-quality" data-nav-link data-title="Air Quality">
-          <svg class="icon"><use href="#i-wind"/></svg><span>Air Quality</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg><span>Air Quality</span>
         </a>
         <a class="nav__link" href="#global-air-quality" data-nav-link data-title="Global AQI Map">
-          <svg class="icon"><use href="#i-target"/></svg><span>Global AQI Map</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg><span>Global AQI Map</span>
         </a>
         <a class="nav__link" href="#recommendations" data-nav-link data-title="Health Recommendations">
-          <svg class="icon"><use href="#i-spark"/></svg><span>Health Recommendations</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>Health Recommendations</span>
         </a>
         <a class="nav__link" href="#planner" data-nav-link data-title="Daily Planner">
-          <svg class="icon"><use href="#i-cal"/></svg><span>Daily Planner</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg><span>Daily Planner</span>
         </a>
         <a class="nav__link" href="assistant.html" data-title="Ask the Agent">
-          <svg class="icon"><use href="#i-spark"/></svg><span>Ask the Agent</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>Ask the Agent</span>
         </a>
         <a class="nav__link" href="#about" data-nav-link data-title="About Us">
-          <svg class="icon"><use href="#i-info"/></svg><span>About Us</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>About Us</span>
         </a>
       </nav>
 
       <div class="sidebar__bottom">
         <div class="demo-note" id="demoNote">
-          <svg class="icon"><use href="#i-info"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
           <p id="demoNoteText">Checking live weather and air-quality readings…</p>
         </div>
-        <button class="profile" type="button" id="profileBtn" aria-label="User profile">
+        <button class="profile" type="button" id="profileBtn" aria-label="Build with Musab, Developer profile">
           <span class="avatar" aria-hidden="true">BwM</span>
           <span class="profile__text">
             <span class="profile__name">Build with Musab</span>
@@ -137,21 +137,21 @@
 
       <header class="topbar" id="topbar">
         <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
-          <svg class="icon"><use href="#i-menu"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
 
-        <h1 class="topbar__title" id="pageTitle">Overview</h1>
+        <p class="topbar__title" id="pageTitle">Overview</p>
 
         <div class="topbar__actions">
           <span class="chip chip--loading" id="dataChip" title="Checking live weather and air-quality data">
-            <span class="chip__dot"></span><span class="chip__full" id="chipFull">FETCHING LIVE DATA...</span><span class="chip__short" id="chipShort">...</span>
+            <span class="chip__dot" aria-hidden="true"></span><span class="chip__full" id="chipFull">FETCHING LIVE DATA...</span><span class="chip__short" id="chipShort">...</span>
           </span>
 
           <div class="dropdown dropdown--right" id="locationDropdown">
-            <button class="select-btn" id="locationBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
-              <svg class="icon"><use href="#i-pin"/></svg>
-              <span id="locationLabel">New Delhi</span>
-              <svg class="icon icon--sm chev"><use href="#i-chev"/></svg>
+            <button class="select-btn" id="locationBtn" type="button" aria-controls="locationMenu" aria-expanded="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+              <span class="sr-only">Location: </span><span id="locationLabel">New Delhi</span>
+              <svg class="icon icon--sm chev" aria-hidden="true"><use href="#i-chev"/></svg>
             </button>
             <div class="dropdown__menu loc-panel" id="locationMenu" hidden>
               <form class="loc-search" id="locSearchForm" role="search">
@@ -173,12 +173,12 @@
                 </div>
                 <p class="loc-heading" id="locHeading">Suggested cities</p>
                 <ul class="loc-list" id="locList" role="listbox" aria-label="Cities">
-                <li data-city="New Delhi" data-lat="28.6139" data-lon="77.2090" data-country="India" data-region="National Capital Territory" aria-selected="true">New Delhi, India</li>
-                <li data-city="Mumbai" data-lat="19.0760" data-lon="72.8777" data-country="India" data-region="Maharashtra">Mumbai, India</li>
-                <li data-city="Bengaluru" data-lat="12.9716" data-lon="77.5946" data-country="India" data-region="Karnataka">Bengaluru, India</li>
-                <li data-city="Kolkata" data-lat="22.5726" data-lon="88.3639" data-country="India" data-region="West Bengal">Kolkata, India</li>
-                <li data-city="Lahore" data-lat="31.5204" data-lon="74.3587" data-country="Pakistan" data-region="Punjab">Lahore, Pakistan</li>
-                <li data-city="Beijing" data-lat="39.9042" data-lon="116.4074" data-country="China" data-region="Beijing Municipality">Beijing, China</li>
+                <li role="option" tabindex="0" data-city="New Delhi" data-lat="28.6139" data-lon="77.2090" data-country="India" data-region="National Capital Territory" aria-selected="true">New Delhi, India</li>
+                <li role="option" tabindex="0" data-city="Mumbai" data-lat="19.0760" data-lon="72.8777" data-country="India" data-region="Maharashtra">Mumbai, India</li>
+                <li role="option" tabindex="0" data-city="Bengaluru" data-lat="12.9716" data-lon="77.5946" data-country="India" data-region="Karnataka">Bengaluru, India</li>
+                <li role="option" tabindex="0" data-city="Kolkata" data-lat="22.5726" data-lon="88.3639" data-country="India" data-region="West Bengal">Kolkata, India</li>
+                <li role="option" tabindex="0" data-city="Lahore" data-lat="31.5204" data-lon="74.3587" data-country="Pakistan" data-region="Punjab">Lahore, Pakistan</li>
+                <li role="option" tabindex="0" data-city="Beijing" data-lat="39.9042" data-lon="116.4074" data-country="China" data-region="Beijing Municipality">Beijing, China</li>
                 </ul>
                 <p class="loc-empty" id="locEmpty" role="status" hidden></p>
               </div>
@@ -190,9 +190,9 @@
           </button>
 
           <div class="dropdown dropdown--right" id="notifDropdown">
-            <button class="icon-btn notif-btn" id="notifBtn" type="button" aria-label="Notifications (3 unread)" aria-haspopup="true" aria-expanded="false">
-              <svg class="icon"><use href="#i-bell"/></svg>
-              <span class="notif-badge" id="notifBadge">3</span>
+            <button class="icon-btn notif-btn" id="notifBtn" type="button" aria-label="Notifications (3 unread)" aria-controls="notifPanel" aria-expanded="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
+              <span class="notif-badge" id="notifBadge" aria-hidden="true">3</span>
             </button>
             <div class="dropdown__menu notif-panel" id="notifPanel" hidden>
               <div class="notif-panel__head">
@@ -215,12 +215,12 @@
           
           <!-- Breadcrumb Navigation -->
           <nav class="pro-breadcrumbs" aria-label="Breadcrumb">
-            <span class="crumb"><svg class="icon icon--sm"><use href="#i-home"/></svg> Dashboard</span>
-            <span class="crumb-sep">›</span>
+            <span class="crumb"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-home"/></svg> Dashboard</span>
+            <span class="crumb-sep" aria-hidden="true">›</span>
             <span class="crumb" id="crumbCountry">India</span>
-            <span class="crumb-sep">›</span>
+            <span class="crumb-sep" aria-hidden="true">›</span>
             <span class="crumb" id="crumbRegion">National Capital Territory</span>
-            <span class="crumb-sep">›</span>
+            <span class="crumb-sep" aria-hidden="true">›</span>
             <span class="crumb crumb--active" id="crumbCity">New Delhi</span>
           </nav>
 
@@ -228,7 +228,7 @@
           <div class="page-meta-row">
             <div class="page-meta-left">
               <div class="live-pulse-badge" id="aqiMainStatus" data-status="loading">
-                <span class="live-dot"></span><span class="aqi-status-text">FETCHING LIVE DATA...</span>
+                <span class="live-dot" aria-hidden="true"></span><span class="aqi-status-text">FETCHING LIVE DATA...</span>
               </div>
               <h1 class="main-page-title" id="mainCityTitle"><span id="pageCityTitle">New Delhi</span> Air Quality Index (AQI) | Air Pollution</h1>
               <p class="main-page-sub" id="mainPageSub">Air-quality conditions in <span id="pageCitySub">New Delhi</span></p>
@@ -236,15 +236,15 @@
               <p class="main-page-updated">AQI last successful update: <span id="aqiUpdatedTime">Not updated yet</span></p>
             </div>
             <div class="page-meta-actions">
-              <button class="btn-pill-action" id="headerLocateBtn" type="button" aria-label="Locate me">
-                <svg class="icon icon--sm"><use href="#i-target"/></svg>
+              <button class="btn-pill-action" id="headerLocateBtn" type="button">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-target"/></svg>
                 <span id="headerLocateText">Locate me</span>
               </button>
               <button class="icon-circle-btn" id="refreshBtn" type="button" aria-label="Refresh weather and air quality" title="Refresh data">
-                <svg class="icon icon--sm"><use href="#i-refresh"/></svg>
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-refresh"/></svg>
               </button>
               <button class="icon-circle-btn" id="shareBtn" type="button" aria-label="Share" title="Share page">
-                <svg class="icon icon--sm"><use href="#i-share"/></svg>
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-share"/></svg>
               </button>
             </div>
           </div>
@@ -253,25 +253,25 @@
           <div class="filter-bar">
             <div class="filter-bar__group filter-bar__modes">
               <button type="button" class="filter-pill is-active" data-view="aqi">
-                <svg class="icon icon--sm"><use href="#i-wind"/></svg>
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wind"/></svg>
                 <span>AQI</span>
               </button>
               <button type="button" class="filter-pill" data-view="weather" id="toggleWeatherView">
-                <svg class="icon icon--sm"><use href="#i-sun"/></svg>
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-sun"/></svg>
                 <span>Weather</span>
               </button>
             </div>
-            <div class="filter-bar__pills" id="paramPills">
-              <button type="button" class="filter-pill is-active" data-param="aqi">AQI</button>
-              <button type="button" class="filter-pill" data-param="history" data-scroll="#air-quality">
-                <svg class="icon icon--sm"><use href="#i-cal"/></svg> <span>History</span>
+            <div class="filter-bar__pills" id="paramPills" role="group" aria-label="Air quality parameters">
+              <button type="button" class="filter-pill is-active" data-param="aqi" aria-pressed="true">AQI</button>
+              <button type="button" class="filter-pill" data-param="history" data-scroll="#air-quality" aria-pressed="false">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-cal"/></svg> <span>History</span>
               </button>
-              <button type="button" class="filter-pill" data-param="pm2_5" data-scroll="#air-quality">PM2.5</button>
-              <button type="button" class="filter-pill" data-param="pm10" data-scroll="#air-quality">PM10</button>
-              <button type="button" class="filter-pill" data-param="co" data-scroll="#air-quality">CO</button>
-              <button type="button" class="filter-pill" data-param="so2" data-scroll="#air-quality">SO₂</button>
-              <button type="button" class="filter-pill" data-param="no2" data-scroll="#air-quality">NO₂</button>
-              <button type="button" class="filter-pill" data-param="o3" data-scroll="#air-quality">O₃</button>
+              <button type="button" class="filter-pill" data-param="pm2_5" data-scroll="#air-quality" aria-pressed="false">PM2.5</button>
+              <button type="button" class="filter-pill" data-param="pm10" data-scroll="#air-quality" aria-pressed="false">PM10</button>
+              <button type="button" class="filter-pill" data-param="co" data-scroll="#air-quality" aria-pressed="false">CO</button>
+              <button type="button" class="filter-pill" data-param="so2" data-scroll="#air-quality" aria-pressed="false">SO₂</button>
+              <button type="button" class="filter-pill" data-param="no2" data-scroll="#air-quality" aria-pressed="false">NO₂</button>
+              <button type="button" class="filter-pill" data-param="o3" data-scroll="#air-quality" aria-pressed="false">O₃</button>
             </div>
           </div>
 
@@ -281,8 +281,8 @@
             <!-- Left Side: AQI Telemetry & Scale -->
             <div class="mega-hero-main">
               <div class="mega-hero-badge-row">
-                <span class="live-indicator" id="aqiLiveBadge"><span class="pulse-ring"></span><span class="aqi-status-text">FETCHING LIVE DATA...</span></span>
-                <span class="station-meta-tag" id="stationBadge"><svg class="icon icon--sm"><use href="#i-target"/></svg> <span id="stationName">CPCB / EPA Monitoring Station</span></span>
+                <span class="live-indicator" id="aqiLiveBadge"><span class="pulse-ring" aria-hidden="true"></span><span class="aqi-status-text">FETCHING LIVE DATA...</span></span>
+                <span class="station-meta-tag" id="stationBadge"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-target"/></svg> <span id="stationName">CPCB / EPA Monitoring Station</span></span>
                 <span class="tag tag--sample" data-source-tag>Sample data</span>
               </div>
 
@@ -304,7 +304,7 @@
                 <div class="hero-aqi-status-box">
                   <span class="hero-status-caption">Current Air Quality</span>
                   <div class="status-pill hero-status-pill" id="aqiPill">
-                    <span class="dot"></span>
+                    <span class="dot" aria-hidden="true"></span>
                     <span id="aqiLabel">Unhealthy</span>
                   </div>
                   <div class="hero-primary-pol">
@@ -334,7 +334,7 @@
               </div>
 
               <!-- Continuous Color Spectrum Scale Bar -->
-              <div class="aqi-scale aqi-scale--hero" aria-label="AQI category scale">
+              <div class="aqi-scale aqi-scale--hero" role="region" aria-label="AQI category scale">
                 <div class="aqi-scale__bar" id="aqiScale">
                   <span class="aqi-scale__seg" style="--w:10%;--c:var(--aq-good)" title="0–50 Good"></span>
                   <span class="aqi-scale__seg" style="--w:10%;--c:var(--aq-moderate)" title="51–100 Moderate"></span>
@@ -365,47 +365,47 @@
               <div class="hero-weather-capsule" id="heroWeatherCapsule">
                 <div class="capsule-top">
                   <div class="capsule-weather-main">
-                    <span class="capsule-icon"><svg class="icon"><use id="wxIconUse" href="#i-cloud"/></svg></span>
+                    <span class="capsule-icon" aria-hidden="true"><svg class="icon"><use id="wxIconUse" href="#i-cloud"/></svg></span>
                     <div class="capsule-temp-block">
                       <span class="capsule-temp"><span id="wxTemp">29</span>°C</span>
                       <span class="capsule-cond" id="wxCond">Hazy · Partly cloudy</span>
                     </div>
                   </div>
                   <a class="capsule-link" href="#weather" title="View detailed weather" aria-label="View weather forecast">
-                    <svg class="icon icon--sm"><use href="#i-share"/></svg>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-share"/></svg>
                   </a>
                 </div>
                 <div class="capsule-metrics">
                   <div class="capsule-metric-item">
-                    <svg class="icon icon--sm"><use href="#i-drop"/></svg>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-drop"/></svg>
                     <div>
                       <span class="metric-lbl">Humidity</span>
                       <strong class="metric-val" id="wxHum">58 %</strong>
                     </div>
                   </div>
                   <div class="capsule-metric-item">
-                    <svg class="icon icon--sm"><use href="#i-wind"/></svg>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wind"/></svg>
                     <div>
                       <span class="metric-lbl">Wind Speed</span>
                       <strong class="metric-val" id="wxWind">9 km/h</strong>
                     </div>
                   </div>
                   <div class="capsule-metric-item">
-                    <svg class="icon icon--sm"><use href="#i-temp"/></svg>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-temp"/></svg>
                     <div>
                       <span class="metric-lbl">Feels Like</span>
                       <strong class="metric-val" id="wxFeels">29 °C</strong>
                     </div>
                   </div>
                   <div class="capsule-metric-item">
-                    <svg class="icon icon--sm"><use href="#i-eye"/></svg>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
                     <div>
                       <span class="metric-lbl">Visibility</span>
                       <strong class="metric-val" id="wxVis">3.2 km</strong>
                     </div>
                   </div>
                   <div class="capsule-metric-item">
-                    <svg class="icon icon--sm"><use href="#i-rain"/></svg>
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-rain"/></svg>
                     <div>
                       <span class="metric-lbl">Rain Chance</span>
                       <strong class="metric-val" id="wxRain">15 %</strong>
@@ -416,17 +416,17 @@
 
               <!-- Mini AQI Map Preview Card -->
               <div class="hero-map-card" id="heroMapCard">
-                <div class="hero-map-canvas"><div id="heroGlobalAqiMap" aria-label="Live air quality stations near the selected location"></div></div>
+                <div class="hero-map-canvas"><div id="heroGlobalAqiMap" role="region" aria-label="Live air quality stations near the selected location"></div></div>
                 <div class="hero-map-header">
-                  <span class="hero-map-tag"><svg class="icon icon--sm"><use href="#i-target"/></svg> Live AQI Map</span>
-                  <a class="map-expand-btn" href="#global-air-quality" aria-label="Open worldwide AQI map"><svg class="icon icon--sm"><use href="#i-chev"/></svg></a>
+                  <span class="hero-map-tag"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-target"/></svg> Live AQI Map</span>
+                  <a class="map-expand-btn" href="#global-air-quality" aria-label="Open worldwide AQI map"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chev"/></svg></a>
                 </div>
                 <div class="hero-map-footer">
-                  <svg class="icon icon--sm"><use href="#i-pin"/></svg>
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>
                   <span id="mapCityPin">New Delhi</span>
                 </div>
-                <div class="hero-map-legend" aria-label="US AQI categories and station marker note">
-                  <strong>US AQI</strong><span><i class="good"></i>Good</span><span><i class="moderate"></i>Moderate</span><span><i class="sensitive"></i>Sensitive</span><span><i class="unhealthy"></i>Unhealthy</span><span><i class="very"></i>Very unhealthy</span><span><i class="hazard"></i>Hazardous</span><span class="hero-map-legend-note">Markers show station data only</span>
+                <div class="hero-map-legend" role="group" aria-label="US AQI categories and station marker note">
+                  <strong>US AQI</strong><span><i class="good" aria-hidden="true"></i>Good</span><span><i class="moderate" aria-hidden="true"></i>Moderate</span><span><i class="sensitive" aria-hidden="true"></i>Sensitive</span><span><i class="unhealthy" aria-hidden="true"></i>Unhealthy</span><span><i class="very" aria-hidden="true"></i>Very unhealthy</span><span><i class="hazard" aria-hidden="true"></i>Hazardous</span><span class="hero-map-legend-note">Markers show station data only</span>
                 </div>
               </div>
 
@@ -460,7 +460,7 @@
             <article class="card weather-card weather-overview-card" aria-labelledby="wxCardHead">
               <div class="card__head card__head--wrap">
                 <div>
-                  <span class="weather-loc-badge" id="wxCardHead"><svg class="icon icon--sm"><use href="#i-pin"/></svg> <span id="wxLocationFull">New Delhi, India</span></span>
+                  <span class="weather-loc-badge" id="wxCardHead"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg> <span id="wxLocationFull">New Delhi, India</span></span>
                   <p class="card__sub" id="wxConditionSub">Observed conditions</p>
                 </div>
                 <span class="tag tag--demo" id="wxStatusTag">FETCHING LIVE DATA...</span>
@@ -484,42 +484,42 @@
               <!-- Comprehensive Weather Metrics Grid -->
               <div class="wx-detail-grid">
                 <div class="wx-detail-item">
-                  <svg class="icon"><use href="#i-temp"/></svg>
+                  <svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg>
                   <div>
                     <span class="wx-dt-label">Feels Like</span>
                     <strong class="wx-dt-val" id="wxFeelsDetail">31 °C</strong>
                   </div>
                 </div>
                 <div class="wx-detail-item">
-                  <svg class="icon"><use href="#i-drop"/></svg>
+                  <svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>
                   <div>
                     <span class="wx-dt-label">Humidity</span>
                     <strong class="wx-dt-val" id="wxHumidityDetail">58 %</strong>
                   </div>
                 </div>
                 <div class="wx-detail-item">
-                  <svg class="icon"><use href="#i-wind"/></svg>
+                  <svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg>
                   <div>
                     <span class="wx-dt-label">Wind Speed</span>
                     <strong class="wx-dt-val" id="wxWindDetail">9 km/h</strong>
                   </div>
                 </div>
                 <div class="wx-detail-item">
-                  <svg class="icon"><use href="#i-eye"/></svg>
+                  <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
                   <div>
                     <span class="wx-dt-label">Visibility</span>
                     <strong class="wx-dt-val" id="wxVisibilityDetail">3.2 km</strong>
                   </div>
                 </div>
                 <div class="wx-detail-item">
-                  <svg class="icon"><use href="#i-rain"/></svg>
+                  <svg class="icon" aria-hidden="true"><use href="#i-rain"/></svg>
                   <div>
                     <span class="wx-dt-label">Precipitation</span>
                     <strong class="wx-dt-val" id="wxRainDetail">15 %</strong>
                   </div>
                 </div>
                 <div class="wx-detail-item">
-                  <svg class="icon"><use href="#i-target"/></svg>
+                  <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>
                   <div>
                     <span class="wx-dt-label">Pressure</span>
                     <strong class="wx-dt-val" id="wxPressureDetail">1013 hPa</strong>
@@ -530,7 +530,7 @@
               <!-- Sun Arc / Day Cycle -->
               <div class="sun-cycle-card">
                 <div class="sun-point">
-                  <span class="sun-icon-box sun-rise-box"><svg class="icon"><use href="#i-sun"/></svg></span>
+                  <span class="sun-icon-box sun-rise-box" aria-hidden="true"><svg class="icon"><use href="#i-sun"/></svg></span>
                   <div>
                     <span class="sun-meta-title">Sunrise</span>
                     <strong class="sun-meta-time" id="wxSunriseTime">06:48 AM</strong>
@@ -542,7 +542,7 @@
                   </div>
                 </div>
                 <div class="sun-point sun-point--right">
-                  <span class="sun-icon-box sun-set-box"><svg class="icon"><use href="#i-moon"/></svg></span>
+                  <span class="sun-icon-box sun-set-box" aria-hidden="true"><svg class="icon"><use href="#i-moon"/></svg></span>
                   <div>
                     <span class="sun-meta-title">Sunset</span>
                     <strong class="sun-meta-time" id="wxSunsetTime">05:24 PM</strong>
@@ -610,9 +610,9 @@
               <div class="trend-controls">
                 <span class="tag tag--sample" data-source-tag>Sample data</span>
                 <div class="segmented" role="group" aria-label="Chart range">
-                  <button type="button" class="is-active" data-range="24">24h</button>
-                  <button type="button" data-range="12">12h</button>
-                  <button type="button" data-range="6">6h</button>
+                  <button type="button" class="is-active" data-range="24" aria-pressed="true">24h</button>
+                  <button type="button" data-range="12" aria-pressed="false">12h</button>
+                  <button type="button" data-range="6" aria-pressed="false">6h</button>
                 </div>
               </div>
             </div>
@@ -621,11 +621,11 @@
               <div class="chart__plot" id="chartPlot"><!-- bars --></div>
             </div>
             <ul class="legend legend--inline">
-              <li><i style="background:var(--aq-good)"></i>Good</li>
-              <li><i style="background:var(--aq-moderate)"></i>Moderate</li>
-              <li><i style="background:var(--aq-sensitive)"></i>Sensitive</li>
-              <li><i style="background:var(--aq-unhealthy)"></i>Unhealthy</li>
-              <li><i style="background:var(--aq-very)"></i>Very unhealthy</li>
+              <li><i style="background:var(--aq-good)" aria-hidden="true"></i>Good</li>
+              <li><i style="background:var(--aq-moderate)" aria-hidden="true"></i>Moderate</li>
+              <li><i style="background:var(--aq-sensitive)" aria-hidden="true"></i>Sensitive</li>
+              <li><i style="background:var(--aq-unhealthy)" aria-hidden="true"></i>Unhealthy</li>
+              <li><i style="background:var(--aq-very)" aria-hidden="true"></i>Very unhealthy</li>
             </ul>
           </article>
         </section>
@@ -638,7 +638,7 @@
           <article class="card global-aqi-card">
             <p class="global-aqi-message" id="globalAqiMessage" role="status" aria-live="polite">Select a city or click anywhere on the map to view an air-quality estimate.</p>
             <div class="global-aqi-summary" id="globalAqiSummary" hidden><div><span class="global-aqi-place" id="globalAqiPlace"></span><span class="global-aqi-source" id="globalAqiSource"></span></div><div class="global-aqi-value" id="globalAqiValue">—</div><div class="global-aqi-detail" id="globalAqiDetail"></div><div class="global-aqi-pollutants" id="globalAqiPollutants"></div><small id="globalAqiTimes"></small></div>
-            <div class="global-aqi-map-wrap"><div id="globalAqiMap" aria-label="Worldwide interactive air quality map"></div><div class="global-aqi-legend"><strong>US AQI</strong><span><i class="good"></i>Good</span><span><i class="moderate"></i>Moderate</span><span><i class="sensitive"></i>Sensitive</span><span><i class="unhealthy"></i>Unhealthy</span><span><i class="very"></i>Very unhealthy</span><span><i class="hazard"></i>Hazardous</span><span class="legend-stations">Markers show station data only</span></div></div>
+            <div class="global-aqi-map-wrap"><div id="globalAqiMap" role="region" aria-label="Worldwide interactive air quality map"></div><div class="global-aqi-legend"><strong>US AQI</strong><span><i class="good" aria-hidden="true"></i>Good</span><span><i class="moderate" aria-hidden="true"></i>Moderate</span><span><i class="sensitive" aria-hidden="true"></i>Sensitive</span><span><i class="unhealthy" aria-hidden="true"></i>Unhealthy</span><span><i class="very" aria-hidden="true"></i>Very unhealthy</span><span><i class="hazard" aria-hidden="true"></i>Hazardous</span><span class="legend-stations">Markers show station data only</span></div></div>
           </article>
         </section>
 
@@ -651,7 +651,7 @@
             <span class="tag tag--demo" id="recoTag">Sample guidance</span>
           </header>
 
-          <p class="notice"><svg class="icon"><use href="#i-info"/></svg><span id="recoNotice">Sample guidance is shown until an air-quality reading is available.</span></p>
+          <p class="notice"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span id="recoNotice">Sample guidance is shown until an air-quality reading is available.</span></p>
 
           <div class="grid grid--reco" id="recoGrid"><!-- rendered by script.js --></div>
         </section>
@@ -722,6 +722,7 @@
         </section>
 
         <!-- ============ SITE FOOTER ============ -->
+      </main>
         <footer class="site-footer" id="contact" role="contentinfo">
           <div class="site-footer__inner">
             <div class="site-footer__grid">
@@ -739,7 +740,7 @@
 
               <!-- Column 2: Explore Navigation -->
               <div class="site-footer__col site-footer__col--nav">
-                <h3 class="site-footer__heading">Explore</h3>
+                <h2 class="site-footer__heading">Explore</h2>
                 <ul class="site-footer__nav-list">
                   <li><a href="#overview" class="footer-link">Home</a></li>
                   <li><a href="#weather" class="footer-link">Weather</a></li>
@@ -751,7 +752,7 @@
 
               <!-- Column 3: Legal -->
               <div class="site-footer__col site-footer__col--legal">
-                <h3 class="site-footer__heading">Legal</h3>
+                <h2 class="site-footer__heading">Legal</h2>
                 <ul class="site-footer__nav-list">
                   <li><a href="/legal-pages/privacy.html" class="footer-link">Privacy Policy</a></li>
                   <li><a href="/legal-pages/terms.html" class="footer-link">Terms &amp; Conditions</a></li>
@@ -760,7 +761,7 @@
 
               <!-- Column 4: Connect With Us -->
               <div class="site-footer__col site-footer__col--connect">
-                <h3 class="site-footer__heading">Connect With Us</h3>
+                <h2 class="site-footer__heading">Connect With Us</h2>
                 <ul class="site-footer__contacts">
                   <li>
                     <a href="https://github.com/Musab369" target="_blank" rel="noopener noreferrer" class="contact-card" aria-label="GitHub Profile (opens in new tab)">
@@ -804,7 +805,6 @@
             </div>
           </div>
         </footer>
-      </main>
     </div>
   </div>
 
