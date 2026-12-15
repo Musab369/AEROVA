@@ -6,18 +6,36 @@
   <meta name="description" content="Learn how AEROVA handles location, browser storage, maps, and weather and air-quality provider requests.">
   <meta name="theme-color" content="#d9ecea" id="themeMeta">
   <title>Privacy Policy | AEROVA</title>
-  <script src="legal-theme.js"></script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NQJD3G9Z"></script>
+  <script>try{if(localStorage.getItem("aerova.theme")==="dark"){document.documentElement.dataset.theme="dark";var m=document.getElementById("themeMeta");if(m)m.content="#0a1220";}}catch(e){}</script>
+  <script defer src="legal-theme.js"></script>
+  <!-- Google tag (gtag.js) - deferred until interaction or post-load idle -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    (function(){
+      var loaded = false;
+      function loadGtm(){
+        if (loaded) return;
+        loaded = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NQJD3G9Z';
+        document.head.appendChild(s);
+      }
+      window.addEventListener('load', function(){
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGtm, { timeout: 2500 });
+        else setTimeout(loadGtm, 1500);
+      }, { once: true });
+      ['pointerdown', 'keydown', 'scroll'].forEach(function(ev){
+        window.addEventListener(ev, loadGtm, { once: true, passive: true });
+      });
+    })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="legal.css">
 </head>
 <body>

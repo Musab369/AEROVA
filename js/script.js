@@ -1248,7 +1248,7 @@
 
   /* ---- AQI card ---- */
   function countUp(node, from, to, duration) {
-    if (prefersReducedMotion || from === to) { node.textContent = to; return; }
+    if (prefersReducedMotion || from === to || from === 0) { node.textContent = to; return; }
     const start = performance.now();
     let last = from;
     function frame(now) {
@@ -1270,17 +1270,19 @@
     const ratio = Math.min(1, d.aqi / 500);
     const gauge = $("#gaugeValue");
     const marker = $("#scaleMarker");
+    const initialPaint = state.shownAqi === 0;
 
     if (gauge) {
       gauge.style.strokeDasharray = circ.toFixed(1);
       gauge.style.stroke = band.color;
       gauge.style.filter = "drop-shadow(0 0 10px color-mix(in srgb, " + band.color + " 55%, transparent))";
     }
-    // double rAF so the CSS transition runs even on the first render
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    const applyGauge = () => {
       if (gauge) gauge.style.strokeDashoffset = (circ * (1 - ratio)).toFixed(1);
       if (marker) marker.style.left = (ratio * 100).toFixed(1) + "%";
-    }));
+    };
+    if (initialPaint) applyGauge();
+    else requestAnimationFrame(applyGauge);
     if (marker && marker.firstElementChild) marker.firstElementChild.textContent = d.aqi;
 
     countUp($("#aqiNumber"), state.shownAqi, d.aqi, 1300);
@@ -1509,16 +1511,17 @@
   function animateBars() {
     const fills = $$(".bar__fill");
     if (!fills.length) return;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
       fills.forEach((f, i) => {
         f.style.transitionDelay = prefersReducedMotion ? "0ms" : (i * 90) + "ms";
         f.style.width = f.dataset.width;
       });
-    }));
+    });
   }
 
   /* ---- Trend chart ---- */
   const chartTipMeta = new WeakMap();
+  const mobileChartMq = window.matchMedia("(max-width: 480px)");
   let activeChartCol = null;
 
   function renderChart() {
@@ -1546,7 +1549,7 @@
     [1, 0.75, 0.5, 0.25, 0].forEach((f) => y.append(el("span", "", String(Math.round(yMax * f)))));
     frag.append(y);
 
-    const isMobile = window.innerWidth <= 480;
+    const isMobile = mobileChartMq.matches;
     const labelEvery = isMobile
       ? (state.chart.range > 12 ? 6 : state.chart.range > 6 ? 3 : 2)
       : (state.chart.range > 12 ? 3 : state.chart.range > 6 ? 2 : 1);
@@ -1577,12 +1580,12 @@
     });
 
     plot.replaceChildren(frag);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
       bars.forEach((b, i) => {
         b.style.transitionDelay = prefersReducedMotion ? "0ms" : (i * 28) + "ms";
         b.style.height = b.dataset.h;
       });
-    }));
+    });
   }
 
   function showTip(col, entry, band, isNow) {
@@ -2324,7 +2327,7 @@
     });
     menu.addEventListener("click", (e) => e.stopPropagation());
 
-    showDefaultLists();
+    scheduleIdle(() => { if (!inSearch && menu.hidden) showDefaultLists(); });
   }
 
   function initNotifications() {

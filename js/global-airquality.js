@@ -211,7 +211,7 @@
       if (miniMap || !$("heroGlobalAqiMap")) return miniMap;
       const meta = latestLocation && Number.isFinite(Number(latestLocation.lat)) && Number.isFinite(Number(latestLocation.lon)) ? locationMeta(latestLocation) : null;
       miniMap = L.map("heroGlobalAqiMap", { worldCopyJump: true, zoomControl: false, scrollWheelZoom: false }).setView(meta ? [meta.lat, meta.lon] : [20, 0], meta ? 10 : 2);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(miniMap);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, updateWhenIdle: true, keepBuffer: 1, attribution: '&copy; OpenStreetMap' }).addTo(miniMap);
       miniMarkerLayer = L.layerGroup().addTo(miniMap);
       attachMapHandlers(miniMap, miniMarkerLayer, false);
       loadStations(true, miniMap, miniMarkerLayer, latestForceRefresh);
@@ -232,7 +232,7 @@
       if (map || !$("globalAqiMap") || !isVisible(globalSection)) return map;
       const meta = latestLocation && Number.isFinite(Number(latestLocation.lat)) && Number.isFinite(Number(latestLocation.lon)) ? locationMeta(latestLocation) : null;
       map = L.map("globalAqiMap", { worldCopyJump: true, scrollWheelZoom: false }).setView(meta ? [meta.lat, meta.lon] : [20, 0], meta ? 10 : 2);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, updateWhenIdle: true, keepBuffer: 1, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
       markerLayer = L.layerGroup().addTo(map);
       attachMapHandlers(map, markerLayer, true);
       if (meta) {
@@ -283,12 +283,15 @@
 
     const heroCard = $("heroMapCard");
     const globalSection = $("global-air-quality");
+    let observersStarted = false;
     const startObservers = () => {
+      if (observersStarted) return;
+      observersStarted = true;
       if ("IntersectionObserver" in window) {
         if (heroCard) {
           const heroIo = new IntersectionObserver((entries) => {
             if (entries.some((e) => e.isIntersecting)) { heroIo.disconnect(); ensureHeroMap(); }
-          }, { rootMargin: "120px" });
+          }, { rootMargin: "40px" });
           heroIo.observe(heroCard);
         }
         if (globalSection) {
@@ -297,7 +300,7 @@
               globalIo.disconnect();
               ensureGlobalMap();
             }
-          }, { rootMargin: "200px" });
+          }, { rootMargin: "120px" });
           globalIo.observe(globalSection);
         }
       } else {
@@ -306,8 +309,19 @@
       }
     };
 
-    // Defer Leaflet network/parse work until after first paint settles.
-    requestAnimationFrame(() => scheduleIdle(startObservers));
+    // Defer Leaflet (external JS/CSS + map tiles) until user interaction or post-load idle so mobile FCP/LCP stay fast.
+    const scheduleMapBoot = () => {
+      const trigger = () => startObservers();
+      const events = ["pointerdown", "keydown", "scroll"];
+      const onInteract = () => {
+        events.forEach((ev) => window.removeEventListener(ev, onInteract));
+        trigger();
+      };
+      events.forEach((ev) => window.addEventListener(ev, onInteract, { once: true, passive: true }));
+      setTimeout(() => scheduleIdle(trigger), 3500);
+    };
+    if (document.readyState === "complete") scheduleMapBoot();
+    else window.addEventListener("load", scheduleMapBoot, { once: true });
 
     if (heroCard) heroCard.addEventListener("pointerdown", () => ensureHeroMap(), { once: true, passive: true });
     document.querySelectorAll('.map-expand-btn, .nav__link[href="#global-air-quality"]').forEach((trigger) => {
