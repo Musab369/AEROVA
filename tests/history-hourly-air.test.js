@@ -62,9 +62,9 @@ test("parseOpenAqHours converts hourly PM2.5 readings to US AQI chronologically"
   assert.equal(parsed[0].pm2_5, 15);
 });
 
-test("Indian cities use CPCB database rows only and never call OpenAQ or Open-Meteo", async () => {
+test("Indian cities reuse fresh OpenAQ database rows without calling external providers", async () => {
   const currentHourMs = Math.floor(NOW / HOUR_MS) * HOUR_MS;
-  const cpcbRows = Array.from({ length: 6 }, (_, i) => ({
+  const storedRows = Array.from({ length: 6 }, (_, i) => ({
     observed_at: new Date(currentHourMs - (5 - i) * HOUR_MS).toISOString(),
     aqi: 210 + i
   }));
@@ -73,7 +73,7 @@ test("Indian cities use CPCB database rows only and never call OpenAQ or Open-Me
   global.fetch = async (url) => {
     const u = new URL(url);
     if (!u.hostname.includes("supabase.co")) externalHosts.push(u.hostname);
-    return { ok: true, status: 200, text: async () => JSON.stringify(cpcbRows) };
+    return { ok: true, status: 200, text: async () => JSON.stringify(storedRows) };
   };
   try {
     const result = await getHourlySeries(
@@ -81,31 +81,46 @@ test("Indian cities use CPCB database rows only and never call OpenAQ or Open-Me
       { hours: 24, now: NOW }
     );
     assert.deepEqual(externalHosts, []);
-    assert.equal(result.source, "India CPCB station feed");
-    assert.equal(result.aqiStandard, "India AQI");
-    assert.equal(result.aqiStandardCode, "india_naqi");
+    assert.equal(result.source, "OpenAQ");
+    assert.equal(result.aqiStandard, "US AQI");
+    assert.equal(result.aqiStandardCode, "us_aqi");
     assert.equal(result.stored, true);
+    assert.equal(result.fromDatabase, true);
     assert.equal(result.hours.length, 6);
   } finally {
     global.fetch = original;
   }
 });
 
-test("Indian cities backfill current hour from CPCB only when missing from DB", async () => {
-  const currentHourMs = Math.floor(NOW / HOUR_MS) * HOUR_MS;
+test("Indian cities fetch hourly PM2.5 data from OpenAQ and store it in Supabase", async () => {
+  const openAqHours = makeOpenAqHours(24);
   const stored = [];
   const externalHosts = [];
   const original = global.fetch;
   let getCount = 0;
+  let camsCalls = 0;
   global.fetch = async (url, options = {}) => {
     const u = new URL(url);
-    if (u.hostname.includes("dharun.dev")) {
+    if (u.hostname.includes("open-meteo.com")) { camsCalls++; throw new Error("should not call Open-Meteo when OpenAQ succeeds"); }
+    if (u.hostname === "api.openaq.org" && u.pathname.endsWith("/locations")) {
       externalHosts.push(u.hostname);
+      assert.equal(options.headers["X-API-Key"], "openaq_test_key");
       return {
         ok: true,
         status: 200,
-        json: async () => ({ data: [{ station: "ITO", aqi: 248, updated: new Date(currentHourMs).toISOString() }] })
+        json: async () => ({
+          results: [{
+            id: 401,
+            distance: 950,
+            datetimeLast: { utc: new Date(NOW).toISOString() },
+            sensors: [{ id: 77, parameter: { name: "pm25", units: "µg/m³" } }]
+          }]
+        })
       };
+    }
+    if (u.hostname === "api.openaq.org" && u.pathname.includes("/sensors/77/hours")) {
+      externalHosts.push(u.hostname);
+      return { ok: true, status: 200, json: async () => ({ results: openAqHours }) };
     }
     if (!u.hostname.includes("supabase.co")) {
       externalHosts.push(u.hostname);
@@ -123,12 +138,16 @@ test("Indian cities backfill current hour from CPCB only when missing from DB", 
       { id: "00000000-0000-0000-0000-000000000002", country_code: "IN", latitude: 28.61, longitude: 77.21 },
       { hours: 24, now: NOW }
     );
-    assert.deepEqual(externalHosts, ["api.dharun.dev"]);
-    assert.equal(stored.length, 1);
-    assert.equal(stored[0].aqi_standard, "india_naqi");
-    assert.equal(stored[0].aqi_source, "India CPCB station feed");
-    assert.equal(result.hours.length, 1);
-    assert.equal(result.hours[0].aqi, 248);
+    assert.deepEqual(externalHosts, ["api.openaq.org", "api.openaq.org"]);
+    assert.equal(camsCalls, 0);
+    assert.equal(stored.length, 24);
+    assert.equal(stored[0].aqi_standard, "us_aqi");
+    assert.equal(stored[0].aqi_source, "OpenAQ");
+    assert.equal(result.source, "OpenAQ");
+    assert.equal(result.aqiStandard, "US AQI");
+    assert.equal(result.measurementType, "station");
+    assert.equal(result.stored, true);
+    assert.equal(result.hours.length, 24);
   } finally {
     global.fetch = original;
   }
@@ -237,19 +256,18 @@ test("recordObservation validates and persists live station snapshots truncated 
   }
 });
 
-test("hourly-air-quality API validates parameters and routes India vs foreign transient queries", async () => {
+test("hourly-air-quality API validates parameters and uses OpenAQ for India and foreign transient queries", async () => {
   assert.equal((await invoke({ method: "DELETE", query: {} })).status, 405);
   assert.equal((await invoke({ method: "GET", query: { id: "bad-id" } })).status, 400);
   assert.equal((await invoke({ method: "GET", query: { lat: "95", lon: "0" } })).status, 400);
 
   const original = global.fetch;
   let dbCalls = 0;
+  let cpcbCalls = 0;
   global.fetch = async (url) => {
     const u = new URL(url);
     if (u.hostname.includes("supabase.co")) dbCalls++;
-    if (u.hostname.includes("dharun.dev")) {
-      return { ok: true, status: 200, json: async () => ({ data: [{ station: "Test", aqi: 155, updated: new Date().toISOString() }] }) };
-    }
+    if (u.hostname.includes("dharun.dev")) cpcbCalls++;
     if (u.hostname === "api.openaq.org" && u.pathname.endsWith("/locations")) {
       return {
         ok: true,
@@ -273,14 +291,16 @@ test("hourly-air-quality API validates parameters and routes India vs foreign tr
   try {
     const indiaRes = await invoke({ method: "GET", query: { lat: "28.61", lon: "77.21", country: "India", hours: "6" } });
     assert.equal(indiaRes.status, 200);
-    assert.equal(indiaRes.body.source, "India CPCB station feed");
-    assert.equal(indiaRes.body.aqiStandard, "India AQI");
-    assert.equal(indiaRes.body.hours.length, 1);
+    assert.equal(indiaRes.body.source, "OpenAQ");
+    assert.equal(indiaRes.body.aqiStandard, "US AQI");
+    assert.equal(indiaRes.body.hours.length, 6);
 
     const foreignRes = await invoke({ method: "GET", query: { lat: "51.5", lon: "-0.12", country: "United Kingdom", hours: "6" } });
     assert.equal(foreignRes.status, 200);
     assert.equal(foreignRes.body.source, "OpenAQ");
+    assert.equal(foreignRes.body.aqiStandard, "US AQI");
     assert.equal(foreignRes.body.hours.length, 6);
+    assert.equal(cpcbCalls, 0);
     assert.equal(dbCalls, 0);
   } finally {
     global.fetch = original;

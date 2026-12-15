@@ -639,12 +639,12 @@
   async function fetchAqiData(city, opts) {
     if (city.country && String(city.country).trim().toLowerCase() !== "india") return fetchGlobalAqiData(city, !!(opts && opts.forceRefresh));
     const forceRefresh = !!(opts && opts.forceRefresh);
-    const [stationResults, openWeatherPollution, location] = await Promise.all([
+    const [stationResults, openWeatherPollution, trend] = await Promise.all([
       city.stationName
         ? airQualityFetch({ type: "station", city: city.city, station: city.stationName })
         : airQualityFetch({ type: "station", lat: city.lat, lon: city.lon }),
       owm("air_pollution", { lat: city.lat, lon: city.lon }).catch(() => null),
-      resolveHistoryLocation(city).catch(() => null)
+      fetchHourlyAqiTrend(city, forceRefresh).catch(() => null)
     ]);
     if (!Array.isArray(stationResults)) throw new ApiError("Air-quality service returned an invalid station list.");
     const station = (stationResults || []).find((item) => item && item.station && (!city.stationName || item.station.toLowerCase() === city.stationName.toLowerCase()))
@@ -679,8 +679,9 @@
         ? value
         : Number.isFinite(previous) && previous >= 0 ? previous : null;
     });
-    if (location && location.id) {
-      await persistLiveHourlySnapshot(location.id, {
+    const hasTrend = !!(trend && trend.hourly && trend.hourly.length);
+    if (trend && trend.locationId) {
+      persistLiveHourlySnapshot(trend.locationId, {
         aqi,
         aqiStandard: "india_naqi",
         aqiSource: "India CPCB station feed",
@@ -689,8 +690,6 @@
         pollutants: components
       });
     }
-    const trend = await fetchHourlyAqiTrend(city, forceRefresh, location).catch(() => null);
-    const hasTrend = !!(trend && trend.hourly && trend.hourly.length);
     return {
       source: "live",
       aqiProvider: "CPCB Station",
@@ -705,7 +704,7 @@
       updatedAt,
       observationTime,
       hourly: hasTrend ? trend.hourly : (observationTime ? [{ t: observationTime, v: aqi }] : []),
-      hourlySource: hasTrend ? trend.hourlySource : "India CPCB station feed",
+      hourlySource: hasTrend ? trend.hourlySource : null,
       hourlyStandard: hasTrend ? trend.hourlyStandard : "India AQI",
       hourlyScale: hasTrend ? trend.hourlyScale : "cpcb",
       hourlyStored: hasTrend ? trend.hourlyStored : false,
@@ -1197,15 +1196,10 @@
     }
     if ($("#trendSubTitle")) {
       const hasHourlyTrend = !!(state.aqiData && state.aqiData.hourlySource && Array.isArray(d.hourly) && d.hourly.length > 0);
-      const isCpcbTrend = state.aqiData && state.aqiData.hourlyScale === "cpcb";
-      const shownCount = Array.isArray(d.hourly) ? Math.min(d.hourly.length, state.chart.range) : 0;
       $("#trendSubTitle").textContent = hasHourlyTrend
-        ? (isCpcbTrend
-          ? (shownCount >= state.chart.range
-            ? "Last " + state.chart.range + " hours · " + state.aqiData.hourlySource + " (India AQI)" + (state.aqiData.hourlyStored ? " · Synced with database." : ".")
-            : "CPCB Station (India AQI) · " + shownCount + " recorded hour" + (shownCount === 1 ? "" : "s") + " in database (CPCB feed provides current hour only; hourly history grows as readings are saved).")
-          : "Last " + state.chart.range + " hours · " + state.aqiData.hourlySource + " (" + (state.aqiData.hourlyStandard || "US AQI") + ")" +
-            (state.aqiData.hourlyStored ? " · Synced with database." : "."))
+        ? "Last " + state.chart.range + " hours · " + state.aqiData.hourlySource + " (" + (state.aqiData.hourlyStandard || "US AQI") + ")" +
+          (state.aqiData.hourlyStored ? " · Synced with database" : "") +
+          (state.aqiData.aqiScale === "cpcb" ? " · Current hero reading uses CPCB India AQI." : ".")
         : state.aqiData
           ? (isLive()
             ? (globalAqi ? provider + " supplies the current " + (state.aqiData.aqiDataType === "model-based" ? "model estimate" : "station reading") + "; historical hourly observations are not available here." : "The CPCB feed supplies the current station reading; historical hourly observations are not available here.")
