@@ -18,6 +18,9 @@
     "api/history/air-quality.js": {
       "maxDuration": 30
     },
+    "api/history/hourly-air-quality.js": {
+      "maxDuration": 30
+    },
     "api/history/records.js": {
       "maxDuration": 30
     },

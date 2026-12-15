@@ -29,9 +29,17 @@ if (fs.existsSync(envPath)) {
 }
 
 // ── Load serverless function handlers ──
-const weatherHandler = require("./api/weather");
-const airqualityHandler = require("./api/airquality");
-const globalAirqualityHandler = require("./api/global-airquality");
+const apiRoutes = {
+  "/api/weather": require("./api/weather"),
+  "/api/airquality": require("./api/airquality"),
+  "/api/global-airquality": require("./api/global-airquality"),
+  "/api/history/location": require("./api/history/location"),
+  "/api/history/temperature": require("./api/history/temperature"),
+  "/api/history/air-quality": require("./api/history/air-quality"),
+  "/api/history/hourly-air-quality": require("./api/history/hourly-air-quality"),
+  "/api/history/records": require("./api/history/records"),
+  "/api/history/seasons": require("./api/history/seasons")
+};
 
 // ── MIME types for static files ──
 const MIME = {
@@ -57,38 +65,13 @@ http.createServer(async (req, res) => {
   const pathname = parsed.pathname;
 
   // ── API routes ──
-  if (pathname === "/api/weather") {
+  const apiHandler = apiRoutes[pathname];
+  if (apiHandler) {
     req.query = Object.fromEntries(parsed.searchParams.entries());
     try {
-      await weatherHandler(req, res);
+      await apiHandler(req, res);
     } catch (err) {
-      console.error("Weather handler error:", err);
-      res.statusCode = 500;
-      res.setHeader("Content-Type", "application/json; charset=utf-8");
-      res.end(JSON.stringify({ error: "Internal server error" }));
-    }
-    return;
-  }
-
-  if (pathname === "/api/airquality") {
-    req.query = Object.fromEntries(parsed.searchParams.entries());
-    try {
-      await airqualityHandler(req, res);
-    } catch (err) {
-      console.error("Air quality handler error:", err);
-      res.statusCode = 500;
-      res.setHeader("Content-Type", "application/json; charset=utf-8");
-      res.end(JSON.stringify({ error: "Internal server error" }));
-    }
-    return;
-  }
-
-  if (pathname === "/api/global-airquality") {
-    req.query = Object.fromEntries(parsed.searchParams.entries());
-    try {
-      await globalAirqualityHandler(req, res);
-    } catch (err) {
-      console.error("Global air quality handler error:", err);
+      console.error("API handler error (" + pathname + "):", err);
       res.statusCode = 500;
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.end(JSON.stringify({ error: "Internal server error" }));
