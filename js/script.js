@@ -448,14 +448,15 @@
     return null;
   }
 
-  async function fetchHourlyAqiTrend(city, forceRefresh) {
+  async function fetchHourlyAqiTrend(city, forceRefresh, resolvedLocation) {
     if (window.location.protocol === "file:" || !city || !isFiniteNumber(city.lat) || !isFiniteNumber(city.lon)) return null;
-    const location = await resolveHistoryLocation(city);
+    const location = resolvedLocation !== undefined ? resolvedLocation : await resolveHistoryLocation(city);
     const params = new URLSearchParams({ hours: "24" });
     if (location && location.id) params.set("id", location.id);
     else {
       params.set("lat", String(city.lat));
       params.set("lon", String(city.lon));
+      if (city.country) params.set("country", String(city.country));
     }
     if (forceRefresh) params.set("refresh", "1");
 
@@ -473,12 +474,13 @@
         .map((h) => ({ t: new Date(h.observed_at), v: Math.round(Number(h.aqi)) }))
         .filter((h) => !Number.isNaN(h.t.getTime()) && Number.isFinite(h.v));
       if (!hourly.length) return null;
+      const isIndiaTrend = data.aqiStandardCode === "india_naqi" || data.aqiStandard === "India AQI";
       return {
         locationId: location && location.id ? location.id : null,
         hourly,
-        hourlySource: data.source || "Open-Meteo CAMS global (modelled)",
-        hourlyStandard: data.aqiStandard || "US AQI",
-        hourlyScale: "us",
+        hourlySource: data.source || (isIndiaTrend ? "India CPCB station feed" : "OpenAQ"),
+        hourlyStandard: data.aqiStandard || (isIndiaTrend ? "India AQI" : "US AQI"),
+        hourlyScale: isIndiaTrend ? "cpcb" : "us",
         hourlyStored: !!data.stored
       };
     } catch (_) {
@@ -489,12 +491,15 @@
   }
 
   function persistLiveHourlySnapshot(locationId, snapshot) {
-    if (!locationId || !snapshot || !isFiniteNumber(snapshot.aqi)) return;
-    fetch("/api/history/hourly-air-quality?id=" + encodeURIComponent(locationId), {
+    if (!locationId || !snapshot || !isFiniteNumber(snapshot.aqi)) return Promise.resolve(false);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    return fetch("/api/history/hourly-air-quality?id=" + encodeURIComponent(locationId), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(snapshot)
-    }).catch(() => {});
+      body: JSON.stringify(snapshot),
+      signal: ctrl.signal
+    }).then((res) => res.ok).catch(() => false).finally(() => clearTimeout(timer));
   }
 
   async function fetchGlobalAqiData(city, forceRefresh) {
@@ -634,12 +639,12 @@
   async function fetchAqiData(city, opts) {
     if (city.country && String(city.country).trim().toLowerCase() !== "india") return fetchGlobalAqiData(city, !!(opts && opts.forceRefresh));
     const forceRefresh = !!(opts && opts.forceRefresh);
-    const [stationResults, openWeatherPollution, trend] = await Promise.all([
+    const [stationResults, openWeatherPollution, location] = await Promise.all([
       city.stationName
         ? airQualityFetch({ type: "station", city: city.city, station: city.stationName })
         : airQualityFetch({ type: "station", lat: city.lat, lon: city.lon }),
       owm("air_pollution", { lat: city.lat, lon: city.lon }).catch(() => null),
-      fetchHourlyAqiTrend(city, forceRefresh).catch(() => null)
+      resolveHistoryLocation(city).catch(() => null)
     ]);
     if (!Array.isArray(stationResults)) throw new ApiError("Air-quality service returned an invalid station list.");
     const station = (stationResults || []).find((item) => item && item.station && (!city.stationName || item.station.toLowerCase() === city.stationName.toLowerCase()))
@@ -674,9 +679,8 @@
         ? value
         : Number.isFinite(previous) && previous >= 0 ? previous : null;
     });
-    const hasTrend = !!(trend && trend.hourly && trend.hourly.length);
-    if (trend && trend.locationId) {
-      persistLiveHourlySnapshot(trend.locationId, {
+    if (location && location.id) {
+      await persistLiveHourlySnapshot(location.id, {
         aqi,
         aqiStandard: "india_naqi",
         aqiSource: "India CPCB station feed",
@@ -685,6 +689,8 @@
         pollutants: components
       });
     }
+    const trend = await fetchHourlyAqiTrend(city, forceRefresh, location).catch(() => null);
+    const hasTrend = !!(trend && trend.hourly && trend.hourly.length);
     return {
       source: "live",
       aqiProvider: "CPCB Station",
@@ -699,7 +705,7 @@
       updatedAt,
       observationTime,
       hourly: hasTrend ? trend.hourly : (observationTime ? [{ t: observationTime, v: aqi }] : []),
-      hourlySource: hasTrend ? trend.hourlySource : null,
+      hourlySource: hasTrend ? trend.hourlySource : "India CPCB station feed",
       hourlyStandard: hasTrend ? trend.hourlyStandard : "India AQI",
       hourlyScale: hasTrend ? trend.hourlyScale : "cpcb",
       hourlyStored: hasTrend ? trend.hourlyStored : false,
@@ -1190,11 +1196,16 @@
       $("#trend-title").textContent = "AQI trend · last " + state.chart.range + " hours";
     }
     if ($("#trendSubTitle")) {
-      const hasHourlyTrend = !!(state.aqiData && state.aqiData.hourlySource && Array.isArray(d.hourly) && d.hourly.length > 1);
+      const hasHourlyTrend = !!(state.aqiData && state.aqiData.hourlySource && Array.isArray(d.hourly) && d.hourly.length > 0);
+      const isCpcbTrend = state.aqiData && state.aqiData.hourlyScale === "cpcb";
+      const shownCount = Array.isArray(d.hourly) ? Math.min(d.hourly.length, state.chart.range) : 0;
       $("#trendSubTitle").textContent = hasHourlyTrend
-        ? "Last " + state.chart.range + " hours · " + state.aqiData.hourlySource + " (" + (state.aqiData.hourlyStandard || "US AQI") + ")" +
-          (state.aqiData.hourlyStored ? " · Synced with database" : "") +
-          (state.aqiData.aqiScale === "cpcb" ? " · Current hero card uses CPCB India AQI." : ".")
+        ? (isCpcbTrend
+          ? (shownCount >= state.chart.range
+            ? "Last " + state.chart.range + " hours · " + state.aqiData.hourlySource + " (India AQI)" + (state.aqiData.hourlyStored ? " · Synced with database." : ".")
+            : "CPCB Station (India AQI) · " + shownCount + " recorded hour" + (shownCount === 1 ? "" : "s") + " in database (CPCB feed provides current hour only; hourly history grows as readings are saved).")
+          : "Last " + state.chart.range + " hours · " + state.aqiData.hourlySource + " (" + (state.aqiData.hourlyStandard || "US AQI") + ")" +
+            (state.aqiData.hourlyStored ? " · Synced with database." : "."))
         : state.aqiData
           ? (isLive()
             ? (globalAqi ? provider + " supplies the current " + (state.aqiData.aqiDataType === "model-based" ? "model estimate" : "station reading") + "; historical hourly observations are not available here." : "The CPCB feed supplies the current station reading; historical hourly observations are not available here.")
@@ -1502,7 +1513,7 @@
     const plot = $("#chartPlot");
     const tip = $("#chartTip");
     const chart = $("#trendChart");
-    const hasHourlyTrend = !!(d.hourlySource && Array.isArray(d.hourly) && d.hourly.length > 1);
+    const hasHourlyTrend = !!(d.hourlySource && Array.isArray(d.hourly) && d.hourly.length > 0);
     const chartScale = d.hourlyScale || (d.aqiScale === "cpcb" ? "cpcb" : "global");
     if (chart) chart.setAttribute("aria-label", hasHourlyTrend
       ? "Last " + state.chart.range + " hours " + (d.hourlyStandard || "US AQI") + " chart from " + d.hourlySource
@@ -1570,7 +1581,7 @@
     const tip = $("#chartTip");
     const wrap = $("#trendChart");
     const d = state.data || {};
-    const hasHourlyTrend = !!(d.hourlySource && Array.isArray(d.hourly) && d.hourly.length > 1);
+    const hasHourlyTrend = !!(d.hourlySource && Array.isArray(d.hourly) && d.hourly.length > 0);
     $$(".col.is-active").forEach((c) => c.classList.remove("is-active"));
     col.classList.add("is-active");
 

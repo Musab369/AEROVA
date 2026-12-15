@@ -63,7 +63,7 @@ module.exports = async function handler(req, res) {
     if (hasId) {
       if (!UUID.test(id)) return send(res, 400, { error: "Provide a valid location id." });
       const [location] = await supabase("locations", {
-        query: { select: "id,latitude,longitude,timezone", id: "eq." + id }
+        query: { select: "id,country_code,country,latitude,longitude,timezone", id: "eq." + id }
       });
       if (!location) return send(res, 404, { error: "Location not found." });
 
@@ -77,7 +77,12 @@ module.exports = async function handler(req, res) {
       return send(res, 400, { error: "Provide a valid location id, or valid lat and lon coordinates." });
     }
 
-    const result = await getHourlySeries({ latitude: lat, longitude: lon }, {
+    const result = await getHourlySeries({
+      latitude: lat,
+      longitude: lon,
+      country_code: query.countryCode || "",
+      country: query.country || ""
+    }, {
       hours: rawHours,
       refresh,
       persist: false

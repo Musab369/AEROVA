@@ -1,10 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { parseHourly, getHourlySeries, recordObservation } = require("../lib/history-hourly-air");
+const { parseHourly, parseOpenAqHours, getHourlySeries, recordObservation } = require("../lib/history-hourly-air");
 const handler = require("../api/history/hourly-air-quality");
 
 process.env.SUPABASE_URL = "https://example.supabase.co";
 process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
+process.env.OPENAQ_API_KEY = "openaq_test_key";
 
 const NOW = Date.parse("2026-12-15T14:30:00Z");
 const HOUR_MS = 3600 * 1000;
@@ -20,6 +21,16 @@ function makeProviderHourly(count = 30, startMs = NOW - 27 * HOUR_MS) {
     pm2_5.push(15 + i * 0.5);
   }
   return { time, us_aqi, pm2_5 };
+}
+
+function makeOpenAqHours(count = 24, startMs = NOW - 23 * HOUR_MS) {
+  return Array.from({ length: count }, (_, i) => {
+    const end = Math.floor(startMs / HOUR_MS) * HOUR_MS + i * HOUR_MS;
+    return {
+      value: 15 + i,
+      period: { datetimeTo: { utc: new Date(end).toISOString() } }
+    };
+  });
 }
 
 function invoke(req) {
@@ -41,88 +52,156 @@ test("parseHourly keeps only finished/current hours up to now and drops missing 
   assert.equal(parsed.at(-1).observed_at, "2026-12-15T14:00:00.000Z");
 });
 
-test("getHourlySeries serves complete database window without calling Open-Meteo", async () => {
+test("parseOpenAqHours converts hourly PM2.5 readings to US AQI chronologically", () => {
+  const results = makeOpenAqHours(24);
+  const parsed = parseOpenAqHours(results, NOW, 24);
+  assert.equal(parsed.length, 24);
+  assert.equal(parsed[0].observed_at, "2026-12-14T15:00:00.000Z");
+  assert.equal(parsed.at(-1).observed_at, "2026-12-15T14:00:00.000Z");
+  assert.ok(parsed[0].aqi > 50);
+  assert.equal(parsed[0].pm2_5, 15);
+});
+
+test("Indian cities use CPCB database rows only and never call OpenAQ or Open-Meteo", async () => {
   const currentHourMs = Math.floor(NOW / HOUR_MS) * HOUR_MS;
-  const dbRows = Array.from({ length: 24 }, (_, i) => ({
-    observed_at: new Date(currentHourMs - (23 - i) * HOUR_MS).toISOString(),
-    aqi: 80 + i
+  const cpcbRows = Array.from({ length: 6 }, (_, i) => ({
+    observed_at: new Date(currentHourMs - (5 - i) * HOUR_MS).toISOString(),
+    aqi: 210 + i
   }));
   const original = global.fetch;
-  let providerCalls = 0;
+  const externalHosts = [];
   global.fetch = async (url) => {
     const u = new URL(url);
-    if (u.hostname.includes("open-meteo.com")) { providerCalls++; throw new Error("should not call provider"); }
-    return { ok: true, status: 200, text: async () => JSON.stringify(dbRows) };
+    if (!u.hostname.includes("supabase.co")) externalHosts.push(u.hostname);
+    return { ok: true, status: 200, text: async () => JSON.stringify(cpcbRows) };
   };
   try {
     const result = await getHourlySeries(
-      { id: "00000000-0000-0000-0000-000000000001", latitude: 28.61, longitude: 77.21 },
+      { id: "00000000-0000-0000-0000-000000000001", country_code: "IN", latitude: 28.61, longitude: 77.21 },
       { hours: 24, now: NOW }
     );
-    assert.equal(providerCalls, 0);
+    assert.deepEqual(externalHosts, []);
+    assert.equal(result.source, "India CPCB station feed");
+    assert.equal(result.aqiStandard, "India AQI");
+    assert.equal(result.aqiStandardCode, "india_naqi");
     assert.equal(result.stored, true);
-    assert.equal(result.fromDatabase, true);
-    assert.equal(result.hours.length, 24);
-    assert.equal(result.hours[0].aqi, 80);
-    assert.equal(result.hours.at(-1).aqi, 103);
+    assert.equal(result.hours.length, 6);
   } finally {
     global.fetch = original;
   }
 });
 
-test("getHourlySeries backfills missing hours from Open-Meteo into Supabase", async () => {
+test("Indian cities backfill current hour from CPCB only when missing from DB", async () => {
   const currentHourMs = Math.floor(NOW / HOUR_MS) * HOUR_MS;
-  const provider = makeProviderHourly(30);
   const stored = [];
+  const externalHosts = [];
   const original = global.fetch;
   let getCount = 0;
   global.fetch = async (url, options = {}) => {
     const u = new URL(url);
-    if (u.hostname.includes("open-meteo.com")) {
-      return { ok: true, status: 200, json: async () => ({ hourly: provider }) };
+    if (u.hostname.includes("dharun.dev")) {
+      externalHosts.push(u.hostname);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ data: [{ station: "ITO", aqi: 248, updated: new Date(currentHourMs).toISOString() }] })
+      };
+    }
+    if (!u.hostname.includes("supabase.co")) {
+      externalHosts.push(u.hostname);
+      throw new Error("unexpected host: " + u.hostname);
     }
     if (options.method === "POST") {
       stored.push(...JSON.parse(options.body));
       return { ok: true, status: 201, text: async () => "" };
     }
     getCount++;
-    const windowRows = getCount === 1
-      ? []
-      : stored.filter((r) => Date.parse(r.observed_at) >= currentHourMs - 23 * HOUR_MS);
-    return { ok: true, status: 200, text: async () => JSON.stringify(windowRows) };
+    return { ok: true, status: 200, text: async () => JSON.stringify(getCount === 1 ? [] : stored) };
   };
   try {
     const result = await getHourlySeries(
-      { id: "00000000-0000-0000-0000-000000000002", latitude: 19.07, longitude: 72.87 },
+      { id: "00000000-0000-0000-0000-000000000002", country_code: "IN", latitude: 28.61, longitude: 77.21 },
       { hours: 24, now: NOW }
     );
-    assert.ok(stored.length >= 24);
-    assert.equal(stored[0].aqi_standard, "us_aqi");
-    assert.equal(result.stored, true);
-    assert.equal(result.fromDatabase, false);
-    assert.equal(result.hours.length, 24);
+    assert.deepEqual(externalHosts, ["api.dharun.dev"]);
+    assert.equal(stored.length, 1);
+    assert.equal(stored[0].aqi_standard, "india_naqi");
+    assert.equal(stored[0].aqi_source, "India CPCB station feed");
+    assert.equal(result.hours.length, 1);
+    assert.equal(result.hours[0].aqi, 248);
   } finally {
     global.fetch = original;
   }
 });
 
-test("getHourlySeries falls back transiently if hourly_air_quality table is not created yet", async () => {
+test("Foreign cities fetch hourly PM2.5 data from OpenAQ and store it in Supabase", async () => {
+  const openAqHours = makeOpenAqHours(24);
+  const stored = [];
+  const original = global.fetch;
+  let getCount = 0;
+  let camsCalls = 0;
+  global.fetch = async (url, options = {}) => {
+    const u = new URL(url);
+    if (u.hostname.includes("open-meteo.com")) { camsCalls++; throw new Error("should not call Open-Meteo when OpenAQ succeeds"); }
+    if (u.hostname === "api.openaq.org" && u.pathname.endsWith("/locations")) {
+      assert.equal(options.headers["X-API-Key"], "openaq_test_key");
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          results: [{
+            id: 501,
+            distance: 1200,
+            datetimeLast: { utc: new Date(NOW).toISOString() },
+            sensors: [{ id: 88, parameter: { name: "pm25", units: "µg/m³" } }]
+          }]
+        })
+      };
+    }
+    if (u.hostname === "api.openaq.org" && u.pathname.includes("/sensors/88/hours")) {
+      return { ok: true, status: 200, json: async () => ({ results: openAqHours }) };
+    }
+    if (options.method === "POST") {
+      stored.push(...JSON.parse(options.body));
+      return { ok: true, status: 201, text: async () => "" };
+    }
+    getCount++;
+    return { ok: true, status: 200, text: async () => JSON.stringify(getCount === 1 ? [] : stored) };
+  };
+  try {
+    const result = await getHourlySeries(
+      { id: "00000000-0000-0000-0000-000000000003", country_code: "GB", latitude: 51.5, longitude: -0.12 },
+      { hours: 24, now: NOW }
+    );
+    assert.equal(camsCalls, 0);
+    assert.equal(result.source, "OpenAQ");
+    assert.equal(result.aqiStandard, "US AQI");
+    assert.equal(result.measurementType, "station");
+    assert.equal(result.stored, true);
+    assert.equal(result.hours.length, 24);
+    assert.equal(stored[0].aqi_source, "OpenAQ");
+  } finally {
+    global.fetch = original;
+  }
+});
+
+test("Foreign cities fall back to Open-Meteo CAMS only when OpenAQ has no nearby hourly station", async () => {
   const provider = makeProviderHourly(30);
   const original = global.fetch;
   const warn = console.warn;
   console.warn = () => {};
   global.fetch = async (url) => {
     const u = new URL(url);
-    if (u.hostname.includes("open-meteo.com")) {
-      return { ok: true, status: 200, json: async () => ({ hourly: provider }) };
-    }
+    if (u.hostname === "api.openaq.org") return { ok: true, status: 200, json: async () => ({ results: [] }) };
+    if (u.hostname.includes("open-meteo.com")) return { ok: true, status: 200, json: async () => ({ hourly: provider }) };
     return { ok: false, status: 404, text: async () => JSON.stringify({ code: "PGRST205", message: "Could not find the table 'public.hourly_air_quality'" }) };
   };
   try {
     const result = await getHourlySeries(
-      { id: "00000000-0000-0000-0000-000000000003", latitude: 51.5, longitude: -0.12 },
+      { id: "00000000-0000-0000-0000-000000000004", country_code: "US", latitude: 40.71, longitude: -74.0 },
       { hours: 24, now: NOW }
     );
+    assert.equal(result.source, "Open-Meteo CAMS global (modelled)");
     assert.equal(result.stored, false);
     assert.equal(result.hours.length, 24);
   } finally {
@@ -158,7 +237,7 @@ test("recordObservation validates and persists live station snapshots truncated 
   }
 });
 
-test("hourly-air-quality API validates parameters and supports transient lat/lon queries", async () => {
+test("hourly-air-quality API validates parameters and routes India vs foreign transient queries", async () => {
   assert.equal((await invoke({ method: "DELETE", query: {} })).status, 405);
   assert.equal((await invoke({ method: "GET", query: { id: "bad-id" } })).status, 400);
   assert.equal((await invoke({ method: "GET", query: { lat: "95", lon: "0" } })).status, 400);
@@ -167,15 +246,42 @@ test("hourly-air-quality API validates parameters and supports transient lat/lon
   let dbCalls = 0;
   global.fetch = async (url) => {
     const u = new URL(url);
-    if (!u.hostname.includes("open-meteo.com")) dbCalls++;
-    return { ok: true, status: 200, json: async () => ({ hourly: makeProviderHourly(30, Date.now() - 27 * HOUR_MS) }) };
+    if (u.hostname.includes("supabase.co")) dbCalls++;
+    if (u.hostname.includes("dharun.dev")) {
+      return { ok: true, status: 200, json: async () => ({ data: [{ station: "Test", aqi: 155, updated: new Date().toISOString() }] }) };
+    }
+    if (u.hostname === "api.openaq.org" && u.pathname.endsWith("/locations")) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          results: [{
+            id: 7,
+            distance: 500,
+            datetimeLast: { utc: new Date().toISOString() },
+            sensors: [{ id: 12, parameter: { name: "pm25", units: "µg/m³" } }]
+          }]
+        })
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ results: makeOpenAqHours(12, Date.now() - 11 * HOUR_MS) })
+    };
   };
   try {
-    const res = await invoke({ method: "GET", query: { lat: "28.61", lon: "77.21", hours: "6" } });
-    assert.equal(res.status, 200);
+    const indiaRes = await invoke({ method: "GET", query: { lat: "28.61", lon: "77.21", country: "India", hours: "6" } });
+    assert.equal(indiaRes.status, 200);
+    assert.equal(indiaRes.body.source, "India CPCB station feed");
+    assert.equal(indiaRes.body.aqiStandard, "India AQI");
+    assert.equal(indiaRes.body.hours.length, 1);
+
+    const foreignRes = await invoke({ method: "GET", query: { lat: "51.5", lon: "-0.12", country: "United Kingdom", hours: "6" } });
+    assert.equal(foreignRes.status, 200);
+    assert.equal(foreignRes.body.source, "OpenAQ");
+    assert.equal(foreignRes.body.hours.length, 6);
     assert.equal(dbCalls, 0);
-    assert.equal(res.body.stored, false);
-    assert.equal(res.body.hours.length, 6);
   } finally {
     global.fetch = original;
   }
