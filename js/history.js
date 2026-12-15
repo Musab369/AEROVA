@@ -181,11 +181,13 @@
     table.append(node("caption", "", title));
     head.append(node("th", "", "Year"), ...columns.map(([, label]) => node("th", "", label)));
     table.append(head);
+    const byYearSeason = new Map();
+    seasons.forEach((item) => byYearSeason.set(item.year + ":" + item.season, item));
     [...new Set(seasons.map((s) => s.year))].sort((a, b) => b - a).forEach((year) => {
       const row = node("tr");
       row.append(node("th", "", year));
       columns.forEach(([key]) => {
-        const s = seasons.find((item) => item.year === year && item.season === key), v = s ? get(s) : null;
+        const s = byYearSeason.get(year + ":" + key), v = s ? get(s) : null;
         const cell = node("td", "", v == null ? "—" : v + (s.complete ? "" : "*"));
         if (v != null) cell.style.background = `color-mix(in srgb, ${color} ${Math.round(10 + ((v - lo) / span) * 50)}%, transparent)`;
         row.append(cell);

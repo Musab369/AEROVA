@@ -199,9 +199,9 @@
     const { h } = localParts(date);
     return ((h + 11) % 12 + 1) + " " + (h >= 12 ? "PM" : "AM");
   }
-  function fmtClock(date) {
-    const { h, m } = localParts(date);
-    return String((h + 11) % 12 + 1).padStart(2, "0") + ":" + String(m).padStart(2, "0") + " " + (h >= 12 ? "PM" : "AM");
+  function scheduleIdle(fn) {
+    if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 600 });
+    else setTimeout(fn, 50);
   }
 
   /* ---------------------------------------------------------
@@ -888,8 +888,17 @@
     };
   }
 
+  let cachedSampleKey = "", cachedSampleData = null;
+  function getSampleForCity(city) {
+    const key = city ? locationCacheId(city) : "default";
+    if (cachedSampleData && cachedSampleKey === key) return cachedSampleData;
+    cachedSampleKey = key;
+    cachedSampleData = buildSample(city);
+    return cachedSampleData;
+  }
+
   function composeData() {
-    const sample = buildSample(state.city);
+    const sample = getSampleForCity(state.city);
     const aqi = state.aqiData || {};
     const weather = state.weatherData || {};
     state.data = Object.assign({}, sample, aqi, {
@@ -1079,7 +1088,7 @@
     renderPlanner(first);
     renderNotifications();
     renderMisc();
-    syncAssistantContext();
+    scheduleIdle(syncAssistantContext);
   }
 
   /* ---- Source labels ---- */
@@ -1191,12 +1200,14 @@
     $("#recoNotice").textContent = state.aqiData
       ? "These tips use the latest available air-quality information for your location."
       : "Sample tips are shown because local air-quality data is unavailable.";
-    if ($("#trend-title")) {
-      $("#trend-title").textContent = "AQI trend · last " + state.chart.range + " hours";
+    const trendTitle = $("#trend-title");
+    if (trendTitle) {
+      trendTitle.textContent = "AQI trend · last " + state.chart.range + " hours";
     }
-    if ($("#trendSubTitle")) {
+    const trendSubTitle = $("#trendSubTitle");
+    if (trendSubTitle) {
       const hasHourlyTrend = !!(state.aqiData && state.aqiData.hourlySource && Array.isArray(d.hourly) && d.hourly.length > 0);
-      $("#trendSubTitle").textContent = hasHourlyTrend
+      trendSubTitle.textContent = hasHourlyTrend
         ? "Last " + state.chart.range + " hours · " + state.aqiData.hourlySource + " (" + (state.aqiData.hourlyStandard || "US AQI") + ")" +
           (state.aqiData.hourlyStored ? " · Synced with database" : "") +
           (state.aqiData.aqiScale === "cpcb" ? " · Current hero reading uses CPCB India AQI." : ".")
@@ -1205,14 +1216,6 @@
             ? (globalAqi ? provider + " supplies the current " + (state.aqiData.aqiDataType === "model-based" ? "model estimate" : "station reading") + "; historical hourly observations are not available here." : "The CPCB feed supplies the current station reading; historical hourly observations are not available here.")
             : (globalAqi ? "Showing the last successful " + provider + " reading; historical hourly observations are not available here." : "Showing the last successful CPCB station reading; historical hourly observations are not available here."))
           : "DEMO DATA · Sample hourly values are shown because live AQI is unavailable.";
-    }
-
-    // Chat suggestion with the current AQI (present on assistant.html, absent on index.html)
-    const sug = $("#suggestAqi");
-    if (sug) {
-      const q = "What does AQI " + d.aqi + " mean?";
-      sug.textContent = q;
-      sug.dataset.q = q;
     }
   }
 
@@ -1247,10 +1250,12 @@
   function countUp(node, from, to, duration) {
     if (prefersReducedMotion || from === to) { node.textContent = to; return; }
     const start = performance.now();
+    let last = from;
     function frame(now) {
       const p = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - p, 3);
-      node.textContent = Math.round(from + (to - from) * eased);
+      const val = Math.round(from + (to - from) * eased);
+      if (val !== last) { last = val; node.textContent = val; }
       if (p < 1) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -1258,7 +1263,8 @@
 
   function renderAqi() {
     const d = state.data;
-    if ($("#aqiStandardLabel")) $("#aqiStandardLabel").textContent = "AQI · " + (d.aqiStandard === "European AQI" ? "Europe" : d.aqiStandard === "India AQI" || d.aqiScale === "cpcb" ? "India" : "US");
+    const stdLabel = $("#aqiStandardLabel");
+    if (stdLabel) stdLabel.textContent = "AQI · " + (d.aqiStandard === "European AQI" ? "Europe" : d.aqiStandard === "India AQI" || d.aqiScale === "cpcb" ? "India" : "US");
     const band = bandFor(d.aqi);
     const circ = 2 * Math.PI * 84;
     const ratio = Math.min(1, d.aqi / 500);
@@ -1291,15 +1297,15 @@
       heroCard.style.setProperty("--pill-c", band.color);
     }
 
-    if ($("#heroPm25Val") && d.components && d.components.pm2_5 != null) {
-      $("#heroPm25Val").textContent = d.components.pm2_5.toFixed(1) + " µg/m³";
-    } else if ($("#heroPm25Val") && d.aqiScale === "cpcb") {
-      $("#heroPm25Val").textContent = (d.subs.pm2_5 == null ? "—" : d.subs.pm2_5) + " AQI index";
+    const heroPm25 = $("#heroPm25Val");
+    if (heroPm25) {
+      if (d.components && d.components.pm2_5 != null) heroPm25.textContent = d.components.pm2_5.toFixed(1) + " µg/m³";
+      else if (d.aqiScale === "cpcb") heroPm25.textContent = (d.subs.pm2_5 == null ? "—" : d.subs.pm2_5) + " AQI index";
     }
-    if ($("#heroPm10Val") && d.components && d.components.pm10 != null) {
-      $("#heroPm10Val").textContent = Math.round(d.components.pm10) + " µg/m³";
-    } else if ($("#heroPm10Val") && d.aqiScale === "cpcb") {
-      $("#heroPm10Val").textContent = (d.subs.pm10 == null ? "—" : d.subs.pm10) + " AQI index";
+    const heroPm10 = $("#heroPm10Val");
+    if (heroPm10) {
+      if (d.components && d.components.pm10 != null) heroPm10.textContent = Math.round(d.components.pm10) + " µg/m³";
+      else if (d.aqiScale === "cpcb") heroPm10.textContent = (d.subs.pm10 == null ? "—" : d.subs.pm10) + " AQI index";
     }
 
     $("#aqiPrimary").textContent = (POLLUTANTS.find((p) => p.key === d.primary) || POLLUTANTS[0]).name;
@@ -1359,21 +1365,22 @@
     }
 
     // Secondary hero pollutant chips
-    if ($("#heroNo2Val") && state.data.components && state.data.components.no2 != null) {
-      $("#heroNo2Val").textContent = Math.round(state.data.components.no2) + " µg/m³";
-    } else if ($("#heroNo2Val") && state.data.aqiScale === "cpcb") {
-      $("#heroNo2Val").textContent = (state.data.subs.no2 == null ? "—" : state.data.subs.no2) + " AQI index";
+    const heroNo2 = $("#heroNo2Val");
+    if (heroNo2) {
+      if (state.data.components && state.data.components.no2 != null) heroNo2.textContent = Math.round(state.data.components.no2) + " µg/m³";
+      else if (state.data.aqiScale === "cpcb") heroNo2.textContent = (state.data.subs.no2 == null ? "—" : state.data.subs.no2) + " AQI index";
     }
-    if ($("#heroO3Val") && state.data.components && state.data.components.o3 != null) {
-      $("#heroO3Val").textContent = Math.round(state.data.components.o3) + " µg/m³";
-    } else if ($("#heroO3Val") && state.data.aqiScale === "cpcb") {
-      $("#heroO3Val").textContent = (state.data.subs.o3 == null ? "—" : state.data.subs.o3) + " AQI index";
+    const heroO3 = $("#heroO3Val");
+    if (heroO3) {
+      if (state.data.components && state.data.components.o3 != null) heroO3.textContent = Math.round(state.data.components.o3) + " µg/m³";
+      else if (state.data.aqiScale === "cpcb") heroO3.textContent = (state.data.subs.o3 == null ? "—" : state.data.subs.o3) + " AQI index";
     }
-    if ($("#stationName")) {
-      if (!state.aqiData) $("#stationName").textContent = "Demo station · " + state.city.city;
-      else if (state.data.aqiDataType === "model-based") $("#stationName").textContent = (state.data.aqiProvider || "Global provider") + " · Model-based";
-      else if (state.data.aqiDataType === "monitoring-station") $("#stationName").textContent = (state.data.stationName || "Monitoring station") + " · " + (state.data.aqiProvider || "Station data");
-      else $("#stationName").textContent = state.data.stationName || "CPCB monitoring station";
+    const stationEl = $("#stationName");
+    if (stationEl) {
+      if (!state.aqiData) stationEl.textContent = "Demo station · " + state.city.city;
+      else if (state.data.aqiDataType === "model-based") stationEl.textContent = (state.data.aqiProvider || "Global provider") + " · Model-based";
+      else if (state.data.aqiDataType === "monitoring-station") stationEl.textContent = (state.data.stationName || "Monitoring station") + " · " + (state.data.aqiProvider || "Station data");
+      else stationEl.textContent = state.data.stationName || "CPCB monitoring station";
     }
     // Render 24h Hourly Weather Strip
     renderHourlyWeather(w.hourly || []);
@@ -1385,7 +1392,7 @@
   function renderHourlyWeather(items) {
     const strip = $("#wxHourlyStrip");
     if (!strip) return;
-    strip.textContent = "";
+    const frag = document.createDocumentFragment();
     items.forEach((item, idx) => {
       const card = el("div", "wx-hour-card" + (idx === 0 ? " is-now" : ""));
       const time = el("span", "wx-hour-time", idx === 0 ? "Now" : item.time);
@@ -1397,19 +1404,20 @@
         const pop = el("span", "wx-hour-pop", item.pop + "%");
         card.append(pop);
       }
-      strip.append(card);
+      frag.append(card);
     });
+    strip.replaceChildren(frag);
   }
 
   function renderWeeklyWeather(items) {
     const list = $("#wxWeeklyList");
     if (!list) return;
-    list.textContent = "";
-    if (!items.length) return;
+    if (!items.length) { list.textContent = ""; return; }
     const globalMin = Math.min.apply(null, items.map((i) => i.min));
     const globalMax = Math.max.apply(null, items.map((i) => i.max));
     const span = Math.max(1, globalMax - globalMin);
 
+    const frag = document.createDocumentFragment();
     items.forEach((item) => {
       const row = el("div", "wx-day-row");
       const day = el("span", "wx-day-name", item.day);
@@ -1435,15 +1443,16 @@
       tempRange.append(minEl, bar, maxEl);
 
       row.append(day, iconWrap, cond, popWrap, tempRange);
-      list.append(row);
+      frag.append(row);
     });
+    list.replaceChildren(frag);
   }
 
   /* ---- Pollutants ---- */
   function renderPollutants(first) {
     const d = state.data;
     const grid = $("#pollutantGrid");
-    grid.textContent = "";
+    const frag = document.createDocumentFragment();
 
     POLLUTANTS.forEach((p) => {
       const sub = d.subs[p.key];
@@ -1489,19 +1498,28 @@
       foot.append(el("span", "", detail), el("span", "", aqiValueLabel()));
 
       card.append(top, val, bar, foot);
-      grid.append(card);
+      frag.append(card);
     });
 
-    if (!first) requestAnimationFrame(animateBars);
+    grid.replaceChildren(frag);
+    if (!first) animateBars();
   }
 
   function animateBars() {
-    $$(".bar__fill").forEach((f, i) => {
-      setTimeout(() => { f.style.width = f.dataset.width; }, prefersReducedMotion ? 0 : i * 90);
-    });
+    const fills = $$(".bar__fill");
+    if (!fills.length) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      fills.forEach((f, i) => {
+        f.style.transitionDelay = prefersReducedMotion ? "0ms" : (i * 90) + "ms";
+        f.style.width = f.dataset.width;
+      });
+    }));
   }
 
   /* ---- Trend chart ---- */
+  const chartTipMeta = new WeakMap();
+  let activeChartCol = null;
+
   function renderChart() {
     const d = state.data;
     const plot = $("#chartPlot");
@@ -1514,23 +1532,25 @@
       : state.aqiData
         ? (isLive() ? "Current " + currentAqiProviderLabel() + " AQI reading" : "Last successful " + currentAqiProviderLabel() + " AQI reading")
         : "Hourly AQI chart using clearly labelled demo data");
-    plot.textContent = "";
     tip.hidden = true;
+    activeChartCol = null;
 
     const data = d.hourly.slice(-state.chart.range);
     const maxV = Math.max.apply(null, data.map((e) => e.v).concat([0]));
     const yMax = Math.max(200, Math.ceil(maxV / 100) * 100);
 
+    const frag = document.createDocumentFragment();
     const y = el("div", "chart__y");
     y.setAttribute("aria-hidden", "true");
     [1, 0.75, 0.5, 0.25, 0].forEach((f) => y.append(el("span", "", String(Math.round(yMax * f)))));
-    plot.append(y);
+    frag.append(y);
 
     const isMobile = window.innerWidth <= 480;
     const labelEvery = isMobile
       ? (state.chart.range > 12 ? 6 : state.chart.range > 6 ? 3 : 2)
       : (state.chart.range > 12 ? 3 : state.chart.range > 6 ? 2 : 1);
 
+    const bars = [];
     data.forEach((entry, i) => {
       const fromEnd = data.length - 1 - i;
       const band = bandFor(entry.v, chartScale);
@@ -1545,30 +1565,23 @@
 
       const bar = el("span", "col__bar");
       bar.dataset.h = Math.min(100, (entry.v / yMax) * 100).toFixed(1) + "%";
+      bars.push(bar);
 
       const label = el("span", "col__label", isNow ? "Now" : fmtHour(entry.t));
       if (!isNow && (fromEnd % labelEvery !== 0 || fromEnd < labelEvery)) col.classList.add("is-hidden-label");
 
       col.append(bar, label);
-      plot.append(col);
-
-      const show = () => showTip(col, entry, band, isNow);
-      col.addEventListener("mouseenter", show);
-      col.addEventListener("focus", show);
-      col.addEventListener("click", show);
-      col.addEventListener("mouseleave", hideTip);
-      col.addEventListener("blur", hideTip);
-      col.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight" && col.nextElementSibling) { e.preventDefault(); col.nextElementSibling.focus(); }
-        if (e.key === "ArrowLeft" && col.previousElementSibling && col.previousElementSibling.classList.contains("col")) { e.preventDefault(); col.previousElementSibling.focus(); }
-      });
+      chartTipMeta.set(col, { entry, band, isNow });
+      frag.append(col);
     });
 
-    requestAnimationFrame(() => {
-      $$(".col__bar", plot).forEach((b, i) => {
-        setTimeout(() => { b.style.height = b.dataset.h; }, prefersReducedMotion ? 0 : i * 28);
+    plot.replaceChildren(frag);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      bars.forEach((b, i) => {
+        b.style.transitionDelay = prefersReducedMotion ? "0ms" : (i * 28) + "ms";
+        b.style.height = b.dataset.h;
       });
-    });
+    }));
   }
 
   function showTip(col, entry, band, isNow) {
@@ -1576,11 +1589,11 @@
     const wrap = $("#trendChart");
     const d = state.data || {};
     const hasHourlyTrend = !!(d.hourlySource && Array.isArray(d.hourly) && d.hourly.length > 0);
-    $$(".col.is-active").forEach((c) => c.classList.remove("is-active"));
+    if (activeChartCol && activeChartCol !== col) activeChartCol.classList.remove("is-active");
+    activeChartCol = col;
     col.classList.add("is-active");
 
-    tip.textContent = "";
-    tip.append(
+    tip.replaceChildren(
       el("strong", "", (hasHourlyTrend ? (d.hourlyStandard || "US AQI") + " " : "AQI ") + entry.v),
       el("span", "", (isNow ? "Now · " : "") + fmtHour(entry.t) + " · " + band.label),
       el("em", "", hasHourlyTrend
@@ -1591,30 +1604,73 @@
 
     const wrapRect = wrap.getBoundingClientRect();
     const colRect = col.getBoundingClientRect();
+    const tipHalf = Math.max(tip.offsetWidth / 2, 60);
+    const tipHeight = tip.offsetHeight;
     const barH = parseFloat(col.firstElementChild.dataset.h) / 100;
     let x = colRect.left - wrapRect.left + colRect.width / 2;
-    const half = Math.max(tip.offsetWidth / 2, 60);
-    x = Math.max(half + 8, Math.min(wrapRect.width - half - 8, x));
+    x = Math.max(tipHalf + 8, Math.min(wrapRect.width - tipHalf - 8, x));
     const yPos = colRect.bottom - wrapRect.top - colRect.height * barH - 10;
     tip.style.left = x + "px";
-    tip.style.top = Math.max(tip.offsetHeight + 4, yPos) + "px";
+    tip.style.top = Math.max(tipHeight + 4, yPos) + "px";
   }
 
   function hideTip() {
     $("#chartTip").hidden = true;
-    $$(".col.is-active").forEach((c) => c.classList.remove("is-active"));
+    if (activeChartCol) {
+      activeChartCol.classList.remove("is-active");
+      activeChartCol = null;
+    }
   }
 
   function initChart() {
-    $$(".segmented button").forEach((btn) => {
+    const segBtns = $$(".segmented button");
+    segBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        $$(".segmented button").forEach((b) => b.classList.remove("is-active"));
+        segBtns.forEach((b) => b.classList.remove("is-active"));
         btn.classList.add("is-active");
         state.chart.range = parseInt(btn.dataset.range, 10);
         renderMisc();
         renderChart();
       });
     });
+
+    const plot = $("#chartPlot");
+    if (plot) {
+      const showColTip = (col) => {
+        const meta = col && chartTipMeta.get(col);
+        if (meta) showTip(col, meta.entry, meta.band, meta.isNow);
+      };
+      plot.addEventListener("mouseover", (e) => {
+        const col = e.target.closest(".col");
+        if (!col || (e.relatedTarget && col.contains(e.relatedTarget))) return;
+        showColTip(col);
+      });
+      plot.addEventListener("mouseout", (e) => {
+        const col = e.target.closest(".col");
+        if (!col || (e.relatedTarget && col.contains(e.relatedTarget))) return;
+        hideTip();
+      });
+      plot.addEventListener("focusin", (e) => {
+        const col = e.target.closest(".col");
+        if (col) showColTip(col);
+      });
+      plot.addEventListener("focusout", (e) => {
+        const col = e.target.closest(".col");
+        if (!col || (e.relatedTarget && col.contains(e.relatedTarget))) return;
+        hideTip();
+      });
+      plot.addEventListener("click", (e) => {
+        const col = e.target.closest(".col");
+        if (col) showColTip(col);
+      });
+      plot.addEventListener("keydown", (e) => {
+        const col = e.target.closest(".col");
+        if (!col) return;
+        if (e.key === "ArrowRight" && col.nextElementSibling) { e.preventDefault(); col.nextElementSibling.focus(); }
+        if (e.key === "ArrowLeft" && col.previousElementSibling && col.previousElementSibling.classList.contains("col")) { e.preventDefault(); col.previousElementSibling.focus(); }
+      });
+    }
+
     document.addEventListener("click", (e) => { if (!e.target.closest(".col")) hideTip(); });
 
     let resizeTimer = null;
@@ -1661,7 +1717,7 @@
 
   function renderRecommendations(first) {
     const grid = $("#recoGrid");
-    grid.textContent = "";
+    const frag = document.createDocumentFragment();
     recommendationsFor(state.data).forEach((r) => {
       const card = el("article", "card reco reco--" + r.priority + (first ? " reveal is-visible" : ""));
       const top = el("div", "reco__top");
@@ -1669,8 +1725,9 @@
       ic.innerHTML = iconSvg(r.icon); // trusted static markup
       top.append(ic, el("span", "priority", r.priority + " priority"));
       card.append(top, el("h3", "reco__title", r.title), el("p", "reco__desc", r.desc));
-      grid.append(card);
+      frag.append(card);
     });
+    grid.replaceChildren(frag);
   }
 
   /* ---- Planner (uses the hourly forecast) ---- */
@@ -1683,7 +1740,7 @@
   function renderPlanner(first) {
     const d = state.data;
     const list = $("#timeline");
-    list.textContent = "";
+    const frag = document.createDocumentFragment();
 
     PLANNER_SLOTS.forEach((s) => {
       const aqi = slotAqi(d, s.hour);
@@ -1711,8 +1768,9 @@
 
       card.append(head, rec);
       li.append(time, node, card);
-      list.append(li);
+      frag.append(li);
     });
+    list.replaceChildren(frag);
   }
 
   /* ---- Notifications (generated from the data) ---- */
@@ -1729,7 +1787,7 @@
     if (ex.best) items.push({ tone: "ok", text: "Cleanest air expected around " + fmtHour(ex.best.t) + " (AQI " + ex.best.v + ")", sub: tag + " · next 24 hours" });
 
     const list = $("#notifList");
-    list.textContent = "";
+    const frag = document.createDocumentFragment();
     items.forEach((n) => {
       const id = state.city.city + "|" + n.text;
       const li = el("li", "notif" + (state.readNotifs.has(id) ? "" : " is-unread"));
@@ -1738,8 +1796,9 @@
       const body = el("div");
       body.append(el("p", "", n.text), el("small", "", n.sub));
       li.append(dot, body);
-      list.append(li);
+      frag.append(li);
     });
+    list.replaceChildren(frag);
     $("#notifFoot").textContent = state.aqiData
       ? "Alerts are based on the " + (isLive() ? "latest" : "last successful") + " " + currentAqiProviderLabel() + " response."
       : "Notifications use DEMO DATA because live AQI is unavailable.";
@@ -1826,14 +1885,19 @@
     });
 
     const sections = $$("[data-section]");
+    const navLinks = $$(".nav__link");
+    const pageTitle = $("#pageTitle");
+    let activeId = "";
     function setActive(id) {
+      if (id === activeId) return;
+      activeId = id;
       let title = "";
-      $$(".nav__link").forEach((l) => {
+      navLinks.forEach((l) => {
         const on = l.getAttribute("href") === "#" + id;
         l.classList.toggle("is-active", on);
         if (on) { l.setAttribute("aria-current", "true"); title = l.dataset.title; } else l.removeAttribute("aria-current");
       });
-      if (title) $("#pageTitle").textContent = title;
+      if (title && pageTitle) pageTitle.textContent = title;
     }
 
     $$("[data-nav-link]").forEach((a) => {
@@ -1863,8 +1927,14 @@
         if (!sections.length) { ticking = false; return; }
         const line = window.innerHeight * 0.35;
         let current = sections[0].id;
-        sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) current = s.id; });
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = sections[sections.length - 1].id;
+        sections.forEach((s) => {
+          if (s.offsetParent !== null && s.getBoundingClientRect().top <= line) current = s.id;
+        });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+          for (let i = sections.length - 1; i >= 0; i--) {
+            if (sections[i].offsetParent !== null) { current = sections[i].id; break; }
+          }
+        }
         setActive(current);
         ticking = false;
       });
@@ -1957,7 +2027,7 @@
     let inSearch = false;
 
     function renderOptions(targetList, cities) {
-      targetList.textContent = "";
+      const frag = document.createDocumentFragment();
       cities.forEach((c) => {
         const li = el("li");
         li.setAttribute("role", "option");
@@ -1970,8 +2040,9 @@
         box.append(el("strong", "", c.stationName || c.city), el("small", "", sub));
         li.append(box);
         li._city = c;
-        targetList.append(li);
+        frag.append(li);
       });
+      targetList.replaceChildren(frag);
     }
 
     function renderList(cities, title) {
@@ -2286,122 +2357,11 @@
   }
 
   /* ---------------------------------------------------------
-     8. CHAT (rule-based, uses the data on the page; no AI model)
-     --------------------------------------------------------- */
-  function safeOutsideReply(d) {
-    const band = bandFor(d.aqi);
-    const head = "<p>Right now the AQI in " + state.city.city + " is <strong>" + d.aqi + " (" + band.label + ")</strong>.</p>";
-    if (d.aqi <= 50) return head + "<p>Air quality is good, so it is fine to be outside and active.</p>";
-    if (d.aqi <= 100) return head + "<p>Most people can go outside as normal. If you are unusually sensitive, take it easier during long or intense activity.</p>";
-    if (d.aqi <= 150) return head + "<ul><li>Sensitive groups (children, older adults, people with asthma or heart and lung disease) should limit prolonged outdoor exertion.</li><li>Everyone else can go out but should avoid heavy exertion near busy roads.</li></ul>";
-    if (d.aqi <= 200) return head + "<ul><li>Avoid prolonged or heavy exertion outside.</li><li>If you go out, wear a well-fitted N95 / FFP2 mask.</li><li>Children, older adults and people with asthma or heart conditions should stay in.</li></ul>";
-    return head + "<ul><li>Stay indoors with windows closed if you can.</li><li>Avoid all outdoor exertion.</li><li>If you must go out, wear a well-fitted N95 / FFP2 mask.</li></ul>";
-  }
-
-  const REPLIES = [
-    { match: /safe.*(outside|out)|go outside|outdoor|outside|go out/i, html: safeOutsideReply },
-    { match: /indoor|improve.*air|purif|ventilat|window/i, html: () =>
-      "<p>A few ways to improve indoor air when outdoor air is poor:</p><ul><li>Keep windows closed during peak pollution hours.</li><li>Run a HEPA air purifier in the room you use most.</li><li>Avoid indoor smoke: incense, candles and cooking fumes without an extractor.</li><li>Damp-mop instead of dry sweeping to reduce dust.</li><li>Indoor plants add comfort but only have a small effect on air quality.</li></ul>" },
-    { match: /aqi\s*\d+|what does.*aqi|aqi mean|what is.*aqi/i, html: (d) => {
-      const b = bandFor(d.aqi);
-      const name = (POLLUTANTS.find((p) => p.key === d.primary) || POLLUTANTS[0]).name;
-      return "<p>An AQI of <strong>" + d.aqi + "</strong> falls in the <strong>" + b.label + "</strong> band. " + b.health + "</p><p>The main pollutant right now is <strong>" + name + "</strong>.</p>";
-    } },
-    { match: /weather|temperature|humid|wind|visib|rain|hot|cold/i, html: (d) => {
-      const w = d.weather;
-      const r = (n) => (n == null ? "—" : Math.round(n));
-      const rain = w.rainChance != null ? ", and a " + Math.round(w.rainChance) + "% chance of rain" : "";
-      return "<p>In " + state.city.city + " it is <strong>" + r(w.temp) + " °C</strong> (feels like " + r(w.feels) + " °C), " + (w.desc || "no description").toLowerCase() + ", with " + r(w.humidity) + "% humidity, wind around " + r(w.wind) + " km/h" + rain + ".</p>";
-    } },
-    { match: /mask|n95|respirator/i, html: () =>
-      "<p>For fine particles, an <strong>N95 / FFP2</strong> respirator that seals well on your face works best. Cloth and surgical masks filter far less PM2.5. Replace it when it is damp, dirty or hard to breathe through.</p>" },
-    { match: /exercise|\brun(ning)?\b|workout|\bjog|\bwalk|\bgym/i, html: (d) => {
-      const ex = forecastExtremes(d);
-      const tail = ex.best ? " The cleanest hour in the next 24 hours looks like " + fmtHour(ex.best.t) + " (AQI " + ex.best.v + ")." : "";
-      return d.aqi > 150
-        ? "<p>With AQI at " + d.aqi + ", move workouts indoors today." + tail + "</p>"
-        : d.aqi > 100
-          ? "<p>With AQI at " + d.aqi + ", keep outdoor exercise light, especially if you are sensitive." + tail + "</p>"
-          : "<p>With AQI at " + d.aqi + ", outdoor exercise is fine for most people." + tail + "</p>";
-    } },
-    { match: /pm\s*2\.?5|pm2|particulate|pollutant/i, html: (d) => {
-      if (d.aqiScale === "cpcb") {
-        return "<p><strong>PM2.5</strong> is fine particulate matter. The CPCB feed reports its pollutant AQI sub-index as <strong>" + fmtValue(d.subs.pm2_5) + "</strong>; this feed does not provide the particle concentration in µg/m³.</p>";
-      }
-      const c = d.components.pm2_5;
-      if (c == null) return "<p><strong>PM2.5 concentration</strong> was not reported by the current air-quality source. The AQI remains available from " + (d.aqiProvider || "the selected provider") + ".</p>";
-      return "<p><strong>PM2.5</strong> means particles smaller than 2.5 micrometres. They come from vehicles, burning and industry, and can enter the lungs and bloodstream. The current reading is <strong>" + fmtValue(c) + " µg/m³</strong>.</p>";
-    } },
-    { match: /\b(hello|hi|hey|namaste)\b/i, html: () =>
-      "<p>Hello! I'm the AEROVA assistant. Ask me about today's air, the weather, masks, exercise or indoor air quality.</p>" },
-    { match: /thank/i, html: () => "<p>You're welcome. Stay safe and breathe easy!</p>" }
-  ];
-
-  const FALLBACK = "<p>I'm a rule-based assistant with a small set of answers. Try one of the suggested questions, or ask about the weather, masks, exercise, PM2.5 or indoor air.</p>";
-
-  function initChat() {
-    const log = $("#chatLog");
-    const form = $("#chatForm");
-    const input = $("#chatInput");
-    if (!log || !form || !input) return; // Chat is hosted on assistant.html
-    let busy = false;
-
-    function addMessage(kind, content, isHtml) {
-      const row = el("div", "msg msg--" + kind);
-      const av = el("span", "msg__avatar");
-      if (kind === "bot") av.innerHTML = iconSvg("i-logo"); else av.textContent = "AK";
-      av.setAttribute("aria-hidden", "true");
-      const bubble = el("div", "msg__bubble");
-      if (isHtml) bubble.innerHTML = content;  // built only from the trusted templates above and numbers we computed
-      else bubble.textContent = content;       // user text is always inserted as text (XSS-safe)
-      row.append(av, bubble);
-      log.append(row);
-      log.scrollTop = log.scrollHeight;
-      return bubble;
-    }
-
-    function reply(question) {
-      const bubble = addMessage("bot", "", false);
-      const dots = el("span", "typing");
-      dots.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
-      dots.setAttribute("aria-label", "Assistant is typing");
-      bubble.append(dots);
-      log.scrollTop = log.scrollHeight;
-
-      setTimeout(() => {
-        const hit = REPLIES.find((r) => r.match.test(question));
-        bubble.innerHTML = hit ? hit.html(state.data) : FALLBACK;
-        bubble.append(el("small", "", isLive() && isWeatherLive()
-          ? "Rule-based reply using live " + currentAqiProviderLabel() + " AQI and OpenWeather data · not medical advice"
-          : "Demo reply · sample data, not medical advice"));
-        log.scrollTop = log.scrollHeight;
-        busy = false;
-      }, prefersReducedMotion ? 0 : 650 + Math.random() * 400);
-    }
-
-    function send(text) {
-      const q = text.trim();
-      if (!q || busy) return;
-      busy = true;
-      addMessage("user", q, false);
-      input.value = "";
-      reply(q);
-    }
-
-    form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); send(input.value); }
-    });
-    $$(".suggest").forEach((b) => b.addEventListener("click", () => send(b.dataset.q)));
-
-    addMessage("bot", "<p>Hi! I'm the AEROVA assistant. I'm <strong>rule-based</strong>, with no AI model connected, but my answers use the air quality and weather data shown on this page.</p><p>Try a suggested question below.</p>", true);
-  }
-
-  /* ---------------------------------------------------------
-     9. REVEAL ON SCROLL
+     8. REVEAL ON SCROLL
      --------------------------------------------------------- */
   function initReveal() {
     const items = $$(".reveal");
+    if (!items.length) return;
     if (!("IntersectionObserver" in window) || prefersReducedMotion) {
       items.forEach((i) => i.classList.add("is-visible"));
       return;
@@ -2540,8 +2500,6 @@
      10. BOOT
      --------------------------------------------------------- */
   function init() {
-    $$(".grid--overview .card").forEach((c) => c.classList.add("reveal"));
-
     initTheme();
     initNavigation();
     initLocation();
@@ -2552,14 +2510,14 @@
     initProDashboard();
 
     // Keep sample data out of view while the first provider requests are pending.
-    state.data = buildSample(state.city);
+    state.data = getSampleForCity(state.city);
     state.loading = true;
     renderTags();
     setChip();
-    initChat();
     initReveal();
     observeOnce($("#pollutantGrid"), animateBars, 0.15);
     document.addEventListener("click", closeDropdowns);
+    window.addEventListener("pagehide", syncAssistantContext);
 
     // Show toast if just reloaded after city change or locate me
     try {
