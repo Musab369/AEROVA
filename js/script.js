@@ -104,6 +104,7 @@
     city: null,            // { city, country, region, lat, lon }
     loading: true,
     searchPhase: "", 
+    searchToken: 0, 
     initialLoading: true,
     contentLoading: true,
     dataKey: "",
@@ -2127,30 +2128,32 @@ chip.title = label;
       renderList(base, "Suggested cities");
     }
 
-    async function choose(city, opts) {
-      if (!city) return;
-      if (opts && opts.fromSearch) addRecentCity(city);
-      state.city = city;
-      window.AEROVA_CURRENT_LOCATION = { city: city.city, country: city.country || "", lat: city.lat, lon: city.lon, stationName: city.stationName || "" };
-      window.dispatchEvent(new CustomEvent("aerova:locationchange", { detail: window.AEROVA_CURRENT_LOCATION }));
-      saveCity(city); // Always persist to localStorage
+async function choose(city, opts) {
+  if (!city) return;
+  const token = ++state.searchToken;      // <-- add
+  setSearchPhase("searching");            // <-- add
+  if (opts && opts.fromSearch) addRecentCity(city);
+  state.city = city;
+  window.AEROVA_CURRENT_LOCATION = { city: city.city, country: city.country || "", lat: city.lat, lon: city.lon, stationName: city.stationName || "" };
+  window.dispatchEvent(new CustomEvent("aerova:locationchange", { detail: window.AEROVA_CURRENT_LOCATION }));
+  saveCity(city);
 
-      $("#locationLabel").textContent = city.stationName || city.city;
-      closeDropdowns();
+  $("#locationLabel").textContent = city.stationName || city.city;
+  closeDropdowns();
 
-      try {
-        await loadCity();
-      } finally {
-        setTrackBusy(false);
-      }
-    }
+  try {
+    await loadCity();   // resolves only after the new city is rendered
+  } finally {
+    setTrackBusy(false);
+    if (token === state.searchToken) setSearchPhase("");   // <-- add
+  }
+}
 
     async function runSearch(q) {
       const seq = ++searchSeq;
       inSearch = true;
       recentGroup.hidden = true;
       heading.textContent = "Searching…";
-      setSearchPhase("searching");
       try {
         const res = await owm("geo/1.0/direct", { q, limit: 6 });
         if (seq !== searchSeq) return null;
