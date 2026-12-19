@@ -103,6 +103,7 @@
     data: null,            // composed view model for the dashboard
     city: null,            // { city, country, region, lat, lon }
     loading: true,
+    searchPhase: "", 
     initialLoading: true,
     contentLoading: true,
     dataKey: "",
@@ -159,6 +160,12 @@
     if (state.aqiData) return "Last successful reading";
     return "Sample data";
   }
+
+  function setSearchPhase(phase) {
+  state.searchPhase = phase || "";
+  renderTags();
+  setChip();
+}
   function formatLocalDateTime(date) {
     return date instanceof Date && !Number.isNaN(date.getTime())
       ? date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
@@ -1108,6 +1115,7 @@
   }
 
   function statusLabel(source) {
+    if (state.searchPhase) return "SEARCHING...";
     const status = source === "weather" ? state.weatherStatus : state.aqiStatus;
     const name = source === "weather" ? "WEATHER" : "AQI";
     if (status === "loading") return "FETCHING LIVE DATA...";
@@ -1127,18 +1135,18 @@
       t.classList.toggle("tag--demo", status === "loading" || status === "refreshing");
     });
     const aqiBadge = $("#aqiMainStatus");
-    if (aqiBadge) {
-      aqiBadge.dataset.status = state.aqiStatus;
-      aqiBadge.querySelector(".aqi-status-text").textContent = statusLabel("aqi");
-      aqiBadge.querySelector(".live-dot").hidden = !isLive();
-    }
-    const heroAqiBadge = $("#aqiLiveBadge");
-    if (heroAqiBadge) {
-      heroAqiBadge.querySelector(".aqi-status-text").textContent = statusLabel("aqi");
-      heroAqiBadge.classList.toggle("is-live", isLive());
-      const pulse = heroAqiBadge.querySelector(".pulse-ring");
-      if (pulse) pulse.hidden = !isLive();
-    }
+if (aqiBadge) {
+  aqiBadge.dataset.status = state.searchPhase ? "loading" : state.aqiStatus;
+  aqiBadge.querySelector(".aqi-status-text").textContent = statusLabel("aqi");
+  aqiBadge.querySelector(".live-dot").hidden = !isLive() || !!state.searchPhase;
+}
+const heroAqiBadge = $("#aqiLiveBadge");
+if (heroAqiBadge) {
+  heroAqiBadge.querySelector(".aqi-status-text").textContent = statusLabel("aqi");
+  heroAqiBadge.classList.toggle("is-live", isLive() && !state.searchPhase);
+  const pulse = heroAqiBadge.querySelector(".pulse-ring");
+  if (pulse) pulse.hidden = !isLive() || !!state.searchPhase;
+}
     const wxBadge = $("#wxStatusTag");
     if (wxBadge) {
       wxBadge.textContent = statusLabel("weather");
@@ -1151,18 +1159,19 @@
     const chip = $("#dataChip");
     const wxLive = isWeatherLive();
     const aqiLive = isLive();
-    const label = DATA_STATE.summarize({
-      weatherStatus: state.weatherStatus,
-      aqiStatus: state.aqiStatus,
-      loading: state.loading,
-      contentLoading: state.contentLoading
-    });
-    $("#chipFull").textContent = label;
-    $("#chipShort").textContent = state.loading ? "..." : wxLive && aqiLive ? "LIVE" : wxLive ? "WX LIVE" : aqiLive ? "AQI LIVE" : "OFFLINE";
-    chip.classList.toggle("chip--live", wxLive && aqiLive && !state.loading);
-    chip.classList.toggle("chip--demo", !wxLive && !aqiLive && !state.loading);
-    chip.classList.toggle("chip--loading", state.loading);
-    chip.title = label;
+    const searching = !!state.searchPhase;
+const label = searching ? "SEARCHING..." : DATA_STATE.summarize({
+  weatherStatus: state.weatherStatus,
+  aqiStatus: state.aqiStatus,
+  loading: state.loading,
+  contentLoading: state.contentLoading
+});
+$("#chipFull").textContent = label;
+$("#chipShort").textContent = (state.loading || searching) ? "..." : wxLive && aqiLive ? "LIVE" : wxLive ? "WX LIVE" : aqiLive ? "AQI LIVE" : "OFFLINE";
+chip.classList.toggle("chip--live", wxLive && aqiLive && !state.loading && !searching);
+chip.classList.toggle("chip--demo", !wxLive && !aqiLive && !state.loading && !searching);
+chip.classList.toggle("chip--loading", state.loading || searching);
+chip.title = label;
   }
 
   function renderMisc() {
@@ -2141,6 +2150,7 @@
       inSearch = true;
       recentGroup.hidden = true;
       heading.textContent = "Searching…";
+      setSearchPhase("searching");
       try {
         const res = await owm("geo/1.0/direct", { q, limit: 6 });
         if (seq !== searchSeq) return null;
@@ -2151,6 +2161,7 @@
           const k = c.lat.toFixed(2) + "," + c.lon.toFixed(2);
           if (!seen.has(k)) { seen.add(k); cities.push(c); }
         });
+   
         if (!cities.length) {
           heading.textContent = "Search results";
           showEmpty("No cities found for “" + q + "”. Check the spelling or add the country, e.g. “Pune, IN”.");
@@ -2182,6 +2193,8 @@
         heading.textContent = "Search results";
         showEmpty(err instanceof ApiError ? err.message : "Search failed. Please try again.");
         return null;
+      }finally {                            // <-- add
+       if (seq === searchSeq) setSearchPhase("");
       }
     }
 
@@ -2265,6 +2278,7 @@
         return;
       }
       setTrackBusy(true);
+      setSearchPhase("searching"); 
       navigator.geolocation.getCurrentPosition(async (pos) => {
         const lat = pos.coords.latitude, lon = pos.coords.longitude;
         let city = { city: "Your location", country: "Detected by your browser", region: lat.toFixed(2) + ", " + lon.toFixed(2), lat, lon, tracked: true };
@@ -2290,6 +2304,7 @@
             }
           } catch (err2) { /* keep coordinate label */ }
         }
+        setSearchPhase("");    
         try {
           await choose(city);
         } finally {
@@ -2297,6 +2312,7 @@
         }
       }, (err) => {
         setTrackBusy(false);
+        setSearchPhase("");   
         const msg = err.code === 1
           ? "Location access was blocked. Allow it in your browser's site settings, or search for your city."
           : err.code === 3
@@ -2588,6 +2604,7 @@
       const latest = Math.max(state.weatherUpdatedAt ? state.weatherUpdatedAt.getTime() : 0, state.aqiUpdatedAt ? state.aqiUpdatedAt.getTime() : 0);
       if (!document.hidden && !state.loading && (!latest || Date.now() - latest > minutes * 60 * 1000)) loadCity({ quiet: true });
     });
+    window.addEventListener("online", () => { if (!state.loading) loadCity({ quiet: true }); });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
