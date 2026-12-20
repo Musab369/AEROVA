@@ -1,0 +1,50 @@
+/* AEROVA – additive styles for the "Learn" section and small SEO notes.
+   Only new class names; nothing here overrides existing rules.
+   Uses the design tokens defined in style.css, so dark theme works automatically. */
+
+.seo-note { margin: 0 0 18px; color: var(--text-dim); font-size: 14px; line-height: 1.6; max-width: 80ch; }
+
+.learn-toc { margin-bottom: clamp(14px, 2vw, 22px); padding: clamp(14px, 2vw, 20px); }
+.learn-toc ul { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.learn-toc a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: var(--emerald);
+  background: var(--surface-2); border: 1px solid var(--line-strong);
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.learn-toc a:hover, .learn-toc a:focus-visible { background: var(--grad); color: #fff; border-color: transparent; }
+
+.learn-stack { display: grid; gap: clamp(14px, 2vw, 22px); }
+.learn-card { display: flex; flex-direction: column; gap: 12px; }
+.learn-card .card__title { font-size: 18px; margin: 0; }
+.learn-card .about-text a, .seo-note a { color: var(--emerald); text-decoration: underline; text-underline-offset: 2px; }
+.learn-card .about-text strong { color: var(--text); }
+
+.learn-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); }
+.learn-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+.learn-table th, .learn-table td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); color: var(--text-dim); }
+.learn-table thead th { color: var(--text); font-weight: 700; background: var(--surface-2); }
+.learn-table tbody th { color: var(--text); font-weight: 600; white-space: nowrap; }
+.learn-table tbody tr:last-child th, .learn-table tbody tr:last-child td { border-bottom: 0; }
+
+.learn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.learn-term { padding: 14px 16px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
+.learn-term dt { font-weight: 700; color: var(--text); margin-bottom: 4px; font-size: 14.5px; }
+.learn-term dd { margin: 0; color: var(--text-dim); font-size: 13.5px; line-height: 1.55; }
+
+.learn-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+.learn-subhead { margin: 0 0 8px; font-size: 14.5px; font-weight: 700; color: var(--text); }
+.learn-list { display: grid; gap: 4px; color: var(--text-dim); font-size: 14px; }
+.learn-list:not(.learn-list--prose) li { padding: 6px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); }
+.learn-list--prose { gap: 10px; list-style: disc; padding-left: 20px; line-height: 1.65; font-size: 14.5px; }
+.learn-list--prose li { padding: 0; background: none; border: 0; }
+.learn-list--prose strong { color: var(--text); }
+.learn-two-col .about-text { margin-top: 10px; }
+
+@media (max-width: 960px) {
+  .learn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .learn-grid, .learn-two-col { grid-template-columns: 1fr; }
+  .learn-toc a { font-size: 12.5px; }
+}

@@ -1,0 +1,120 @@
+        <!-- ============ LEARN: AQI & AIR POLLUTION GUIDE ============ -->
+        <section class="section" id="learn" data-section data-title="Learn About AQI" aria-labelledby="learn-title">
+          <header class="section__head">
+            <div>
+              <h2 class="section__title" id="learn-title">Air quality guide: AQI, PM2.5 and common pollutants</h2>
+              <p class="section__sub">Plain-language explanations of the numbers on this dashboard and the conditions that change them.</p>
+            </div>
+          </header>
+
+          <nav class="card learn-toc" aria-label="Air quality guide contents">
+            <ul>
+              <li><a href="#what-is-aqi">What is AQI?</a></li>
+              <li><a href="#what-is-pm25">What is PM2.5?</a></li>
+              <li><a href="#pm10-vs-pm25">PM10 vs PM2.5</a></li>
+              <li><a href="#pollutants">Common air pollutants</a></li>
+              <li><a href="#aqi-standards">AQI standards: India (CPCB) and US</a></li>
+              <li><a href="#weather-and-air">Weather and air quality</a></li>
+              <li><a href="#how-to-read-aerova">How to read AEROVA</a></li>
+            </ul>
+          </nav>
+
+          <div class="learn-stack">
+
+            <article class="card learn-card" id="what-is-aqi" aria-labelledby="what-is-aqi-h">
+              <h3 class="card__title" id="what-is-aqi-h">What is AQI?</h3>
+              <p class="about-text">The Air Quality Index (AQI) converts measured pollutant concentrations into one number and a colour-coded category, so you can judge the air without reading concentrations in µg/m³. For each pollutant, a government agency defines breakpoints that turn a concentration into a sub-index. The highest sub-index is reported as the overall AQI, and the pollutant that produced it is called the main (or dominant) pollutant.</p>
+              <p class="about-text">Higher numbers mean more pollution and a greater health concern. Each sub-index is calculated over a set averaging period, such as 24 hours for particles and 8 hours for ozone, so one reading is not the same as a day-long average. Every country defines its own scale, so check which standard a number uses before comparing places (see <a href="#aqi-standards">AQI standards</a>).</p>
+              <p class="about-text">On the US EPA scale, 0–50 is Good, 51–100 Moderate, 101–150 Unhealthy for Sensitive Groups, 151–200 Unhealthy, 201–300 Very Unhealthy and 301 or above Hazardous. Sensitive groups include children, older adults, pregnant people and people with asthma, heart disease or lung disease.</p>
+            </article>
+
+            <article class="card learn-card" id="what-is-pm25" aria-labelledby="what-is-pm25-h">
+              <h3 class="card__title" id="what-is-pm25-h">What is PM2.5?</h3>
+              <p class="about-text">PM2.5 is fine particulate matter: solid particles and liquid droplets smaller than 2.5 micrometres (µm) across, many times thinner than a human hair. Some are released directly by combustion, such as vehicle exhaust, burning of coal, wood, waste or crop residue, and wildfires. Others form in the air when gases such as sulphur dioxide, nitrogen oxides, ammonia and volatile organic compounds react to create new particles.</p>
+              <p class="about-text">Because of their size, these particles can travel deep into the lungs, and the smallest can pass into the bloodstream. Exposure is linked to irritated airways, worsened asthma and increased risk of heart and lung disease. The World Health Organization's 2021 guidelines recommend keeping the 24-hour average PM2.5 below 15 µg/m³ and the annual average below 5 µg/m³. PM2.5 is the main pollutant in many city AQI readings, particularly in cooler months.</p>
+            </article>
+
+            <article class="card learn-card" id="pm10-vs-pm25" aria-labelledby="pm10-vs-pm25-h">
+              <h3 class="card__title" id="pm10-vs-pm25-h">PM10 vs PM2.5</h3>
+              <p class="about-text">Both measure airborne particles, but they differ in size, origin and how far they reach into the body. PM10 covers particles up to 10 µm, so a PM10 measurement includes the PM2.5 fraction as well as the coarser particles between 2.5 and 10 µm.</p>
+              <div class="learn-table-wrap" role="region" aria-label="PM10 and PM2.5 comparison table" tabindex="0">
+                <table class="learn-table">
+                  <thead>
+                    <tr><th scope="col"></th><th scope="col">PM2.5</th><th scope="col">PM10</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Particle size</th><td>2.5 µm or smaller</td><td>10 µm or smaller (includes PM2.5)</td></tr>
+                    <tr><th scope="row">Typical sources</th><td>Combustion, vehicle exhaust, burning, and gases that react in the air</td><td>Road dust, construction, mining, soil, pollen and sea spray, plus combustion particles</td></tr>
+                    <tr><th scope="row">Where it reaches</th><td>Deep lungs, and potentially the bloodstream</td><td>Mostly nose, throat and upper airways</td></tr>
+                    <tr><th scope="row">In the air</th><td>Can stay suspended for days and travel long distances</td><td>Coarser particles settle faster and tend to affect areas nearer the source</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="about-text">A high PM10 value with a modest PM2.5 value usually points to dust. A PM2.5 value close to PM10 usually points to combustion and smoke.</p>
+            </article>
+
+            <article class="card learn-card" id="pollutants" aria-labelledby="pollutants-h">
+              <h3 class="card__title" id="pollutants-h">Understanding air quality pollutants</h3>
+              <p class="about-text">AEROVA's pollutant cards show six pollutants. Each one has its own sources and health effects.</p>
+              <dl class="learn-grid">
+                <div class="learn-term"><dt>PM2.5 – fine particles</dt><dd>Particles under 2.5 µm from combustion and from chemical reactions in the air. They are the pollutant most strongly linked to long-term health effects.</dd></div>
+                <div class="learn-term"><dt>PM10 – inhalable particles</dt><dd>Particles under 10 µm, including dust, pollen and mould spores as well as combustion particles. They mainly irritate the nose, throat and airways.</dd></div>
+                <div class="learn-term"><dt>CO – carbon monoxide</dt><dd>A colourless, odourless gas from incomplete burning of fuel, mostly from vehicles and indoor combustion. It reduces the blood's ability to carry oxygen. Outdoor levels are usually low, but indoor build-up can be dangerous.</dd></div>
+                <div class="learn-term"><dt>NO₂ – nitrogen dioxide</dt><dd>A gas produced by high-temperature burning, mainly in vehicle engines and power plants. It irritates the airways, and it helps form ozone and secondary particles.</dd></div>
+                <div class="learn-term"><dt>SO₂ – sulphur dioxide</dt><dd>A gas released when sulphur-containing coal and oil are burned, and by smelting. It can trigger breathing problems in people with asthma and forms particles in the air.</dd></div>
+                <div class="learn-term"><dt>O₃ – ground-level ozone</dt><dd>Ozone near the ground is not emitted directly. It forms when nitrogen oxides and volatile organic compounds react in sunlight, so it peaks on hot, sunny afternoons. It is a lung irritant, unlike the protective ozone layer high in the atmosphere.</dd></div>
+              </dl>
+            </article>
+
+            <article class="card learn-card" id="aqi-standards" aria-labelledby="aqi-standards-h">
+              <h3 class="card__title" id="aqi-standards-h">Understanding AQI standards: India (CPCB) and US</h3>
+              <p class="about-text">India's National Air Quality Index, introduced by the Central Pollution Control Board (CPCB) in 2014, and the US EPA's Air Quality Index both use a 0–500 scale. They are separate systems with different breakpoints and category names, so <strong>a number from one cannot be read as the equivalent number on the other</strong>. For example, an index of 150 is "Moderate" on India's scale but "Unhealthy for Sensitive Groups" on the US scale, and a given PM2.5 concentration produces a different index on each. Roughly, a 24-hour PM2.5 of about 55 µg/m³ gives a US AQI near 150, whereas India's scale reaches about 150 at around 75 µg/m³.</p>
+              <div class="learn-two-col">
+                <div>
+                  <h4 class="learn-subhead">India AQI categories (CPCB)</h4>
+                  <ul class="learn-list">
+                    <li>0–50 Good</li><li>51–100 Satisfactory</li><li>101–200 Moderate</li><li>201–300 Poor</li><li>301–400 Very Poor</li><li>401–500 Severe</li>
+                  </ul>
+                  <p class="about-text">The CPCB index is calculated from up to eight pollutants (PM10, PM2.5, NO₂, SO₂, CO, O₃, NH₃ and Pb), and needs at least three, including PM2.5 or PM10.</p>
+                </div>
+                <div>
+                  <h4 class="learn-subhead">US AQI categories (EPA)</h4>
+                  <ul class="learn-list">
+                    <li>0–50 Good</li><li>51–100 Moderate</li><li>101–150 Unhealthy for Sensitive Groups</li><li>151–200 Unhealthy</li><li>201–300 Very Unhealthy</li><li>301–500 Hazardous</li>
+                  </ul>
+                  <p class="about-text">The European Air Quality Index is a third system, with categories from Good to Extremely Poor on a scale that starts at 0–20 for Good.</p>
+                </div>
+              </div>
+              <p class="about-text">AEROVA shows the standard in use under the gauge: India AQI for Indian monitoring stations, and US AQI for other locations (European AQI only if a provider supplies nothing else). Each reading is shown on its own scale and is not converted.</p>
+            </article>
+
+            <article class="card learn-card" id="weather-and-air" aria-labelledby="weather-and-air-h">
+              <h3 class="card__title" id="weather-and-air-h">Weather and air quality</h3>
+              <p class="about-text">Pollution levels depend on how much is emitted and also on how the atmosphere disperses it.</p>
+              <ul class="learn-list learn-list--prose">
+                <li><strong>Wind:</strong> Moving air dilutes pollutants and carries them downwind. Calm conditions let emissions build up near their source, while wind can also bring in smoke or dust from far away.</li>
+                <li><strong>Temperature and inversions:</strong> Air normally gets cooler with height, which lets it mix upward. On cold, still nights the ground can cool faster than the air above it, forming a temperature inversion that traps pollution close to the surface. This is one reason winter smog episodes are common in many cities.</li>
+                <li><strong>Sunlight and heat:</strong> Strong sunlight and high temperatures speed up the reactions that form ground-level ozone, so ozone tends to peak in the afternoon.</li>
+                <li><strong>Humidity and fog:</strong> Moist air can make particles swell and reduce visibility, and fog can hold pollutants near the ground. Humidity also affects how some secondary particles form.</li>
+                <li><strong>Rain:</strong> Rainfall washes particles out of the air, so air often improves during and after rain. Light drizzle helps less than steady rain.</li>
+              </ul>
+              <p class="about-text">This is why AEROVA shows wind, humidity, temperature, visibility and rain chance next to the AQI. The weather does not change the AQI number itself, but it helps explain why air is clean or polluted and whether it is likely to change.</p>
+            </article>
+
+            <article class="card learn-card" id="how-to-read-aerova" aria-labelledby="how-to-read-aerova-h">
+              <h3 class="card__title" id="how-to-read-aerova-h">How to read AEROVA</h3>
+              <ul class="learn-list learn-list--prose">
+                <li><strong>Status labels:</strong> "Live Data" means a provider responded on the latest refresh. "Showing Last Available Data" means the latest request failed, so the last successful reading is kept with its original time. "Demo data" means no reading could be loaded and illustrative sample values are shown. Demo values are not measurements.</li>
+                <li><strong>The gauge and category:</strong> The large number is the AQI for the selected location, coloured by its category on the standard named under the number. The main pollutant is the one with the highest sub-index.</li>
+                <li><strong>Pollutant cards:</strong> Each card shows a concentration where the source supplies one (CO in mg/m³, the others in µg/m³) and the bar shows the pollutant's AQI sub-index. For Indian stations, CPCB supplies sub-indices rather than concentrations, so concentrations come separately from OpenWeather and may differ in time and location from the station reading.</li>
+                <li><strong>Trend chart:</strong> It shows the latest available reading. The data providers used here do not supply hourly AQI history, so the chart is not a record of the past 24 hours.</li>
+                <li><strong>Forecasts:</strong> The hourly outlook (3-hour steps) and 5-day forecast are weather forecasts from OpenWeather. An hourly AQI forecast is not currently available, so the daily planner gives cautious, time-of-day suggestions when no AQI forecast exists.</li>
+                <li><strong>Global map:</strong> The map follows the selected city. Coloured markers are monitoring stations from OpenAQ where available. Clicking the map shows a model-based estimate from Open-Meteo CAMS for that point, which is not a sensor measurement. Inside India, the CPCB station feed is used instead.</li>
+                <li><strong>Refreshing:</strong> The page refreshes about every 10 minutes while it is open, and the refresh button fetches new data immediately. Providers update on their own schedule, so the observation time can be older than the refresh time.</li>
+              </ul>
+              <p class="about-text">AEROVA is for general information. It is not a medical device or an official alert, and readings can differ from conditions on your street. In a pollution emergency, follow guidance from local authorities and your doctor.</p>
+            </article>
+
+          </div>
+        </section>
+
