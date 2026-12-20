@@ -179,12 +179,12 @@
     if (!log || !form || !input) return;
 
     const sub = $("#assistantCitySub");
-    const modeLabel = context.source === "live" ? "live telemetry" : context.source === "cached" ? "cached readings" : "sample metrics";
+    const modeLabel = context.source === "live" ? "live readings" : context.source === "cached" ? "cached readings" : "sample metrics";
     if (sub && context.city) {
       sub.textContent = `${modeLabel} · ${context.city} · Current AQI ${context.aqi} · ${context.provider || context.aqiStandard}`;
     }
     const connection = $("#assistantConnection");
-    if (connection) connection.textContent = `Connected · ${modeLabel} · ${context.city} · ${context.provider || context.aqiStandard}`;
+    if (connection) connection.textContent = `Using ${modeLabel} · ${context.city} · ${context.provider || context.aqiStandard}`;
     const sug = $("#suggestAqi");
     if (sug) {
       const q = `What are the current pollution levels in ${context.city}? (AQI ${context.aqi})`;
@@ -228,7 +228,7 @@
         const hit = REPLIES.find((r) => r.match.test(question));
         bubble.innerHTML = hit ? hit.html() : FALLBACK;
         const note = document.createElement("small");
-        note.textContent = `AEROVA Agent telemetry response · ${context.city}`;
+        note.textContent = `Rule-based reply · ${context.city} · not medical advice`;
         bubble.append(note);
         log.scrollTop = log.scrollHeight;
         busy = false;
@@ -255,7 +255,7 @@
     $$(".suggest").forEach((b) => b.addEventListener("click", () => send(b.dataset.q)));
 
     log.textContent = "";
-    addMessage("bot", `<p>Hello! I am your <strong>AEROVA Environmental Intelligence Agent</strong>.</p><p>I am calibrated for <strong>${context.city}</strong> (Current AQI: <strong>${context.aqi}</strong>). Ask me anything about outdoor safety, weather conditions, or protective measures.</p>`, true);
+    addMessage("bot", `<p>Hello! I am the <strong>AEROVA assistant</strong>, a rule-based helper that does not use an AI model.</p><p>I am using the latest readings saved for <strong>${context.city}</strong> (Current AQI: <strong>${context.aqi}</strong>). Ask me anything about outdoor safety, weather conditions, or protective measures.</p>`, true);
   }
 
   document.addEventListener("DOMContentLoaded", () => {

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AEROVA AI Weather Assistant</title>
+  <meta name="description" content="Get helpful weather and air quality insights with the AEROVA assistant." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://aerova.buildwithmusab.site/assistant" />
+  <meta name="theme-color" content="#d9ecea" id="themeMeta" />
+  <meta name="color-scheme" content="light dark" />
+  <script>try{if(localStorage.getItem("aerova.theme")==="dark"){document.documentElement.dataset.theme="dark";document.getElementById("themeMeta").content="#0a1220";}}catch(e){}</script>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AEROVA" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://aerova.buildwithmusab.site/assistant" />
+  <meta property="og:title" content="AEROVA AI Weather Assistant" />
+  <meta property="og:description" content="Get helpful weather and air quality insights with the AEROVA assistant." />
+  <meta property="og:image" content="https://aerova.buildwithmusab.site/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AEROVA – Breathe Smarter. Stay Weather Ready. Real-Time Weather, Air Quality, and Global AQI Map preview" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AEROVA AI Weather Assistant" />
+  <meta name="twitter:description" content="Get helpful weather and air quality insights with the AEROVA assistant." />
+  <meta name="twitter:image" content="https://aerova.buildwithmusab.site/assets/og-image.png" />
+  <meta name="twitter:image:alt" content="AEROVA – Breathe Smarter. Stay Weather Ready. Real-Time Weather, Air Quality, and Global AQI Map preview" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://aerova.buildwithmusab.site/assistant#webpage",
+        "url": "https://aerova.buildwithmusab.site/assistant",
+        "name": "AEROVA AI Weather Assistant",
+        "description": "Get helpful weather and air quality insights with the AEROVA assistant.",
+        "isPartOf": {
+          "@id": "https://aerova.buildwithmusab.site/#website"
+        },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://aerova.buildwithmusab.site/assets/og-image.png"
+        },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "AEROVA Weather & AQI Dashboard",
+            "item": "https://aerova.buildwithmusab.site/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "AEROVA Assistant",
+            "item": "https://aerova.buildwithmusab.site/assistant"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- Google tag (gtag.js) - deferred until interaction or post-load idle -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    (function(){
+      var loaded = false;
+      function loadGtm(){
+        if (loaded) return;
+        loaded = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NQJD3G9Z';
+        document.head.appendChild(s);
+      }
+      window.addEventListener('load', function(){
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGtm, { timeout: 2500 });
+        else setTimeout(loadGtm, 1500);
+      }, { once: true });
+      ['pointerdown', 'keydown', 'scroll'].forEach(function(ev){
+        window.addEventListener(ev, loadGtm, { once: true, passive: true });
+      });
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .assistant-page {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-0);
+      color: var(--text);
+      overflow: hidden;
+    }
+    .assistant-header {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem clamp(1rem, 3vw, 2rem);
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+    }
+    .assistant-back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      gap: 0.5rem;
+      min-height: 42px;
+      padding: 0.5rem 0.8rem;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+    }
+    .assistant-back-btn:hover {
+      background: rgba(6, 182, 212, 0.1);
+      border-color: var(--emerald);
+      color: var(--emerald);
+      transform: translateX(-2px);
+    }
+    [data-theme="dark"] .assistant-back-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .assistant-header__title-group {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .assistant-header__title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.7rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.25;
+    }
+    .assistant-header__sub {
+      font-size: 0.76rem;
+      color: var(--text-mute);
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .assistant-main {
+      flex: 1;
+      min-height: 0;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: clamp(12px, 2.5vh, 24px) clamp(12px, 2.5vw, 28px);
+      display: flex;
+      flex-direction: column;
+    }
+    .assistant-card-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .assistant-card-wrap.is-welcome { justify-content: center; }
+    .assistant-card-wrap .chat.card {
+      flex: 1;
+      min-height: min(660px, calc(100dvh - 168px));
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow);
+    }
+    .assistant-card-wrap.is-welcome .chat.card {
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+    .assistant-card-wrap.is-welcome .chat__log {
+      flex: none;
+      min-height: 0;
+      height: auto;
+      max-height: none;
+    }
+    .assistant-card-wrap .chat__log {
+      flex: 1;
+      min-height: 0;
+      height: auto;
+      max-height: none;
+      padding: clamp(16px, 2.5vw, 28px);
+      gap: 16px;
+    }
+    .assistant-card-wrap .msg {
+      max-width: min(92%, 820px);
+    }
+    .assistant-card-wrap .msg__bubble {
+      padding: 14px 18px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .assistant-card-wrap .chat__bar {
+      padding: 13px clamp(14px, 2.5vw, 24px);
+      gap: 12px;
+    }
+    .assistant-card-wrap .chat__bar > div {
+      min-width: 0;
+    }
+    .assistant-card-wrap .chat__bar strong,
+    .assistant-card-wrap .chat__bar .chat__bar-title {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .assistant-footer {
+      flex: none;
+      padding: 6px 16px max(8px, env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-mute);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 14px;
+    }
+    .assistant-footer a {
+      color: var(--emerald);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    [data-theme="dark"] .assistant-footer a {
+      color: var(--cyan);
+    }
+    .assistant-card-wrap .chat__bar small {
+      margin-top: 3px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+    .assistant-card-wrap .chat__bar .status-dot {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+    }
+    .assistant-agent-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(11, 110, 120, 0.08);
+      border: 1px solid rgba(11, 110, 120, 0.18);
+      color: var(--emerald);
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .assistant-agent-badge .status-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+    }
+    .assistant-header__right {
+      display: flex;
+      align-items: center;
+    }
+    .assistant-card-wrap .chat__suggest {
+      gap: 8px;
+      padding: 0 clamp(14px, 2.5vw, 24px) 12px;
+    }
+    .assistant-card-wrap .suggest {
+      min-height: 38px;
+      max-width: 100%;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      line-height: 1.35;
+      text-align: left;
+      white-space: normal;
+    }
+    .assistant-card-wrap .chat__form {
+      align-items: center;
+      padding: 12px clamp(14px, 2.5vw, 24px) max(14px, env(safe-area-inset-bottom));
+      gap: 10px;
+    }
+    .assistant-card-wrap .chat__input {
+      min-height: 50px;
+      border-radius: 16px;
+    }
+    .assistant-card-wrap .btn--send {
+      min-width: 106px;
+      min-height: 48px;
+      border-radius: 14px;
+    }
+    @media (max-width: 700px) {
+      .assistant-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 12px;
+        padding: 10px 14px;
+      }
+      .assistant-header__title-group { grid-column: 1; grid-row: 1; }
+      .assistant-header__right { grid-column: 2; grid-row: 1; }
+      .assistant-back-btn { grid-column: 1; grid-row: 2; min-height: 38px; }
+      .assistant-header__sub { font-size: 0.7rem; }
+      .assistant-main { padding: 10px 10px max(10px, env(safe-area-inset-bottom)); }
+      .assistant-card-wrap.is-welcome { justify-content: stretch; }
+      .assistant-card-wrap.is-welcome .chat.card {
+        flex: 1;
+        min-height: max(420px, calc(100dvh - 150px));
+      }
+      .assistant-card-wrap.is-welcome .chat__log {
+        flex: 1;
+        min-height: 0;
+        height: auto;
+        justify-content: flex-end;
+      }
+      .assistant-card-wrap .chat.card {
+        min-height: max(420px, calc(100dvh - 150px));
+        border-radius: 18px;
+      }
+      .assistant-card-wrap .chat__log { padding: 14px 12px; }
+      .assistant-card-wrap .msg { max-width: 100%; gap: 8px; }
+      .assistant-card-wrap .msg__avatar { width: 30px; height: 30px; border-radius: 10px; }
+      .assistant-card-wrap .msg__bubble { padding: 11px 13px; font-size: 14px; }
+      .assistant-card-wrap .chat__suggest { padding: 0 12px 10px; gap: 6px; }
+      .assistant-card-wrap .suggest { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+      .assistant-card-wrap .chat__form { padding: 10px 12px max(12px, env(safe-area-inset-bottom)); gap: 8px; }
+      .assistant-card-wrap .chat__input { min-height: 46px; padding: 0 13px; }
+      .assistant-card-wrap .btn--send { min-width: 48px; width: 48px; min-height: 46px; padding: 0; }
+      .assistant-card-wrap .btn--send span { display: none; }
+    }
+    @media (max-width: 380px) {
+      .assistant-header { padding-inline: 11px; }
+      .assistant-agent-badge { padding-inline: 8px; font-size: 0.65rem; }
+      .assistant-card-wrap .chat__bar { padding-inline: 12px; }
+      .assistant-card-wrap .chat__bar strong { font-size: 0.86rem; }
+      .assistant-card-wrap .chat__bar small { font-size: 0.7rem; }
+    }
+    @media (max-height: 560px) {
+      .assistant-page {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+      .assistant-main { flex: none; }
+      .assistant-card-wrap .chat.card { min-height: 420px; }
+    }
+  </style>
+</head>
+<body class="assistant-page">
+
+  <a class="skip-link" href="#main">Skip to chat</a>
+
+  <!-- SVG Sprite -->
+  <svg style="display:none;" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z" fill="currentColor"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" fill="currentColor"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.1 5.4L20 10.5l-5.4 2.1L12 18l-2.1-5.4L4.5 10.5l5.4-2.1L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M19 16.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1 1-2.5z" fill="currentColor"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="assistant-header">
+    <a href="/" class="assistant-back-btn">
+      <svg class="icon" style="width:1.1rem;height:1.1rem;" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+      <span>Back to Dashboard</span>
+    </a>
+    <div class="assistant-header__title-group">
+      <h1 class="assistant-header__title">
+        <span>AEROVA Agent<span class="sr-only"> – Air Quality, AQI, PM2.5 &amp; Weather Assistant</span></span>
+        <span class="assistant-agent-badge"><span class="status-dot" aria-hidden="true"></span> Live Assistant</span>
+      </h1>
+      <p class="assistant-header__sub" id="assistantCitySub">Connecting to city metrics…</p>
+    </div>
+    <div class="assistant-header__right">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme">
+        <svg class="icon" aria-hidden="true"><use id="themeIconUse" href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="assistant-main" id="main" tabindex="-1">
+    <div class="assistant-card-wrap is-welcome">
+      <div class="chat card is-welcome">
+        <div class="chat__bar">
+          <span class="bot-avatar" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-logo"/></svg></span>
+          <div>
+            <h2 class="chat__bar-title">AEROVA Environmental Intelligence Agent</h2>
+            <small><span class="status-dot" aria-hidden="true"></span><span id="assistantConnection">Connecting to atmospheric metrics…</span></small>
+          </div>
+        </div>
+
+        <div class="chat__log" id="chatLog" role="log" aria-live="polite" aria-label="Conversation with AEROVA Agent">
+          <div class="msg msg--bot">
+            <span class="msg__avatar" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></span>
+            <div class="msg__bubble">
+              <p>Hello! I am the <strong>AEROVA Environmental Intelligence Agent</strong>.</p>
+              <p>Ask me rule-based questions about your local Air Quality Index (AQI), PM2.5 and PM10 particulate levels, weather conditions, outdoor exercise safety, N95 or FFP2 mask guidance, and indoor air filtration.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat__suggest" id="chatSuggest" role="group" aria-label="Suggested questions">
+          <button type="button" class="suggest" data-q="Is it safe to go outside today?">Is it safe to go outside today?</button>
+          <button type="button" class="suggest" data-q="How can I improve indoor air quality?">How can I improve indoor air quality?</button>
+          <button type="button" class="suggest" id="suggestAqi" data-q="What are the current pollution levels?">What are the current pollution levels?</button>
+          <button type="button" class="suggest" data-q="What precautions should I take today?">What precautions should I take today?</button>
+        </div>
+
+        <form class="chat__form" id="chatForm" autocomplete="off">
+          <label class="sr-only" for="chatInput">Ask the agent anything about today's air quality, weather, or health precautions</label>
+          <input class="chat__input" id="chatInput" type="text" placeholder="Ask the agent about today's air, weather, or health advice…" maxlength="300" enterkeyhint="send" />
+          <button class="btn btn--primary btn--send" type="submit" aria-label="Send query">
+            <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span>Send</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="assistant-footer" aria-label="Related AEROVA pages">
+    <nav aria-label="Assistant footer navigation">
+      <a href="/">AEROVA Weather &amp; AQI Dashboard</a> ·
+      <a href="/legal-pages/privacy">AEROVA Privacy Policy</a> ·
+      <a href="/legal-pages/terms">AEROVA Terms &amp; Conditions</a>
+    </nav>
+  </footer>
+
+  <script defer src="js/assistant.js"></script>
+</body>
+</html>

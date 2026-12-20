@@ -265,8 +265,11 @@
   </style>
   <link rel="preload" href="css/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <link rel="stylesheet" href="css/history.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/guides.css">
+  <link rel="stylesheet" href="css/learn.css">
   <noscript>
     <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/learn.css" />
     <link rel="stylesheet" href="css/history.css" />
   </noscript>
 </head>
@@ -448,7 +451,7 @@
                 <button class="link-btn" id="markRead" type="button">Mark all read</button>
               </div>
               <ul class="notif-list" id="notifList"></ul>
-              <p class="notif-panel__foot" id="notifFoot">Notifications are demonstration content.</p>
+              <p class="notif-panel__foot" id="notifFoot">Alerts are generated from the latest available air-quality reading.</p>
             </div>
           </div>
 
@@ -530,8 +533,8 @@
             <div class="mega-hero-main">
               <div class="mega-hero-badge-row">
                 <span class="live-indicator" id="aqiLiveBadge"><span class="pulse-ring" aria-hidden="true"></span><span class="aqi-status-text">FETCHING LIVE DATA...</span></span>
-                <span class="station-meta-tag" id="stationBadge"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-target"/></svg> <span id="stationName">CPCB / EPA Monitoring Station</span></span>
-                <span class="tag tag--sample" data-source-tag>Sample data</span>
+                <span class="station-meta-tag" id="stationBadge"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-target"/></svg> <span id="stationName">Air-quality source loading</span></span>
+                <span class="tag tag--sample" data-source-tag>Loading…</span>
               </div>
 
               <div class="hero-aqi-row">
@@ -543,7 +546,7 @@
                       <circle class="gauge__value" id="gaugeValue" cx="100" cy="100" r="84"></circle>
                     </svg>
                     <div class="gauge__center">
-                      <span class="hero-aqi-number" id="aqiNumber" data-target="164">164</span>
+                      <span class="hero-aqi-number" id="aqiNumber">—</span>
                       <span class="hero-aqi-unit" id="aqiStandardLabel">AQI · US</span>
                     </div>
                   </div>
@@ -553,10 +556,10 @@
                   <span class="hero-status-caption">Current Air Quality</span>
                   <div class="status-pill hero-status-pill" id="aqiPill">
                     <span class="dot" aria-hidden="true"></span>
-                    <span id="aqiLabel">Unhealthy</span>
+                    <span id="aqiLabel">Loading</span>
                   </div>
                   <div class="hero-primary-pol">
-                    <span>Main Pollutant:</span> <strong id="aqiPrimary">PM2.5</strong>
+                    <span>Main Pollutant:</span> <strong id="aqiPrimary">—</strong>
                   </div>
                 </div>
               </div>
@@ -565,19 +568,19 @@
               <div class="hero-pollutants-row" id="heroPollutantsRow">
                 <div class="hero-pol-chip">
                   <span class="pol-chip-label">PM2.5</span>
-                  <span class="pol-chip-val" id="heroPm25Val">78.4 µg/m³</span>
+                  <span class="pol-chip-val" id="heroPm25Val">—</span>
                 </div>
                 <div class="hero-pol-chip">
                   <span class="pol-chip-label">PM10</span>
-                  <span class="pol-chip-val" id="heroPm10Val">96 µg/m³</span>
+                  <span class="pol-chip-val" id="heroPm10Val">—</span>
                 </div>
                 <div class="hero-pol-chip">
                   <span class="pol-chip-label">NO₂</span>
-                  <span class="pol-chip-val" id="heroNo2Val">62 µg/m³</span>
+                  <span class="pol-chip-val" id="heroNo2Val">—</span>
                 </div>
                 <div class="hero-pol-chip">
                   <span class="pol-chip-label">O₃</span>
-                  <span class="pol-chip-val" id="heroO3Val">118 µg/m³</span>
+                  <span class="pol-chip-val" id="heroO3Val">—</span>
                 </div>
               </div>
 
@@ -590,7 +593,7 @@
                   <span class="aqi-scale__seg" style="--w:10%;--c:var(--aq-unhealthy)" title="151–200 Unhealthy"></span>
                   <span class="aqi-scale__seg" style="--w:20%;--c:var(--aq-very)" title="201–300 Severe"></span>
                   <span class="aqi-scale__seg" style="--w:40%;--c:var(--aq-hazard)" title="301–500 Hazardous"></span>
-                  <span class="aqi-scale__marker" id="scaleMarker" style="left:32.8%"><span>164</span></span>
+                  <span class="aqi-scale__marker" id="scaleMarker" style="left:0%"><span>—</span></span>
                 </div>
                 <div class="hero-scale-labels">
                   <span>Good<small>0</small></span>
@@ -603,7 +606,7 @@
                 </div>
               </div>
 
-              <p class="aqi-card__text hero-health-text" id="aqiText">At AQI 164, everyone may begin to experience health effects, and sensitive groups may experience more serious effects. Limit prolonged outdoor exertion.</p>
+              <p class="aqi-card__text hero-health-text" id="aqiText">Health guidance for the current AQI appears here once a reading is available.</p>
             </div>
 
             <!-- Right Side: Weather Capsule + Mini AQI Map -->
@@ -615,8 +618,8 @@
                   <div class="capsule-weather-main">
                     <span class="capsule-icon" aria-hidden="true"><svg class="icon"><use id="wxIconUse" href="#i-cloud"/></svg></span>
                     <div class="capsule-temp-block">
-                      <span class="capsule-temp"><span id="wxTemp">29</span>°C</span>
-                      <span class="capsule-cond" id="wxCond">Hazy · Partly cloudy</span>
+                      <span class="capsule-temp"><span id="wxTemp">—</span>°C</span>
+                      <span class="capsule-cond" id="wxCond">—</span>
                     </div>
                   </div>
                   <a class="capsule-link" href="#weather" title="View detailed weather" aria-label="View weather forecast">
@@ -628,35 +631,35 @@
                     <svg class="icon icon--sm" aria-hidden="true"><use href="#i-drop"/></svg>
                     <div>
                       <span class="metric-lbl">Humidity</span>
-                      <strong class="metric-val" id="wxHum">58 %</strong>
+                      <strong class="metric-val" id="wxHum">—</strong>
                     </div>
                   </div>
                   <div class="capsule-metric-item">
                     <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wind"/></svg>
                     <div>
                       <span class="metric-lbl">Wind Speed</span>
-                      <strong class="metric-val" id="wxWind">9 km/h</strong>
+                      <strong class="metric-val" id="wxWind">—</strong>
                     </div>
                   </div>
                   <div class="capsule-metric-item">
                     <svg class="icon icon--sm" aria-hidden="true"><use href="#i-temp"/></svg>
                     <div>
                       <span class="metric-lbl">Feels Like</span>
-                      <strong class="metric-val" id="wxFeels">29 °C</strong>
+                      <strong class="metric-val" id="wxFeels">—</strong>
                     </div>
                   </div>
                   <div class="capsule-metric-item">
                     <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
                     <div>
                       <span class="metric-lbl">Visibility</span>
-                      <strong class="metric-val" id="wxVis">3.2 km</strong>
+                      <strong class="metric-val" id="wxVis">—</strong>
                     </div>
                   </div>
                   <div class="capsule-metric-item">
                     <svg class="icon icon--sm" aria-hidden="true"><use href="#i-rain"/></svg>
                     <div>
                       <span class="metric-lbl">Rain Chance</span>
-                      <strong class="metric-val" id="wxRain">15 %</strong>
+                      <strong class="metric-val" id="wxRain">—</strong>
                     </div>
                   </div>
                 </div>
@@ -666,7 +669,7 @@
               <div class="hero-map-card" id="heroMapCard">
                 <div class="hero-map-canvas"><div id="heroGlobalAqiMap" role="region" aria-label="Live air quality stations near the selected location"></div></div>
                 <div class="hero-map-header">
-                  <span class="hero-map-tag"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-target"/></svg> Live AQI Map</span>
+                  <span class="hero-map-tag"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-target"/></svg> AQI Station Map</span>
                   <a class="map-expand-btn" href="#global-air-quality" aria-label="Open worldwide AQI map"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chev"/></svg></a>
                 </div>
                 <div class="hero-map-footer">
@@ -698,8 +701,10 @@
               <h2 class="section__title" id="wx-section-title">Weather Information &amp; Detailed Forecast</h2>
               <p class="section__sub">Current weather conditions, 24-hour hourly forecast, and 5-day outlook for <span id="wxSectionCity">New Delhi</span>.</p>
             </div>
-            <span class="tag tag--sample" data-source-tag>Sample data</span>
+            <span class="tag tag--sample" data-source-tag>Loading…</span>
           </header>
+
+          <p class="notice"><svg class="icon"><use href="#i-info"/></svg><span>Current conditions are what OpenWeather reports for the selected coordinates, not a sensor at your exact spot. The 24-hour outlook and 5-day forecast are model forecasts in 3-hour steps and can change. Temperatures are in °C, wind in km/h and visibility in km.</span></p>
 
           <!-- Weather Dashboard Layout -->
           <div class="weather-dashboard-layout">
@@ -717,9 +722,9 @@
               <div class="weather-hero-row">
                 <div class="weather-hero-left">
                   <div class="weather-temp-massive">
-                    <span id="weatherTempMain">29</span><span class="wx-deg-unit">°C</span>
+                    <span id="weatherTempMain">—</span><span class="wx-deg-unit">°C</span>
                   </div>
-                  <p class="weather-cond-badge" id="weatherCondMain">Hazy · Partly cloudy</p>
+                  <p class="weather-cond-badge" id="weatherCondMain">—</p>
                   <p class="weather-hl-text" id="wxHighLow">High: — °C · Low: — °C</p>
                 </div>
                 <div class="weather-hero-art">
@@ -735,42 +740,42 @@
                   <svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg>
                   <div>
                     <span class="wx-dt-label">Feels Like</span>
-                    <strong class="wx-dt-val" id="wxFeelsDetail">31 °C</strong>
+                    <strong class="wx-dt-val" id="wxFeelsDetail">—</strong>
                   </div>
                 </div>
                 <div class="wx-detail-item">
                   <svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>
                   <div>
                     <span class="wx-dt-label">Humidity</span>
-                    <strong class="wx-dt-val" id="wxHumidityDetail">58 %</strong>
+                    <strong class="wx-dt-val" id="wxHumidityDetail">—</strong>
                   </div>
                 </div>
                 <div class="wx-detail-item">
                   <svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg>
                   <div>
                     <span class="wx-dt-label">Wind Speed</span>
-                    <strong class="wx-dt-val" id="wxWindDetail">9 km/h</strong>
+                    <strong class="wx-dt-val" id="wxWindDetail">—</strong>
                   </div>
                 </div>
                 <div class="wx-detail-item">
                   <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
                   <div>
                     <span class="wx-dt-label">Visibility</span>
-                    <strong class="wx-dt-val" id="wxVisibilityDetail">3.2 km</strong>
+                    <strong class="wx-dt-val" id="wxVisibilityDetail">—</strong>
                   </div>
                 </div>
                 <div class="wx-detail-item">
                   <svg class="icon" aria-hidden="true"><use href="#i-rain"/></svg>
                   <div>
                     <span class="wx-dt-label">Precipitation</span>
-                    <strong class="wx-dt-val" id="wxRainDetail">15 %</strong>
+                    <strong class="wx-dt-val" id="wxRainDetail">—</strong>
                   </div>
                 </div>
                 <div class="wx-detail-item">
                   <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>
                   <div>
                     <span class="wx-dt-label">Pressure</span>
-                    <strong class="wx-dt-val" id="wxPressureDetail">1013 hPa</strong>
+                    <strong class="wx-dt-val" id="wxPressureDetail">—</strong>
                   </div>
                 </div>
               </div>
@@ -781,7 +786,7 @@
                   <span class="sun-icon-box sun-rise-box" aria-hidden="true"><svg class="icon"><use href="#i-sun"/></svg></span>
                   <div>
                     <span class="sun-meta-title">Sunrise</span>
-                    <strong class="sun-meta-time" id="wxSunriseTime">06:48 AM</strong>
+                    <strong class="sun-meta-time" id="wxSunriseTime">—</strong>
                   </div>
                 </div>
                 <div class="sun-arc-progress" aria-hidden="true">
@@ -793,7 +798,7 @@
                   <span class="sun-icon-box sun-set-box" aria-hidden="true"><svg class="icon"><use href="#i-moon"/></svg></span>
                   <div>
                     <span class="sun-meta-title">Sunset</span>
-                    <strong class="sun-meta-time" id="wxSunsetTime">05:24 PM</strong>
+                    <strong class="sun-meta-time" id="wxSunsetTime">—</strong>
                   </div>
                 </div>
               </div>
@@ -807,7 +812,7 @@
                 <div class="card__head card__head--wrap">
                   <div>
                     <h3 class="card__title">24-Hour Forecast</h3>
-                    <p class="card__sub">Hourly temperature, condition and rain chance</p>
+                    <p class="card__sub">Temperature, condition and rain chance in 3-hour steps</p>
                   </div>
                   <span class="tag tag--demo">Next 24h</span>
                 </div>
@@ -844,7 +849,7 @@
               <h2 class="section__title" id="aq-title">Air Quality Monitoring: PM2.5, PM10 &amp; Pollutants</h2>
               <p class="section__sub">Live air quality monitoring from nearest stations, tracking PM2.5, PM10, NO₂, O₃, SO₂, and CO.</p>
             </div>
-            <span class="tag tag--sample" data-source-tag>Sample data</span>
+            <span class="tag tag--sample" data-source-tag>Loading…</span>
           </header>
 
           <div class="grid grid--pollutants" id="pollutantGrid" aria-live="polite">
@@ -883,11 +888,11 @@
           <article class="card trend-card" aria-labelledby="trend-title">
             <div class="card__head card__head--wrap">
               <div>
-                <h3 class="card__title" id="trend-title">AQI trend · last 24 hours</h3>
-                <p class="card__sub" id="trendSubTitle">Hourly readings. Hover, tap or use arrow keys on a bar for details.</p>
+                <h3 class="card__title" id="trend-title">AQI readings over time</h3>
+                <p class="card__sub" id="trendSubTitle">Shows the latest available reading; hourly AQI history is not available from the current data providers. Hover, tap or use arrow keys on a bar for details.</p>
               </div>
               <div class="trend-controls">
-                <span class="tag tag--sample" data-source-tag>Sample data</span>
+                <span class="tag tag--sample" data-source-tag>Loading…</span>
                 <div class="segmented" role="group" aria-label="Chart range">
                   <button type="button" class="is-active" data-range="24" aria-pressed="true">24h</button>
                   <button type="button" data-range="12" aria-pressed="false">12h</button>
@@ -895,7 +900,7 @@
                 </div>
               </div>
             </div>
-            <div class="chart" id="trendChart" role="group" aria-label="Hourly AQI bar chart (sample data)">
+            <div class="chart" id="trendChart" role="group" aria-label="AQI bar chart">
               <div class="chart__tooltip" id="chartTip" hidden></div>
               <div class="chart__plot" id="chartPlot"><!-- bars --></div>
             </div>
@@ -956,7 +961,7 @@
           <header class="section__head">
             <div>
               <h2 class="section__title" id="plan-title">Smart Daily Planner</h2>
-              <p class="section__sub">A sample day arranged around the expected air quality.</p>
+              <p class="section__sub">Time-of-day suggestions for five common routines. When an hourly AQI forecast is available, each slot shows its expected AQI; when it is not, slots default to a cautious suggestion.</p>
             </div>
             <span class="tag tag--demo" id="planTag">Demonstration content</span>
           </header>
@@ -981,14 +986,134 @@
           </ol>
         </section>
 
+                <!-- ============ LEARN: AQI & AIR POLLUTION GUIDE ============ -->
+        <section class="section" id="learn" data-section data-title="Learn About AQI" aria-labelledby="learn-title">
+          <header class="section__head">
+            <div>
+              <h2 class="section__title" id="learn-title">Air quality guide: AQI, PM2.5 and common pollutants</h2>
+              <p class="section__sub">Plain-language explanations of the numbers on this dashboard and the conditions that change them.</p>
+            </div>
+          </header>
+
+          <nav class="card learn-toc" aria-label="Air quality guide contents">
+            <ul>
+              <li><a href="#what-is-aqi">What is AQI?</a></li>
+              <li><a href="#what-is-pm25">What is PM2.5?</a></li>
+              <li><a href="#pm10-vs-pm25">PM10 vs PM2.5</a></li>
+              <li><a href="#pollutants">Common air pollutants</a></li>
+              <li><a href="#aqi-standards">AQI standards: India (CPCB) and US</a></li>
+              <li><a href="#weather-and-air">Weather and air quality</a></li>
+              <li><a href="#how-to-read-aerova">How to read AEROVA</a></li>
+            </ul>
+          </nav>
+
+          <div class="learn-stack">
+
+            <article class="card learn-card" id="what-is-aqi" aria-labelledby="what-is-aqi-h">
+              <h3 class="card__title" id="what-is-aqi-h">What is AQI?</h3>
+              <p class="about-text">The Air Quality Index (AQI) converts measured pollutant concentrations into one number and a colour-coded category, so you can judge the air without reading concentrations in µg/m³. For each pollutant, a government agency defines breakpoints that turn a concentration into a sub-index. The highest sub-index is reported as the overall AQI, and the pollutant that produced it is called the main (or dominant) pollutant.</p>
+              <p class="about-text">Higher numbers mean more pollution and a greater health concern. Each sub-index is calculated over a set averaging period, such as 24 hours for particles and 8 hours for ozone, so one reading is not the same as a day-long average. Every country defines its own scale, so check which standard a number uses before comparing places (see <a href="#aqi-standards">AQI standards</a>).</p>
+              <p class="about-text">On the US EPA scale, 0–50 is Good, 51–100 Moderate, 101–150 Unhealthy for Sensitive Groups, 151–200 Unhealthy, 201–300 Very Unhealthy and 301 or above Hazardous. Sensitive groups include children, older adults, pregnant people and people with asthma, heart disease or lung disease.</p>
+            </article>
+
+            <article class="card learn-card" id="what-is-pm25" aria-labelledby="what-is-pm25-h">
+              <h3 class="card__title" id="what-is-pm25-h">What is PM2.5?</h3>
+              <p class="about-text">PM2.5 is fine particulate matter: solid particles and liquid droplets smaller than 2.5 micrometres (µm) across, many times thinner than a human hair. Some are released directly by combustion, such as vehicle exhaust, burning of coal, wood, waste or crop residue, and wildfires. Others form in the air when gases such as sulphur dioxide, nitrogen oxides, ammonia and volatile organic compounds react to create new particles.</p>
+              <p class="about-text">Because of their size, these particles can travel deep into the lungs, and the smallest can pass into the bloodstream. Exposure is linked to irritated airways, worsened asthma and increased risk of heart and lung disease. The World Health Organization's 2021 guidelines recommend keeping the 24-hour average PM2.5 below 15 µg/m³ and the annual average below 5 µg/m³. PM2.5 is the main pollutant in many city AQI readings, particularly in cooler months.</p>
+            </article>
+
+            <article class="card learn-card" id="pm10-vs-pm25" aria-labelledby="pm10-vs-pm25-h">
+              <h3 class="card__title" id="pm10-vs-pm25-h">PM10 vs PM2.5</h3>
+              <p class="about-text">Both measure airborne particles, but they differ in size, origin and how far they reach into the body. PM10 covers particles up to 10 µm, so a PM10 measurement includes the PM2.5 fraction as well as the coarser particles between 2.5 and 10 µm.</p>
+              <div class="learn-table-wrap" role="region" aria-label="PM10 and PM2.5 comparison table" tabindex="0">
+                <table class="learn-table">
+                  <thead>
+                    <tr><th scope="col"></th><th scope="col">PM2.5</th><th scope="col">PM10</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Particle size</th><td>2.5 µm or smaller</td><td>10 µm or smaller (includes PM2.5)</td></tr>
+                    <tr><th scope="row">Typical sources</th><td>Combustion, vehicle exhaust, burning, and gases that react in the air</td><td>Road dust, construction, mining, soil, pollen and sea spray, plus combustion particles</td></tr>
+                    <tr><th scope="row">Where it reaches</th><td>Deep lungs, and potentially the bloodstream</td><td>Mostly nose, throat and upper airways</td></tr>
+                    <tr><th scope="row">In the air</th><td>Can stay suspended for days and travel long distances</td><td>Coarser particles settle faster and tend to affect areas nearer the source</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="about-text">A high PM10 value with a modest PM2.5 value usually points to dust. A PM2.5 value close to PM10 usually points to combustion and smoke.</p>
+            </article>
+
+            <article class="card learn-card" id="pollutants" aria-labelledby="pollutants-h">
+              <h3 class="card__title" id="pollutants-h">Understanding air quality pollutants</h3>
+              <p class="about-text">AEROVA's pollutant cards show six pollutants. Each one has its own sources and health effects.</p>
+              <dl class="learn-grid">
+                <div class="learn-term"><dt>PM2.5 – fine particles</dt><dd>Particles under 2.5 µm from combustion and from chemical reactions in the air. They are the pollutant most strongly linked to long-term health effects.</dd></div>
+                <div class="learn-term"><dt>PM10 – inhalable particles</dt><dd>Particles under 10 µm, including dust, pollen and mould spores as well as combustion particles. They mainly irritate the nose, throat and airways.</dd></div>
+                <div class="learn-term"><dt>CO – carbon monoxide</dt><dd>A colourless, odourless gas from incomplete burning of fuel, mostly from vehicles and indoor combustion. It reduces the blood's ability to carry oxygen. Outdoor levels are usually low, but indoor build-up can be dangerous.</dd></div>
+                <div class="learn-term"><dt>NO₂ – nitrogen dioxide</dt><dd>A gas produced by high-temperature burning, mainly in vehicle engines and power plants. It irritates the airways, and it helps form ozone and secondary particles.</dd></div>
+                <div class="learn-term"><dt>SO₂ – sulphur dioxide</dt><dd>A gas released when sulphur-containing coal and oil are burned, and by smelting. It can trigger breathing problems in people with asthma and forms particles in the air.</dd></div>
+                <div class="learn-term"><dt>O₃ – ground-level ozone</dt><dd>Ozone near the ground is not emitted directly. It forms when nitrogen oxides and volatile organic compounds react in sunlight, so it peaks on hot, sunny afternoons. It is a lung irritant, unlike the protective ozone layer high in the atmosphere.</dd></div>
+              </dl>
+            </article>
+
+            <article class="card learn-card" id="aqi-standards" aria-labelledby="aqi-standards-h">
+              <h3 class="card__title" id="aqi-standards-h">Understanding AQI standards: India (CPCB) and US</h3>
+              <p class="about-text">India's National Air Quality Index, introduced by the Central Pollution Control Board (CPCB) in 2014, and the US EPA's Air Quality Index both use a 0–500 scale. They are separate systems with different breakpoints and category names, so <strong>a number from one cannot be read as the equivalent number on the other</strong>. For example, an index of 150 is "Moderate" on India's scale but "Unhealthy for Sensitive Groups" on the US scale, and a given PM2.5 concentration produces a different index on each. Roughly, a 24-hour PM2.5 of about 55 µg/m³ gives a US AQI near 150, whereas India's scale reaches about 150 at around 75 µg/m³.</p>
+              <div class="learn-two-col">
+                <div>
+                  <h4 class="learn-subhead">India AQI categories (CPCB)</h4>
+                  <ul class="learn-list">
+                    <li>0–50 Good</li><li>51–100 Satisfactory</li><li>101–200 Moderate</li><li>201–300 Poor</li><li>301–400 Very Poor</li><li>401–500 Severe</li>
+                  </ul>
+                  <p class="about-text">The CPCB index is calculated from up to eight pollutants (PM10, PM2.5, NO₂, SO₂, CO, O₃, NH₃ and Pb), and needs at least three, including PM2.5 or PM10.</p>
+                </div>
+                <div>
+                  <h4 class="learn-subhead">US AQI categories (EPA)</h4>
+                  <ul class="learn-list">
+                    <li>0–50 Good</li><li>51–100 Moderate</li><li>101–150 Unhealthy for Sensitive Groups</li><li>151–200 Unhealthy</li><li>201–300 Very Unhealthy</li><li>301–500 Hazardous</li>
+                  </ul>
+                  <p class="about-text">The European Air Quality Index is a third system, with categories from Good to Extremely Poor on a scale that starts at 0–20 for Good.</p>
+                </div>
+              </div>
+              <p class="about-text">AEROVA shows the standard in use under the gauge: India AQI for Indian monitoring stations, and US AQI for other locations (European AQI only if a provider supplies nothing else). Each reading is shown on its own scale and is not converted.</p>
+            </article>
+
+            <article class="card learn-card" id="weather-and-air" aria-labelledby="weather-and-air-h">
+              <h3 class="card__title" id="weather-and-air-h">Weather and air quality</h3>
+              <p class="about-text">Pollution levels depend on how much is emitted and also on how the atmosphere disperses it.</p>
+              <ul class="learn-list learn-list--prose">
+                <li><strong>Wind:</strong> Moving air dilutes pollutants and carries them downwind. Calm conditions let emissions build up near their source, while wind can also bring in smoke or dust from far away.</li>
+                <li><strong>Temperature and inversions:</strong> Air normally gets cooler with height, which lets it mix upward. On cold, still nights the ground can cool faster than the air above it, forming a temperature inversion that traps pollution close to the surface. This is one reason winter smog episodes are common in many cities.</li>
+                <li><strong>Sunlight and heat:</strong> Strong sunlight and high temperatures speed up the reactions that form ground-level ozone, so ozone tends to peak in the afternoon.</li>
+                <li><strong>Humidity and fog:</strong> Moist air can make particles swell and reduce visibility, and fog can hold pollutants near the ground. Humidity also affects how some secondary particles form.</li>
+                <li><strong>Rain:</strong> Rainfall washes particles out of the air, so air often improves during and after rain. Light drizzle helps less than steady rain.</li>
+              </ul>
+              <p class="about-text">This is why AEROVA shows wind, humidity, temperature, visibility and rain chance next to the AQI. The weather does not change the AQI number itself, but it helps explain why air is clean or polluted and whether it is likely to change.</p>
+            </article>
+
+            <article class="card learn-card" id="how-to-read-aerova" aria-labelledby="how-to-read-aerova-h">
+              <h3 class="card__title" id="how-to-read-aerova-h">How to read AEROVA</h3>
+              <ul class="learn-list learn-list--prose">
+                <li><strong>Status labels:</strong> "Live Data" means a provider responded on the latest refresh. "Showing Last Available Data" means the latest request failed, so the last successful reading is kept with its original time. "Demo data" means no reading could be loaded and illustrative sample values are shown. Demo values are not measurements.</li>
+                <li><strong>The gauge and category:</strong> The large number is the AQI for the selected location, coloured by its category on the standard named under the number. The main pollutant is the one with the highest sub-index.</li>
+                <li><strong>Pollutant cards:</strong> Each card shows a concentration where the source supplies one (CO in mg/m³, the others in µg/m³) and the bar shows the pollutant's AQI sub-index. For Indian stations, CPCB supplies sub-indices rather than concentrations, so concentrations come separately from OpenWeather and may differ in time and location from the station reading.</li>
+                <li><strong>Trend chart:</strong> It shows the latest available reading. The data providers used here do not supply hourly AQI history, so the chart is not a record of the past 24 hours.</li>
+                <li><strong>Forecasts:</strong> The hourly outlook (3-hour steps) and 5-day forecast are weather forecasts from OpenWeather. An hourly AQI forecast is not currently available, so the daily planner gives cautious, time-of-day suggestions when no AQI forecast exists.</li>
+                <li><strong>Global map:</strong> The map follows the selected city. Coloured markers are monitoring stations from OpenAQ where available. Clicking the map shows a model-based estimate from Open-Meteo CAMS for that point, which is not a sensor measurement. Inside India, the CPCB station feed is used instead.</li>
+                <li><strong>Refreshing:</strong> The page refreshes about every 10 minutes while it is open, and the refresh button fetches new data immediately. Providers update on their own schedule, so the observation time can be older than the refresh time.</li>
+              </ul>
+              <p class="about-text">AEROVA is for general information. It is not a medical device or an official alert, and readings can differ from conditions on your street. In a pollution emergency, follow guidance from local authorities and your doctor.</p>
+            </article>
+
+          </div>
+        </section>
+
         <!-- ============ ABOUT US ============ -->
         <section class="section section--about" id="about" data-section data-title="About Us" aria-labelledby="about-title">
           <header class="section__head">
             <div>
               <h2 class="section__title" id="about-title">About AEROVA</h2>
-              <p class="section__sub">Understand Your Weather. Breathe Better.</p>
+              <p class="section__sub">What AEROVA shows, where its data comes from, and what it cannot tell you.</p>
             </div>
-            <span class="tag tag--emerald">Platform Vision</span>
+            
           </header>
 
           <div class="about-card card">
@@ -1016,7 +1141,7 @@
                   <svg class="icon"><use href="#i-spark"/></svg>
                 </div>
                 <div class="about-feature-body">
-                  <h3 class="about-feature-title">Smart Health Guidance</h3>
+                  <h3 class="about-feature-title">Rule-based health guidance</h3>
                   <p class="about-feature-desc">Actionable outdoor recommendations, indoor air advice, and sensitive-group alerts tailored to AQI levels.</p>
                 </div>
               </div>
@@ -1046,7 +1171,7 @@
                 </div>
                 <p class="site-footer__tagline">Understand Your Weather. Breathe Better.</p>
                 <p class="site-footer__desc">
-                  A modern environmental intelligence platform delivering accurate, real-time weather and air pollution metrics to help individuals and families make healthier daily decisions.
+                  AEROVA shows weather, forecasts and air-quality readings from public data providers, with each source and data type labeled, to help people plan their day around local conditions.
                 </p>
               </div>
 
