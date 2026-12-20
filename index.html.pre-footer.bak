@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AEROVA – Live Weather &amp; Air Quality</title>
+  <meta name="description" content="Check live weather, AQI, PM2.5 and global air quality maps with AEROVA." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://aerova.buildwithmusab.site/" />
+  <meta name="theme-color" content="#d9ecea" id="themeMeta" />
+  <meta name="color-scheme" content="light dark" />
+  <script>try{if(localStorage.getItem("aerova.theme")==="dark"){document.documentElement.dataset.theme="dark";document.getElementById("themeMeta").content="#0a1220";}}catch(e){}</script>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AEROVA" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://aerova.buildwithmusab.site/" />
+  <meta property="og:title" content="AEROVA – Live Weather &amp; Air Quality" />
+  <meta property="og:description" content="Check live weather, AQI, PM2.5 and global air quality maps with AEROVA." />
+  <meta property="og:image" content="https://aerova.buildwithmusab.site/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AEROVA – Breathe Smarter. Stay Weather Ready. Real-Time Weather, Air Quality, and Global AQI Map preview" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AEROVA – Live Weather &amp; Air Quality" />
+  <meta name="twitter:description" content="Check live weather, AQI, PM2.5 and global air quality maps with AEROVA." />
+  <meta name="twitter:image" content="https://aerova.buildwithmusab.site/assets/og-image.png" />
+  <meta name="twitter:image:alt" content="AEROVA – Breathe Smarter. Stay Weather Ready. Real-Time Weather, Air Quality, and Global AQI Map preview" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://aerova.buildwithmusab.site/#organization",
+        "name": "AEROVA",
+        "url": "https://aerova.buildwithmusab.site/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://aerova.buildwithmusab.site/assets/icon-512.png"
+        },
+        "email": "mailto:mussababdullah68@gmail.com",
+        "founder": {
+          "@type": "Person",
+          "name": "Musab Abdullah"
+        },
+        "sameAs": [
+          "https://github.com/Musab369",
+          "https://www.instagram.com/build_with_musab/",
+          "https://www.linkedin.com/in/mussab-abdullah-0a2b33396"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://aerova.buildwithmusab.site/#website",
+        "url": "https://aerova.buildwithmusab.site/",
+        "name": "AEROVA",
+        "alternateName": "AEROVA Weather & Global Air Quality Monitor",
+        "description": "Real-time weather information, global air quality monitoring, AQI levels, PM2.5 and PM10 tracking, and an interactive global map.",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://aerova.buildwithmusab.site/#organization"
+        }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://aerova.buildwithmusab.site/#webapp",
+        "name": "AEROVA Weather & Air Quality Dashboard",
+        "url": "https://aerova.buildwithmusab.site/",
+        "applicationCategory": "WeatherApplication",
+        "operatingSystem": "Web",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "description": "Interactive environmental dashboard for live weather information, 5-day forecasts, AQI monitoring, PM2.5 and PM10 levels, and global air quality mapping.",
+        "featureList": [
+          "Live weather conditions, 24-hour forecast, and 5-day outlook",
+          "Air Quality Index (US AQI, India CPCB, and European AQI) monitoring",
+          "PM2.5, PM10, NO2, O3, SO2, and CO pollutant tracking",
+          "Interactive global air quality map using OpenStreetMap, OpenAQ, and Open-Meteo CAMS",
+          "24-hour AQI trend chart and historical climate records",
+          "Rule-based outdoor health guidance and daily planner"
+        ],
+        "author": {
+          "@id": "https://aerova.buildwithmusab.site/#organization"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://aerova.buildwithmusab.site/#webpage",
+        "url": "https://aerova.buildwithmusab.site/",
+        "name": "AEROVA – Live Weather & Air Quality",
+        "description": "Check live weather, AQI, PM2.5 and global air quality maps with AEROVA.",
+        "isPartOf": {
+          "@id": "https://aerova.buildwithmusab.site/#website"
+        },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://aerova.buildwithmusab.site/assets/og-image.png"
+        },
+        "inLanguage": "en"
+      }
+    ]
+  }
+  </script>
+  <!-- Google tag (gtag.js) - deferred until interaction or post-load idle -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    (function(){
+      var loaded = false;
+      function loadGtm(){
+        if (loaded) return;
+        loaded = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NQJD3G9Z';
+        document.head.appendChild(s);
+      }
+      window.addEventListener('load', function(){
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGtm, { timeout: 2500 });
+        else setTimeout(loadGtm, 1500);
+      }, { once: true });
+      ['pointerdown', 'keydown', 'scroll'].forEach(function(ev){
+        window.addEventListener(ev, loadGtm, { once: true, passive: true });
+      });
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <style id="critical-css">
+    :root{--bg-0:#d9ecea;--bg-1:#e4f1ef;--bg-2:#edf5f4;--surface:rgba(255,255,255,.58);--surface-2:rgba(255,255,255,.8);--surface-solid:#f4f9f9;--line:rgba(18,68,76,.1);--line-strong:rgba(18,68,76,.18);--glass-border:rgba(255,255,255,.8);--text:#162429;--text-dim:#3d5259;--text-mute:#4d646d;--emerald:#0b6e78;--cyan:#249ba5;--blue:#5f7be6;--grad:linear-gradient(135deg,#0b6e78 0%,#0f7b85 100%);--grad-soft:linear-gradient(135deg,rgba(11,110,120,.14),rgba(36,155,165,.08));--aq-good:#15803d;--aq-moderate:#a16207;--aq-sensitive:#c2410c;--aq-unhealthy:#b91c1c;--aq-very:#7e22ce;--aq-hazard:#881337;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--font:"Inter","Plus Jakarta Sans","SF Pro Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--font-display:"Plus Jakarta Sans","Inter","SF Pro Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--r-sm:10px;--r-md:16px;--r-lg:22px;--r-xl:28px;--shadow:0 12px 34px -12px rgba(19,58,66,.14),0 1px 0 rgba(255,255,255,.65) inset;--ease:cubic-bezier(.22,1,.36,1);--sidebar-w:272px;--topbar-h:72px;--pad:clamp(16px,3vw,32px)}
+    [data-theme="dark"]{--bg-0:#0b0f19;--bg-1:#0f172a;--bg-2:#162036;--surface:#141d2e;--surface-2:#1a253a;--surface-solid:#0f172a;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.16);--glass-border:rgba(255,255,255,.09);--text:#f8fafc;--text-dim:#cbd5e1;--text-mute:#94a3b8;--emerald:#10d9a0;--cyan:#38bdf8;--blue:#0284c7;--grad:linear-gradient(135deg,#0284c7 0%,#38bdf8 100%);--grad-soft:linear-gradient(135deg,rgba(2,132,199,.22),rgba(56,189,248,.12));--aq-good:#22c55e;--aq-moderate:#eab308;--aq-sensitive:#f97316;--aq-unhealthy:#f87171;--aq-very:#c084fc;--aq-hazard:#fb7185;--ok:#22c55e;--warn:#f59e0b;--bad:#f87171;--shadow:0 16px 44px -12px rgba(0,0,0,.65)}
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:calc(var(--topbar-h) + 16px);-webkit-text-size-adjust:100%}
+    body{margin:0;font-family:var(--font);font-size:15px;line-height:1.55;color:var(--text);background:radial-gradient(950px 620px at 8% 8%,rgba(169,214,211,.72),transparent 62%),radial-gradient(880px 620px at 94% 18%,rgba(196,192,232,.65),transparent 60%),radial-gradient(760px 560px at 88% 92%,rgba(182,215,224,.55),transparent 60%),linear-gradient(135deg,#d7ebea 0%,#e5f1ef 46%,#dde1f0 100%);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+    [data-theme="dark"] body{background:radial-gradient(900px 500px at 85% -10%,rgba(34,211,238,.09),transparent 60%),radial-gradient(700px 500px at 0% 0%,rgba(16,217,160,.07),transparent 60%),var(--bg-0)}
+    h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}ul,ol{padding:0;list-style:none}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}img,svg{max-width:100%;display:block}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .skip-link{position:absolute;left:12px;top:-60px;z-index:200;background:var(--emerald);color:#fff;padding:10px 14px;border-radius:10px;font-weight:600}
+    .skip-link:focus{top:12px}
+    .icon{width:20px;height:20px;flex:none}.icon--sm{width:14px;height:14px}
+    .app{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);min-height:100vh}
+    .content{min-width:0;display:flex;flex-direction:column}
+    main{padding:0 var(--pad);outline:none;width:100%;max-width:1280px;margin:0 auto}
+    .sidebar{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:24px;padding:22px 16px 18px;background:rgba(255,255,255,.44);border-right:1px solid rgba(255,255,255,.7);z-index:60}
+    [data-theme="dark"] .sidebar{background:linear-gradient(180deg,rgba(15,26,46,.95),rgba(8,14,26,.98));border-right-color:var(--line)}
+    .sidebar__top{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand__mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--grad);color:#fff}
+    .brand__mark .icon{width:26px;height:26px}.brand__text{display:flex;flex-direction:column;line-height:1.1}
+    .brand__name{font-family:var(--font-display);font-weight:800;letter-spacing:.16em;font-size:17px;color:var(--text)}
+    .brand__sub{font-size:11px;color:var(--text-mute);letter-spacing:.08em;margin-top:3px;text-transform:uppercase}
+    .nav{display:flex;flex-direction:column;gap:4px}.nav__label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--text-mute);padding:0 12px 8px}
+    .nav__link{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;min-height:46px;color:#2f5c63;font-weight:500}
+    .nav__link.is-active{background:var(--grad);color:#fff;font-weight:600}
+    [data-theme="dark"] .nav__link{color:var(--text-dim)}
+    [data-theme="dark"] .nav__link.is-active{background:var(--grad-soft);color:#fff}
+    .sidebar__bottom{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+    .demo-note{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:var(--r-md);background:rgba(245,158,11,.14);border:1px solid rgba(217,119,6,.28);font-size:12.5px;color:#7c4a03;line-height:1.45}
+    .demo-note .icon{width:18px;height:18px;margin-top:1px}
+    [data-theme="dark"] .demo-note{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.25);color:#f2cf8a}
+    .profile{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;text-align:left;width:100%;background:rgba(255,255,255,.56);border:1px solid rgba(255,255,255,.85)}
+    [data-theme="dark"] .profile{background:rgba(148,178,220,.06);border-color:var(--line)}
+    .profile__text{display:flex;flex-direction:column;min-width:0}.profile__name{font-weight:600;font-size:14px;color:var(--text)}.profile__meta{font-size:12px;color:var(--text-mute)}
+    .sidebar__close.icon-btn,.menu-toggle.icon-btn,.dropdown__menu[hidden],.scrim[hidden],.toast[hidden]{display:none}
+    .topbar{position:sticky;top:0;z-index:50;height:var(--topbar-h);display:flex;align-items:center;gap:14px;padding:0 var(--pad);background:rgba(226,240,239,.85);border-bottom:1px solid rgba(255,255,255,.7)}
+    [data-theme="dark"] .topbar{background:rgba(7,13,24,.88);border-bottom-color:var(--line)}
+    .topbar__title{font-family:var(--font-display);font-size:clamp(18px,2.4vw,22px);font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+    .topbar__actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+    .icon-btn,.select-btn{height:44px;border-radius:13px;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.88)}
+    .icon-btn{position:relative;width:44px;display:grid;place-items:center;color:var(--text-dim)}
+    .select-btn{display:inline-flex;align-items:center;gap:8px;padding:0 14px;font-weight:500;color:var(--text)}
+    [data-theme="dark"] .icon-btn,[data-theme="dark"] .select-btn{background:rgba(148,178,220,.07);border-color:var(--line);color:var(--text)}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+    .chip--loading{color:#075985;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.32)}
+    .chip__short{display:none}.chip__dot{width:7px;height:7px;border-radius:50%;background:#0ea5e9}
+    .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:700;font-size:13px;color:#fff;background:var(--grad)}.avatar--btn{width:42px;height:42px}
+    .notif-badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;border:2px solid #e6f2f1}
+    .section:not(.section--overview){content-visibility:auto;contain-intrinsic-size:auto 560px}
+    .section--overview{padding-top:clamp(14px,2.2vw,24px)}
+    .pro-breadcrumbs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;margin-bottom:14px}
+    .pro-breadcrumbs .crumb{display:inline-flex;align-items:center;gap:6px;color:#0369a1;font-weight:500}
+    [data-theme="dark"] .pro-breadcrumbs .crumb{color:#38bdf8}
+    .pro-breadcrumbs .crumb--active{color:var(--text-dim);font-weight:600}
+    .page-meta-row{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+    .page-meta-left{max-width:820px}
+    .live-pulse-badge{display:inline-flex;align-items:center;gap:6px;background:#0369a1;color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:#fff}
+    .main-page-title{font-family:var(--font-display);font-size:clamp(22px,2.8vw,32px);font-weight:800;letter-spacing:-.025em;color:var(--text);line-height:1.22;margin:0}
+    .main-page-sub{font-size:14.5px;color:var(--text-dim);margin-top:5px}
+    .main-page-updated{font-size:12.5px;color:var(--text-mute);margin-top:4px}
+    .page-meta-actions{display:flex;align-items:center;gap:10px}
+    .btn-pill-action{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.65);border:1px solid var(--line-strong);color:var(--text);font-size:13px;font-weight:600}
+    .icon-circle-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.65);border:1px solid var(--line-strong);color:var(--text-dim)}
+    .filter-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+    .filter-bar__group,.filter-bar__pills{display:flex;align-items:center;gap:8px}
+    .filter-pill{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(255,255,255,.55);color:var(--text-dim);font-size:13px;font-weight:600;white-space:nowrap}
+    .filter-pill.is-active{background:#0369a1;color:#fff;border-color:#0369a1}
+    .mega-hero-card{position:relative;border-radius:var(--r-xl);padding:clamp(20px,3.2vw,34px);margin-bottom:28px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,.92fr);gap:clamp(22px,3vw,36px);align-items:stretch;background:linear-gradient(135deg,rgba(255,255,255,.9) 0%,rgba(240,249,248,.88) 55%,rgba(234,238,252,.86) 100%);border:1px solid rgba(255,255,255,.9);box-shadow:0 20px 48px -14px rgba(19,58,66,.16)}
+    [data-theme="dark"] .mega-hero-card{background:linear-gradient(135deg,rgba(20,27,44,.94) 0%,rgba(13,18,30,.97) 60%,rgba(9,13,22,.98) 100%);border-color:rgba(255,255,255,.1)}
+    .mega-hero-main{position:relative;z-index:1;display:flex;flex-direction:column}
+    .mega-hero-badge-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .live-indicator{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--text-mute);text-transform:uppercase}
+    .station-meta-tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--text-dim);padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.65);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+    .tag{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+    .tag--sample{color:#8a5300;background:rgba(245,158,11,.14);border:1px dashed rgba(217,119,6,.45)}
+    .hero-aqi-row{display:flex;align-items:center;gap:clamp(16px,3.2vw,36px);flex-wrap:wrap;margin-bottom:16px}
+    .hero-gauge{position:relative;width:clamp(130px,15vw,170px);aspect-ratio:1}
+    .hero-gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+    .gauge circle{fill:none;stroke-width:14}.hero-gauge .gauge__track{stroke:rgba(18,68,76,.1)}
+    .gauge__center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .hero-aqi-number{font-family:var(--font-display);font-size:clamp(42px,5.5vw,56px);font-weight:800;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--pill-c,var(--aq-unhealthy))}
+    .hero-aqi-unit{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-mute);margin-top:4px}
+    .hero-aqi-status-box{display:flex;flex-direction:column;gap:6px;min-width:0}
+    .hero-status-caption{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-mute);font-weight:600}
+    .status-pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;--pill-c:var(--aq-unhealthy);color:color-mix(in srgb,var(--pill-c) 82%,#000);background:color-mix(in srgb,var(--pill-c) 12%,#fff);border:1px solid color-mix(in srgb,var(--pill-c) 35%,transparent)}
+    .status-pill .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+    .hero-status-pill{font-size:clamp(16px,1.8vw,22px);font-weight:800;padding:8px 18px}
+    .hero-primary-pol{font-size:13.5px;color:var(--text-dim);margin-top:2px}
+    .hero-pollutants-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0 16px}
+    .hero-pol-chip{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:var(--r-sm);background:rgba(255,255,255,.72);border:1px solid var(--line)}
+    .pol-chip-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-mute)}
+    .pol-chip-val{font-size:13.5px;font-weight:700;color:var(--text)}
+    .aqi-scale--hero{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+    .aqi-scale__bar{position:relative;display:flex;gap:3px;height:12px;margin:22px 0 16px}
+    .aqi-scale__seg{width:var(--w);background:var(--c);border-radius:4px;opacity:.88}
+    .aqi-scale__marker{position:absolute;top:-8px;width:4px;height:28px;margin-left:-2px;border-radius:3px;background:#162429}
+    .aqi-scale__marker span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;background:#162429;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px}
+    .hero-scale-labels{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-top:6px;font-size:11.5px;font-weight:600;color:var(--text-dim)}
+    .hero-scale-labels span{display:flex;flex-direction:column;align-items:center}.hero-scale-labels small{font-size:10.5px;color:var(--text-mute);margin-top:1px}
+    .hero-health-text{margin-top:14px;font-size:14.5px;line-height:1.5;color:var(--text-dim);max-width:58ch}
+    .mega-hero-side{position:relative;z-index:1;display:flex;flex-direction:column;gap:16px}
+    .hero-weather-capsule{border-radius:var(--r-lg);padding:18px;background:rgba(255,255,255,.76);border:1px solid rgba(255,255,255,.9);display:flex;flex-direction:column;gap:16px}
+    [data-theme="dark"] .hero-weather-capsule{background:rgba(18,25,40,.82);border-color:rgba(255,255,255,.08)}
+    .capsule-top,.capsule-weather-main{display:flex;align-items:center;justify-content:space-between}.capsule-weather-main{gap:14px}
+    .capsule-icon{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:var(--grad-soft);color:#0369a1;border:1px solid rgba(3,105,161,.25)}
+    .capsule-temp{font-family:var(--font-display);font-size:32px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--text)}
+    .capsule-cond{display:block;font-size:13px;font-weight:500;color:var(--text-dim);margin-top:3px}
+    .capsule-link{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.7);border:1px solid var(--line-strong);color:var(--text-dim)}
+    .capsule-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+    .capsule-metric-item{display:flex;align-items:center;gap:8px}.metric-lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-mute)}.metric-val{display:block;font-size:13.5px;font-weight:700;color:var(--text);margin-top:1px}
+    .hero-map-card{position:relative;min-height:320px;border-radius:var(--r-lg);overflow:hidden;background:#0f172a;border:1px solid rgba(255,255,255,.95)}
+    .hero-map-canvas{position:absolute;inset:0 0 56px;overflow:hidden}#heroGlobalAqiMap{position:absolute;inset:0;width:100%;height:100%;background:#0f172a}
+    .hero-map-header{position:absolute;top:10px;left:12px;right:12px;z-index:2;display:flex;align-items:center;justify-content:space-between}
+    .hero-map-tag,.hero-map-footer{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--surface-solid) 96%,transparent);border:1px solid color-mix(in srgb,var(--emerald) 45%,transparent);color:var(--text);font-size:11px;font-weight:700}
+    .hero-map-footer{position:absolute;left:12px;bottom:66px;z-index:2;font-size:12px;font-weight:600}
+    .map-expand-btn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--surface-solid) 96%,transparent);color:var(--emerald);border:1px solid color-mix(in srgb,var(--emerald) 45%,transparent)}
+    .hero-map-legend{position:absolute;inset:auto 0 0;z-index:3;min-height:56px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:4px 10px;padding:6px 12px;color:var(--text-dim);background:color-mix(in srgb,var(--surface-solid) 97%,transparent);border-top:1px solid var(--line-strong);font-size:10px}
+    .hero-map-legend i{width:8px;height:8px;display:inline-block;border-radius:50%}.hero-map-legend .good{background:#22c55e}.hero-map-legend .moderate{background:#eab308}.hero-map-legend .sensitive{background:#f97316}.hero-map-legend .unhealthy{background:#ef4444}.hero-map-legend .very{background:#a855f7}.hero-map-legend .hazard{background:#7f1d1d}.hero-map-legend-note{margin-left:auto}
+    .floating-agent{position:fixed;bottom:2rem;right:2rem;z-index:99}
+    .floating-agent-btn{display:inline-flex;align-items:center;gap:.65rem;padding:.75rem 1.35rem .75rem 1.15rem;background:linear-gradient(135deg,#0369a1 0%,#0e7490 50%,#047857 100%);color:#fff;font-size:.92rem;font-weight:700;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+    .floating-agent-icon{display:flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem}.floating-agent-icon .icon{width:1.25rem;height:1.25rem;color:#fff}.floating-agent-label{white-space:nowrap}
+    @media(max-width:1024px){.mega-hero-card{grid-template-columns:1fr;gap:22px}.mega-hero-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}}
+    @media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}.sidebar{position:fixed;inset:0 auto 0 0;width:min(310px,86vw);transform:translateX(-102%);z-index:90}.sidebar__close.icon-btn,.menu-toggle.icon-btn{display:grid}}
+    @media(max-width:768px){:root{--topbar-h:66px;--pad:16px}.topbar{gap:10px;padding:0 16px}.page-meta-row{flex-direction:column;align-items:flex-start;gap:14px;margin-bottom:16px}.page-meta-actions{width:100%;display:flex;align-items:center;gap:8px}.btn-pill-action{flex:1;justify-content:center;min-height:42px}.icon-circle-btn{width:42px;height:42px}.mega-hero-side{grid-template-columns:1fr}}
+    @media(max-width:600px){:root{--pad:14px;--topbar-h:62px}.topbar__title,.chip__full,.avatar--btn,.hero-scale-labels small,.global-aqi-section{display:none}.chip__short{display:inline}.chip--demo,.chip--live,.chip--loading{padding:5px 9px;font-size:11px;gap:5px}.hero-pollutants-row{grid-template-columns:repeat(2,1fr)}.mega-hero-badge-row{flex-wrap:wrap;gap:8px}.station-meta-tag{max-width:100%;order:3;width:100%}.hero-map-card{min-height:240px;border-width:2px}.floating-agent{bottom:1.25rem;right:1.25rem}.floating-agent-btn{padding:.65rem 1.15rem .65rem 1rem;font-size:.86rem}.floating-agent-icon{width:1.4rem;height:1.4rem}.floating-agent-icon .icon{width:1.1rem;height:1.1rem}}
+    @media(max-width:430px){:root{--pad:12px;--topbar-h:60px}.topbar{padding:0 10px;gap:8px}.topbar__actions{gap:6px}.icon-btn,.select-btn{height:38px;min-height:38px}.icon-btn{width:38px;border-radius:10px}.select-btn{padding:0 10px;border-radius:10px}#locationLabel{max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.main-page-title{font-size:19px}.hero-aqi-row{flex-direction:column;align-items:center;text-align:center;gap:12px}.hero-aqi-status-box{align-items:center}.capsule-metrics{grid-template-columns:repeat(2,1fr);gap:6px}.capsule-metric-item:last-child{grid-column:1/-1}.filter-pill{height:34px;padding:0 12px;font-size:12px}}
+    @media(max-width:375px){:root{--pad:10px}#locationLabel{max-width:65px;font-size:12px}.main-page-title{font-size:18px}.hero-gauge{width:135px}.hero-gauge .hero-aqi-number{font-size:38px}.hero-scale-labels span:nth-child(even){display:none}}
+  </style>
+  <link rel="preload" href="css/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <link rel="stylesheet" href="css/history.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/guides.css">
+  <link rel="stylesheet" href="css/learn.css">
+  <noscript>
+    <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/learn.css" />
+    <link rel="stylesheet" href="css/history.css" />
+  </noscript>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Reusable SVG icon sprite (no external icon library) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 32 32"><path d="M6 21c4.2 0 5.3-3.4 8.7-3.4S19.8 21 24 21M6 14.6c4.2 0 5.3-3.4 8.7-3.4s4.5 3.4 9.3 3.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="25" cy="8" r="2.4" fill="currentColor"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4M3.5 10h17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15L6 17zM10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5L4 12z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+      <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.500a4 4 0 1 1-4 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10.500 3.800 3.800 0 0 1 17.500 18H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15a4.2 4.2 0 0 1-.4-8.4A5.6 5.6 0 0 1 17.5 8a3.6 3.6 0 0 1-.4 7H7zM9 18l-1 3M13 18l-1 3M17 18l-1 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.500 11L12 4l8.500 7M6 9.500V20h12V9.500M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-mask" viewBox="0 0 24 24"><path d="M3 9c3-2 6-2.500 9-2.500S18 7 21 9v3c0 4-4 7-9 7s-9-3-9-7V9z M3 11.500h4M17 11.500h4M9 13.500h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-window" viewBox="0 0 24 24"><rect x="4" y="3.500" width="16" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.500v17M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-run" viewBox="0 0 24 24"><circle cx="15" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 20l3-5-2.500-2.500 2-4 3 1.500 2.500 2M7 11l3-3M12 15l3 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-plant" viewBox="0 0 24 24"><path d="M12 21v-8M12 13c-4 0-6-2.500-6-6 4 0 6 2 6 6zM12 15c0-3.500 2-5.500 6-5.500 0 3.500-2 5.500-6 5.500zM8 21h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 11h16M7 20v-3M17 20v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9zM16 10h2a2.500 2.500 0 0 1 0 5h-2M7 3v3M11 3v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 7.500v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.500 4.500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4V7h-1.1A6.9 6.9 0 0 0 4.5 10L2.6 9A9 9 0 0 1 15.9 5H17V2zM7 22l-4-4 4-4v3h1.1A6.9 6.9 0 0 0 19.5 14l1.9 1A9 9 0 0 1 8.1 19H7v3z" fill="currentColor"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></symbol>
+      <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM3.555 9h3.564v11.452H3.555V9zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m3 7 9 6 9-6"/></symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 1.892.527 3.662 1.445 5.176L2.05 21.65a.75.75 0 0 0 .902.902l4.57-1.39A9.957 9.957 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm5.405 13.91c-.244.686-1.22 1.258-1.996 1.424-.53.114-1.225.205-3.553-.761-2.975-1.236-4.887-4.267-5.035-4.464-.144-.197-1.206-1.606-1.206-3.064 0-1.458.766-2.176 1.038-2.473.272-.297.596-.37.794-.37.2 0 .397.002.57.01.185.01.434-.07.678.518.248.597.844 2.062.918 2.213.074.15.124.327.025.525-.099.198-.148.322-.297.495-.148.173-.312.387-.446.52-.148.148-.303.31-.13.608.173.297.771 1.272 1.654 2.058 1.137 1.012 2.096 1.325 2.393 1.474.297.148.47.124.644-.075.173-.198.742-.866.94-1.163.198-.297.396-.247.668-.148.272.099 1.733.817 2.03.966.297.148.495.223.57.346.074.124.074.718-.17 1.404z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar__top">
+        <a class="brand" href="#overview" data-nav-link>
+          <span class="brand__mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-logo"/></svg></span>
+          <span class="brand__text">
+            <span class="brand__name">AEROVA</span>
+            <span class="brand__sub">Air Intelligence</span>
+          </span>
+        </a>
+        <button class="icon-btn sidebar__close" id="menuClose" aria-label="Close menu" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav" id="nav" aria-label="Dashboard sections">
+        <p class="nav__label">Dashboard</p>
+        <a class="nav__link is-active" href="#overview" data-nav-link data-title="Overview">
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Overview</span>
+        </a>
+        <a class="nav__link" href="#weather" data-nav-link data-title="Weather">
+          <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Weather</span>
+        </a>
+        <a class="nav__link" href="#air-quality" data-nav-link data-title="Air Quality">
+          <svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg><span>Air Quality</span>
+        </a>
+        <a class="nav__link" href="#global-air-quality" data-nav-link data-title="Global AQI Map">
+          <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg><span>Global AQI Map</span>
+        </a>
+        <a class="nav__link" href="#recommendations" data-nav-link data-title="Health Recommendations">
+          <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>Health Recommendations</span>
+        </a>
+        <a class="nav__link" href="#planner" data-nav-link data-title="Daily Planner">
+          <svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg><span>Daily Planner</span>
+        </a>
+        <a class="nav__link" href="/assistant" data-title="Ask the Agent" title="Ask the AEROVA Air Quality &amp; Weather Assistant">
+          <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>Ask the Agent</span>
+        </a>
+        <a class="nav__link" href="#about" data-nav-link data-title="About Us">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>About Us</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__bottom">
+        <div class="demo-note" id="demoNote">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <p id="demoNoteText">Checking live weather and air-quality readings…</p>
+        </div>
+        <button class="profile" type="button" id="profileBtn" aria-label="Build with Musab, Developer profile">
+          <span class="avatar" aria-hidden="true">BwM</span>
+          <span class="profile__text">
+            <span class="profile__name">Build with Musab</span>
+            <span class="profile__meta">Developer</span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ============ MAIN ============ -->
+    <div class="content">
+
+      <header class="topbar" id="topbar">
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+
+        <p class="topbar__title" id="pageTitle">Overview</p>
+
+        <div class="topbar__actions">
+          <span class="chip chip--loading" id="dataChip" title="Checking live weather and air-quality data">
+            <span class="chip__dot" aria-hidden="true"></span><span class="chip__full" id="chipFull">FETCHING LIVE DATA...</span><span class="chip__short" id="chipShort">...</span>
+          </span>
+
+          <div class="dropdown dropdown--right" id="locationDropdown">
+            <button class="select-btn" id="locationBtn" type="button" aria-controls="locationMenu" aria-expanded="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+              <span class="sr-only">Location: </span><span id="locationLabel">New Delhi</span>
+              <svg class="icon icon--sm chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </button>
+            <div class="dropdown__menu loc-panel" id="locationMenu" hidden>
+              <form class="loc-search" id="locSearchForm" role="search">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input id="locSearch" type="search" placeholder="Search any city…" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Search for a city" />
+              </form>
+              <button class="loc-track" id="trackBtn" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>
+                <span><strong id="trackLabel">Use my current location</strong><small>Your browser will ask for permission. Used only when you click.</small></span>
+              </button>
+              <div class="loc-lists" id="locLists">
+                <div class="loc-group" id="recentGroup">
+                  <div class="loc-heading-row">
+                    <p class="loc-heading" id="recentHeading">Recently searched</p>
+                    <button class="link-btn loc-clear" id="clearRecent" type="button" hidden>Clear</button>
+                  </div>
+                  <ul class="loc-list" id="recentList" role="listbox" aria-label="Recently searched cities" hidden></ul>
+                  <p class="loc-empty loc-empty--muted" id="recentEmpty">Your recent city searches will appear here.</p>
+                </div>
+                <p class="loc-heading" id="locHeading">Suggested cities</p>
+                <ul class="loc-list" id="locList" role="listbox" aria-label="Cities">
+                <li role="option" tabindex="0" data-city="New Delhi" data-lat="28.6139" data-lon="77.2090" data-country="India" data-region="National Capital Territory" aria-selected="true">New Delhi, India</li>
+                <li role="option" tabindex="0" data-city="Mumbai" data-lat="19.0760" data-lon="72.8777" data-country="India" data-region="Maharashtra">Mumbai, India</li>
+                <li role="option" tabindex="0" data-city="Bengaluru" data-lat="12.9716" data-lon="77.5946" data-country="India" data-region="Karnataka">Bengaluru, India</li>
+                <li role="option" tabindex="0" data-city="Kolkata" data-lat="22.5726" data-lon="88.3639" data-country="India" data-region="West Bengal">Kolkata, India</li>
+                <li role="option" tabindex="0" data-city="Lahore" data-lat="31.5204" data-lon="74.3587" data-country="Pakistan" data-region="Punjab">Lahore, Pakistan</li>
+                <li role="option" tabindex="0" data-city="Beijing" data-lat="39.9042" data-lon="116.4074" data-country="China" data-region="Beijing Municipality">Beijing, China</li>
+                </ul>
+                <p class="loc-empty" id="locEmpty" role="status" hidden></p>
+              </div>
+            </div>
+          </div>
+
+          <button class="icon-btn theme-btn" id="themeToggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use id="themeIconUse" href="#i-moon"/></svg>
+          </button>
+
+          <div class="dropdown dropdown--right" id="notifDropdown">
+            <button class="icon-btn notif-btn" id="notifBtn" type="button" aria-label="Notifications (3 unread)" aria-controls="notifPanel" aria-expanded="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
+              <span class="notif-badge" id="notifBadge" aria-hidden="true">3</span>
+            </button>
+            <div class="dropdown__menu notif-panel" id="notifPanel" hidden>
+              <div class="notif-panel__head">
+                <strong>Notifications</strong>
+                <button class="link-btn" id="markRead" type="button">Mark all read</button>
+              </div>
+              <ul class="notif-list" id="notifList"></ul>
+              <p class="notif-panel__foot" id="notifFoot">Alerts are generated from the latest available air-quality reading.</p>
+            </div>
+          </div>
+
+          <button class="avatar avatar--btn" type="button" id="avatarBtn" aria-label="Open profile">BwM</button>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1">
+
+        <!-- ============ OVERVIEW (PRO COMMERCIAL DASHBOARD) ============ -->
+        <section class="section section--overview" id="overview" data-section data-title="Overview" aria-labelledby="mainCityTitle">
+          
+          <!-- Breadcrumb Navigation -->
+          <nav class="pro-breadcrumbs" aria-label="Breadcrumb">
+            <span class="crumb"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-home"/></svg> Dashboard</span>
+            <span class="crumb-sep" aria-hidden="true">›</span>
+            <span class="crumb" id="crumbCountry">India</span>
+            <span class="crumb-sep" aria-hidden="true">›</span>
+            <span class="crumb" id="crumbRegion">National Capital Territory</span>
+            <span class="crumb-sep" aria-hidden="true">›</span>
+            <span class="crumb crumb--active" id="crumbCity">New Delhi</span>
+          </nav>
+
+          <!-- Main Page Header & Meta Row -->
+          <div class="page-meta-row">
+            <div class="page-meta-left">
+              <div class="live-pulse-badge" id="aqiMainStatus" data-status="loading">
+                <span class="live-dot" aria-hidden="true"></span><span class="aqi-status-text">FETCHING LIVE DATA...</span>
+              </div>
+              <h1 class="main-page-title" id="mainCityTitle"><span id="pageCityTitle">New Delhi</span> Air Quality Index (AQI), Weather &amp; PM2.5 Monitor</h1>
+              <p class="main-page-sub" id="mainPageSub">Air-quality conditions in <span id="pageCitySub">New Delhi</span></p>
+              <p class="main-page-updated">Weather last successful update: <span id="weatherUpdatedTime">Not updated yet</span></p>
+              <p class="main-page-updated">AQI last successful update: <span id="aqiUpdatedTime">Not updated yet</span></p>
+            </div>
+            <div class="page-meta-actions">
+              <button class="btn-pill-action" id="headerLocateBtn" type="button">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-target"/></svg>
+                <span id="headerLocateText">Locate me</span>
+              </button>
+              <button class="icon-circle-btn" id="refreshBtn" type="button" aria-label="Refresh weather and air quality" title="Refresh data">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-refresh"/></svg>
+              </button>
+              <button class="icon-circle-btn" id="shareBtn" type="button" aria-label="Share" title="Share page">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-share"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Parameter & View Filter Pills -->
+          <div class="filter-bar">
+            <div class="filter-bar__group filter-bar__modes">
+              <button type="button" class="filter-pill is-active" data-view="aqi">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wind"/></svg>
+                <span>AQI</span>
+              </button>
+              <button type="button" class="filter-pill" data-view="weather" id="toggleWeatherView">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-sun"/></svg>
+                <span>Weather</span>
+              </button>
+            </div>
+            <div class="filter-bar__pills" id="paramPills" role="group" aria-label="Air quality parameters">
+              <button type="button" class="filter-pill is-active" data-param="aqi" aria-pressed="true">AQI</button>
+              <button type="button" class="filter-pill" data-param="history" data-scroll="#air-quality" aria-pressed="false">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-cal"/></svg> <span>History</span>
+              </button>
+              <button type="button" class="filter-pill" data-param="pm2_5" data-scroll="#air-quality" aria-pressed="false">PM2.5</button>
+              <button type="button" class="filter-pill" data-param="pm10" data-scroll="#air-quality" aria-pressed="false">PM10</button>
+              <button type="button" class="filter-pill" data-param="co" data-scroll="#air-quality" aria-pressed="false">CO</button>
+              <button type="button" class="filter-pill" data-param="so2" data-scroll="#air-quality" aria-pressed="false">SO₂</button>
+              <button type="button" class="filter-pill" data-param="no2" data-scroll="#air-quality" aria-pressed="false">NO₂</button>
+              <button type="button" class="filter-pill" data-param="o3" data-scroll="#air-quality" aria-pressed="false">O₃</button>
+            </div>
+          </div>
+
+          <!-- Mega Commercial AQI Hero Card -->
+          <article class="mega-hero-card" id="megaHeroCard" aria-labelledby="aqiLabel">
+            
+            <!-- Left Side: AQI Telemetry & Scale -->
+            <div class="mega-hero-main">
+              <div class="mega-hero-badge-row">
+                <span class="live-indicator" id="aqiLiveBadge"><span class="pulse-ring" aria-hidden="true"></span><span class="aqi-status-text">FETCHING LIVE DATA...</span></span>
+                <span class="station-meta-tag" id="stationBadge"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-target"/></svg> <span id="stationName">Air-quality source loading</span></span>
+                <span class="tag tag--sample" data-source-tag>Loading…</span>
+              </div>
+
+              <div class="hero-aqi-row">
+                <!-- Circular AQI Gauge Indicator -->
+                <div class="hero-gauge-container">
+                  <div class="gauge hero-gauge" id="gauge" role="img" aria-label="Air Quality Index (AQI) gauge showing current reading">
+                    <svg viewBox="0 0 200 200" aria-hidden="true">
+                      <circle class="gauge__track" cx="100" cy="100" r="84"></circle>
+                      <circle class="gauge__value" id="gaugeValue" cx="100" cy="100" r="84"></circle>
+                    </svg>
+                    <div class="gauge__center">
+                      <span class="hero-aqi-number" id="aqiNumber">—</span>
+                      <span class="hero-aqi-unit" id="aqiStandardLabel">AQI · US</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="hero-aqi-status-box">
+                  <span class="hero-status-caption">Current Air Quality</span>
+                  <div class="status-pill hero-status-pill" id="aqiPill">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span id="aqiLabel">Loading</span>
+                  </div>
+                  <div class="hero-primary-pol">
+                    <span>Main Pollutant:</span> <strong id="aqiPrimary">—</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Pollutant Sub-metrics -->
+              <div class="hero-pollutants-row" id="heroPollutantsRow">
+                <div class="hero-pol-chip">
+                  <span class="pol-chip-label">PM2.5</span>
+                  <span class="pol-chip-val" id="heroPm25Val">—</span>
+                </div>
+                <div class="hero-pol-chip">
+                  <span class="pol-chip-label">PM10</span>
+                  <span class="pol-chip-val" id="heroPm10Val">—</span>
+                </div>
+                <div class="hero-pol-chip">
+                  <span class="pol-chip-label">NO₂</span>
+                  <span class="pol-chip-val" id="heroNo2Val">—</span>
+                </div>
+                <div class="hero-pol-chip">
+                  <span class="pol-chip-label">O₃</span>
+                  <span class="pol-chip-val" id="heroO3Val">—</span>
+                </div>
+              </div>
+
+              <!-- Continuous Color Spectrum Scale Bar -->
+              <div class="aqi-scale aqi-scale--hero" role="region" aria-label="AQI category scale">
+                <div class="aqi-scale__bar" id="aqiScale">
+                  <span class="aqi-scale__seg" style="--w:10%;--c:var(--aq-good)" title="0–50 Good"></span>
+                  <span class="aqi-scale__seg" style="--w:10%;--c:var(--aq-moderate)" title="51–100 Moderate"></span>
+                  <span class="aqi-scale__seg" style="--w:10%;--c:var(--aq-sensitive)" title="101–150 Sensitive"></span>
+                  <span class="aqi-scale__seg" style="--w:10%;--c:var(--aq-unhealthy)" title="151–200 Unhealthy"></span>
+                  <span class="aqi-scale__seg" style="--w:20%;--c:var(--aq-very)" title="201–300 Severe"></span>
+                  <span class="aqi-scale__seg" style="--w:40%;--c:var(--aq-hazard)" title="301–500 Hazardous"></span>
+                  <span class="aqi-scale__marker" id="scaleMarker" style="left:0%"><span>—</span></span>
+                </div>
+                <div class="hero-scale-labels">
+                  <span>Good<small>0</small></span>
+                  <span>Moderate<small>50</small></span>
+                  <span>Poor<small>100</small></span>
+                  <span>Unhealthy<small>150</small></span>
+                  <span>Severe<small>200</small></span>
+                  <span>Hazardous<small>300</small></span>
+                  <span>301+</span>
+                </div>
+              </div>
+
+              <p class="aqi-card__text hero-health-text" id="aqiText">Health guidance for the current AQI appears here once a reading is available.</p>
+            </div>
+
+            <!-- Right Side: Weather Capsule + Mini AQI Map -->
+            <div class="mega-hero-side">
+              
+              <!-- Frosted Weather Capsule -->
+              <div class="hero-weather-capsule" id="heroWeatherCapsule">
+                <div class="capsule-top">
+                  <div class="capsule-weather-main">
+                    <span class="capsule-icon" aria-hidden="true"><svg class="icon"><use id="wxIconUse" href="#i-cloud"/></svg></span>
+                    <div class="capsule-temp-block">
+                      <span class="capsule-temp"><span id="wxTemp">—</span>°C</span>
+                      <span class="capsule-cond" id="wxCond">—</span>
+                    </div>
+                  </div>
+                  <a class="capsule-link" href="#weather" title="View detailed weather" aria-label="View weather forecast">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-share"/></svg>
+                  </a>
+                </div>
+                <div class="capsule-metrics">
+                  <div class="capsule-metric-item">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-drop"/></svg>
+                    <div>
+                      <span class="metric-lbl">Humidity</span>
+                      <strong class="metric-val" id="wxHum">—</strong>
+                    </div>
+                  </div>
+                  <div class="capsule-metric-item">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wind"/></svg>
+                    <div>
+                      <span class="metric-lbl">Wind Speed</span>
+                      <strong class="metric-val" id="wxWind">—</strong>
+                    </div>
+                  </div>
+                  <div class="capsule-metric-item">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-temp"/></svg>
+                    <div>
+                      <span class="metric-lbl">Feels Like</span>
+                      <strong class="metric-val" id="wxFeels">—</strong>
+                    </div>
+                  </div>
+                  <div class="capsule-metric-item">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
+                    <div>
+                      <span class="metric-lbl">Visibility</span>
+                      <strong class="metric-val" id="wxVis">—</strong>
+                    </div>
+                  </div>
+                  <div class="capsule-metric-item">
+                    <svg class="icon icon--sm" aria-hidden="true"><use href="#i-rain"/></svg>
+                    <div>
+                      <span class="metric-lbl">Rain Chance</span>
+                      <strong class="metric-val" id="wxRain">—</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mini AQI Map Preview Card -->
+              <div class="hero-map-card" id="heroMapCard">
+                <div class="hero-map-canvas"><div id="heroGlobalAqiMap" role="region" aria-label="Live air quality stations near the selected location"></div></div>
+                <div class="hero-map-header">
+                  <span class="hero-map-tag"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-target"/></svg> AQI Station Map</span>
+                  <a class="map-expand-btn" href="#global-air-quality" aria-label="Open worldwide AQI map"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chev"/></svg></a>
+                </div>
+                <div class="hero-map-footer">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>
+                  <span id="mapCityPin">New Delhi</span>
+                </div>
+                <div class="hero-map-legend" role="group" aria-label="US AQI categories and station marker note">
+                  <strong>US AQI</strong><span><i class="good" aria-hidden="true"></i>Good</span><span><i class="moderate" aria-hidden="true"></i>Moderate</span><span><i class="sensitive" aria-hidden="true"></i>Sensitive</span><span><i class="unhealthy" aria-hidden="true"></i>Unhealthy</span><span><i class="very" aria-hidden="true"></i>Very unhealthy</span><span><i class="hazard" aria-hidden="true"></i>Hazardous</span><span class="hero-map-legend-note">Markers show station data only</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Hidden compatibility element anchors (keeps script.js 100% compliant) -->
+            <div class="sr-only" aria-hidden="true">
+              <span id="locCity">New Delhi</span>
+              <span id="locCountry">India</span>
+              <span id="locRegion">National Capital Territory</span>
+              <span id="locTime">—</span>
+            </div>
+          </article>
+
+        </section>
+
+        <!-- ============ WEATHER DASHBOARD ============ -->
+        <section class="section section--weather" id="weather" data-section data-title="Weather" aria-labelledby="wx-section-title">
+          <header class="section__head">
+            <div>
+              <h2 class="section__title" id="wx-section-title">Weather Information &amp; Detailed Forecast</h2>
+              <p class="section__sub">Current weather conditions, 24-hour hourly forecast, and 5-day outlook for <span id="wxSectionCity">New Delhi</span>.</p>
+            </div>
+            <span class="tag tag--sample" data-source-tag>Loading…</span>
+          </header>
+
+          <p class="notice"><svg class="icon"><use href="#i-info"/></svg><span>Current conditions are what OpenWeather reports for the selected coordinates, not a sensor at your exact spot. The 24-hour outlook and 5-day forecast are model forecasts in 3-hour steps and can change. Temperatures are in °C, wind in km/h and visibility in km.</span></p>
+
+          <!-- Weather Dashboard Layout -->
+          <div class="weather-dashboard-layout">
+            
+            <!-- Current Weather Overview Hero Card -->
+            <article class="card weather-card weather-overview-card" aria-labelledby="wxCardHead">
+              <div class="card__head card__head--wrap">
+                <div>
+                  <h3 class="weather-loc-badge" id="wxCardHead"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg> <span id="wxLocationFull">New Delhi, India</span></h3>
+                  <p class="card__sub" id="wxConditionSub">Observed conditions</p>
+                </div>
+                <span class="tag tag--demo" id="wxStatusTag">FETCHING LIVE DATA...</span>
+              </div>
+
+              <div class="weather-hero-row">
+                <div class="weather-hero-left">
+                  <div class="weather-temp-massive">
+                    <span id="weatherTempMain">—</span><span class="wx-deg-unit">°C</span>
+                  </div>
+                  <p class="weather-cond-badge" id="weatherCondMain">—</p>
+                  <p class="weather-hl-text" id="wxHighLow">High: — °C · Low: — °C</p>
+                </div>
+                <div class="weather-hero-art">
+                  <div class="weather-art-icon" id="weatherArtWrap">
+                    <svg class="icon icon--xl" aria-hidden="true"><use id="weatherIconMain" href="#i-cloud"/></svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Comprehensive Weather Metrics Grid -->
+              <div class="wx-detail-grid">
+                <div class="wx-detail-item">
+                  <svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg>
+                  <div>
+                    <span class="wx-dt-label">Feels Like</span>
+                    <strong class="wx-dt-val" id="wxFeelsDetail">—</strong>
+                  </div>
+                </div>
+                <div class="wx-detail-item">
+                  <svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>
+                  <div>
+                    <span class="wx-dt-label">Humidity</span>
+                    <strong class="wx-dt-val" id="wxHumidityDetail">—</strong>
+                  </div>
+                </div>
+                <div class="wx-detail-item">
+                  <svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg>
+                  <div>
+                    <span class="wx-dt-label">Wind Speed</span>
+                    <strong class="wx-dt-val" id="wxWindDetail">—</strong>
+                  </div>
+                </div>
+                <div class="wx-detail-item">
+                  <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                  <div>
+                    <span class="wx-dt-label">Visibility</span>
+                    <strong class="wx-dt-val" id="wxVisibilityDetail">—</strong>
+                  </div>
+                </div>
+                <div class="wx-detail-item">
+                  <svg class="icon" aria-hidden="true"><use href="#i-rain"/></svg>
+                  <div>
+                    <span class="wx-dt-label">Precipitation</span>
+                    <strong class="wx-dt-val" id="wxRainDetail">—</strong>
+                  </div>
+                </div>
+                <div class="wx-detail-item">
+                  <svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>
+                  <div>
+                    <span class="wx-dt-label">Pressure</span>
+                    <strong class="wx-dt-val" id="wxPressureDetail">—</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sun Arc / Day Cycle -->
+              <div class="sun-cycle-card">
+                <div class="sun-point">
+                  <span class="sun-icon-box sun-rise-box" aria-hidden="true"><svg class="icon"><use href="#i-sun"/></svg></span>
+                  <div>
+                    <span class="sun-meta-title">Sunrise</span>
+                    <strong class="sun-meta-time" id="wxSunriseTime">—</strong>
+                  </div>
+                </div>
+                <div class="sun-arc-progress" aria-hidden="true">
+                  <div class="sun-track-bar">
+                    <span class="sun-orbit-dot" id="sunOrbitDot"></span>
+                  </div>
+                </div>
+                <div class="sun-point sun-point--right">
+                  <span class="sun-icon-box sun-set-box" aria-hidden="true"><svg class="icon"><use href="#i-moon"/></svg></span>
+                  <div>
+                    <span class="sun-meta-title">Sunset</span>
+                    <strong class="sun-meta-time" id="wxSunsetTime">—</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Forecast Stack: 24h Hourly & 5-Day Extended -->
+            <div class="weather-forecasts-stack">
+
+              <!-- Hourly Weather Forecast -->
+              <article class="card wx-forecast-card">
+                <div class="card__head card__head--wrap">
+                  <div>
+                    <h3 class="card__title">24-Hour Forecast</h3>
+                    <p class="card__sub">Temperature, condition and rain chance in 3-hour steps</p>
+                  </div>
+                  <span class="tag tag--demo">Next 24h</span>
+                </div>
+                <div class="wx-hourly-scroll" id="wxHourlyScroll" role="region" aria-label="Hourly weather forecast" tabindex="0">
+                  <div class="wx-hourly-strip" id="wxHourlyStrip">
+                    <!-- Populated dynamically by script.js -->
+                  </div>
+                </div>
+              </article>
+
+              <!-- 5-Day Weather Forecast -->
+              <article class="card wx-weekly-card">
+                <div class="card__head card__head--wrap">
+                  <div>
+                    <h3 class="card__title">5-Day Outlook</h3>
+                    <p class="card__sub">Extended daily forecast and temperature ranges</p>
+                  </div>
+                  <span class="tag tag--demo">5 Days</span>
+                </div>
+                <div class="wx-weekly-list" id="wxWeeklyList" role="list">
+                  <!-- Populated dynamically by script.js -->
+                </div>
+              </article>
+
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ============ AIR QUALITY ============ -->
+        <section class="section" id="air-quality" data-section data-title="Air Quality" aria-labelledby="aq-title">
+          <header class="section__head">
+            <div>
+              <h2 class="section__title" id="aq-title">Air Quality Monitoring: PM2.5, PM10 &amp; Pollutants</h2>
+              <p class="section__sub">Live air quality monitoring from nearest stations, tracking PM2.5, PM10, NO₂, O₃, SO₂, and CO.</p>
+            </div>
+            <span class="tag tag--sample" data-source-tag>Loading…</span>
+          </header>
+
+          <div class="grid grid--pollutants" id="pollutantGrid" aria-live="polite">
+            <article class="card pol pol--unhealthy" data-pol="pm2_5" aria-label="PM2.5 78.4 µg/m³, Unhealthy">
+              <div class="pol__top"><div><h3 class="pol__name">PM2.5</h3><p class="pol__full">Fine particulate matter (&le; 2.5 &mu;m)</p></div><span class="pol__badge pol__badge--unhealthy"><i></i>Unhealthy</span></div>
+              <div class="pol__value"><span class="pol__num">78.4</span><span class="pol__unit">&mu;g/m&sup3;</span></div>
+              <div class="pol__foot"><span>Sample fallback until live station data loads</span><span>Sample data</span></div>
+            </article>
+            <article class="card pol pol--sensitive" data-pol="pm10" aria-label="PM10 96 µg/m³, Sensitive">
+              <div class="pol__top"><div><h3 class="pol__name">PM10</h3><p class="pol__full">Coarse particulate matter (&le; 10 &mu;m)</p></div><span class="pol__badge pol__badge--sensitive"><i></i>Sensitive</span></div>
+              <div class="pol__value"><span class="pol__num">96</span><span class="pol__unit">&mu;g/m&sup3;</span></div>
+              <div class="pol__foot"><span>Sample fallback until live station data loads</span><span>Sample data</span></div>
+            </article>
+            <article class="card pol pol--moderate" data-pol="no2" aria-label="NO2 62 µg/m³, Moderate">
+              <div class="pol__top"><div><h3 class="pol__name">NO&#x2082;</h3><p class="pol__full">Nitrogen dioxide</p></div><span class="pol__badge pol__badge--moderate"><i></i>Moderate</span></div>
+              <div class="pol__value"><span class="pol__num">62</span><span class="pol__unit">&mu;g/m&sup3;</span></div>
+              <div class="pol__foot"><span>Sample fallback until live station data loads</span><span>Sample data</span></div>
+            </article>
+            <article class="card pol pol--sensitive" data-pol="o3" aria-label="O3 118 µg/m³, Sensitive">
+              <div class="pol__top"><div><h3 class="pol__name">O&#x2083;</h3><p class="pol__full">Ground-level ozone</p></div><span class="pol__badge pol__badge--sensitive"><i></i>Sensitive</span></div>
+              <div class="pol__value"><span class="pol__num">118</span><span class="pol__unit">&mu;g/m&sup3;</span></div>
+              <div class="pol__foot"><span>Sample fallback until live station data loads</span><span>Sample data</span></div>
+            </article>
+            <article class="card pol pol--good" data-pol="so2" aria-label="SO2 18 µg/m³, Good">
+              <div class="pol__top"><div><h3 class="pol__name">SO&#x2082;</h3><p class="pol__full">Sulfur dioxide</p></div><span class="pol__badge pol__badge--good"><i></i>Good</span></div>
+              <div class="pol__value"><span class="pol__num">18</span><span class="pol__unit">&mu;g/m&sup3;</span></div>
+              <div class="pol__foot"><span>Sample fallback until live station data loads</span><span>Sample data</span></div>
+            </article>
+            <article class="card pol pol--good" data-pol="co" aria-label="CO 1.1 mg/m³, Good">
+              <div class="pol__top"><div><h3 class="pol__name">CO</h3><p class="pol__full">Carbon monoxide</p></div><span class="pol__badge pol__badge--good"><i></i>Good</span></div>
+              <div class="pol__value"><span class="pol__num">1.1</span><span class="pol__unit">mg/m&sup3;</span></div>
+              <div class="pol__foot"><span>Sample fallback until live station data loads</span><span>Sample data</span></div>
+            </article>
+          </div>
+
+          <article class="card trend-card" aria-labelledby="trend-title">
+            <div class="card__head card__head--wrap">
+              <div>
+                <h3 class="card__title" id="trend-title">AQI readings over time</h3>
+                <p class="card__sub" id="trendSubTitle">Shows the latest available reading; hourly AQI history is not available from the current data providers. Hover, tap or use arrow keys on a bar for details.</p>
+              </div>
+              <div class="trend-controls">
+                <span class="tag tag--sample" data-source-tag>Loading…</span>
+                <div class="segmented" role="group" aria-label="Chart range">
+                  <button type="button" class="is-active" data-range="24" aria-pressed="true">24h</button>
+                  <button type="button" data-range="12" aria-pressed="false">12h</button>
+                  <button type="button" data-range="6" aria-pressed="false">6h</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart" id="trendChart" role="group" aria-label="AQI bar chart">
+              <div class="chart__tooltip" id="chartTip" hidden></div>
+              <div class="chart__plot" id="chartPlot"><!-- bars --></div>
+            </div>
+            <ul class="legend legend--inline">
+              <li><i style="background:var(--aq-good)" aria-hidden="true"></i>Good</li>
+              <li><i style="background:var(--aq-moderate)" aria-hidden="true"></i>Moderate</li>
+              <li><i style="background:var(--aq-sensitive)" aria-hidden="true"></i>Sensitive</li>
+              <li><i style="background:var(--aq-unhealthy)" aria-hidden="true"></i>Unhealthy</li>
+              <li><i style="background:var(--aq-very)" aria-hidden="true"></i>Very unhealthy</li>
+            </ul>
+          </article>
+        </section>
+
+        <!-- ============ GLOBAL AIR QUALITY MAP ============ -->
+        <section class="section global-aqi-section" id="global-air-quality" data-section data-title="Global AQI Map" aria-labelledby="global-aqi-title">
+          <header class="section__head">
+            <div><p class="eyebrow">Worldwide coverage</p><h2 class="section__title" id="global-aqi-title">Global Air Quality &amp; Interactive Map</h2><p class="section__sub">Explore global air quality and weather-linked AQI conditions worldwide. Search any city or click anywhere on the global map to view local AQI, PM2.5, and PM10 readings from monitoring stations and model estimates.</p></div>
+          </header>
+          <article class="card global-aqi-card">
+            <p class="global-aqi-message" id="globalAqiMessage" role="status" aria-live="polite">Select a city or click anywhere on the map to view an air-quality estimate.</p>
+            <div class="global-aqi-summary" id="globalAqiSummary" hidden><div><span class="global-aqi-place" id="globalAqiPlace"></span><span class="global-aqi-source" id="globalAqiSource"></span></div><div class="global-aqi-value" id="globalAqiValue">—</div><div class="global-aqi-detail" id="globalAqiDetail"></div><div class="global-aqi-pollutants" id="globalAqiPollutants"></div><small id="globalAqiTimes"></small></div>
+            <div class="global-aqi-map-wrap"><div id="globalAqiMap" role="region" aria-label="Worldwide interactive global air quality and station map"></div><div class="global-aqi-legend"><strong>US AQI</strong><span><i class="good" aria-hidden="true"></i>Good</span><span><i class="moderate" aria-hidden="true"></i>Moderate</span><span><i class="sensitive" aria-hidden="true"></i>Sensitive</span><span><i class="unhealthy" aria-hidden="true"></i>Unhealthy</span><span><i class="very" aria-hidden="true"></i>Very unhealthy</span><span><i class="hazard" aria-hidden="true"></i>Hazardous</span><span class="legend-stations">Markers show station data only</span></div></div>
+          </article>
+        </section>
+
+        <section class="section" id="recommendations" data-section data-title="Health Recommendations" aria-labelledby="rec-title">
+          <header class="section__head">
+            <div>
+              <h2 class="section__title" id="rec-title">Health Recommendations &amp; AQI Guidance</h2>
+              <p class="section__sub">Practical guidance based on the latest available air-quality reading.</p>
+            </div>
+            <span class="tag tag--demo" id="recoTag">Sample guidance</span>
+          </header>
+
+          <p class="notice"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span id="recoNotice">Sample guidance is shown until an air-quality reading is available.</span></p>
+
+          <div class="grid grid--reco" id="recoGrid">
+            <article class="card reco reco--high">
+              <div class="reco__top"><span class="reco__icon" aria-hidden="true"><svg class="icon"><use href="#i-home"/></svg></span><span class="priority">high priority</span></div>
+              <h3 class="reco__title">Stay indoors when possible</h3>
+              <p class="reco__desc">Limit time outside during elevated AQI episodes, especially prolonged exertion, until outdoor air quality improves.</p>
+            </article>
+            <article class="card reco reco--high">
+              <div class="reco__top"><span class="reco__icon" aria-hidden="true"><svg class="icon"><use href="#i-mask"/></svg></span><span class="priority">high priority</span></div>
+              <h3 class="reco__title">Wear a protective mask for PM2.5</h3>
+              <p class="reco__desc">When going outdoors during unhealthy AQI conditions, a well-fitted N95 or FFP2 respirator helps filter fine PM2.5 and PM10 particles.</p>
+            </article>
+            <article class="card reco reco--medium">
+              <div class="reco__top"><span class="reco__icon" aria-hidden="true"><svg class="icon"><use href="#i-window"/></svg></span><span class="priority">medium priority</span></div>
+              <h3 class="reco__title">Keep windows closed during peak pollution</h3>
+              <p class="reco__desc">Close windows when outdoor PM2.5 and AQI levels peak and ventilate briefly during cleaner hours.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============ PLANNER ============ -->
+        <section class="section" id="planner" data-section data-title="Daily Planner" aria-labelledby="plan-title">
+          <header class="section__head">
+            <div>
+              <h2 class="section__title" id="plan-title">Smart Daily Planner</h2>
+              <p class="section__sub">Time-of-day suggestions for five common routines. When an hourly AQI forecast is available, each slot shows its expected AQI; when it is not, slots default to a cautious suggestion.</p>
+            </div>
+            <span class="tag tag--demo" id="planTag">Demonstration content</span>
+          </header>
+
+          <ol class="timeline" id="timeline">
+            <li class="slot slot--caution">
+              <div class="slot__time"><strong>07:00</strong><span>Morning</span></div>
+              <span class="slot__node" aria-hidden="true"><svg class="icon"><use href="#i-run"/></svg></span>
+              <div class="card slot__card">
+                <div class="slot__head"><h3 class="slot__title">Morning Outdoor Activity</h3><span class="slot__status"><i></i>Check live AQI</span></div>
+                <p class="slot__rec"><span><svg class="icon"><use href="#i-spark"/></svg></span>Check current PM2.5 and weather conditions before heading out for morning exercise.</p>
+              </div>
+            </li>
+            <li class="slot slot--caution">
+              <div class="slot__time"><strong>13:00</strong><span>Afternoon</span></div>
+              <span class="slot__node" aria-hidden="true"><svg class="icon"><use href="#i-sun"/></svg></span>
+              <div class="card slot__card">
+                <div class="slot__head"><h3 class="slot__title">Midday Ventilation &amp; Errands</h3><span class="slot__status"><i></i>Weather &amp; AQI window</span></div>
+                <p class="slot__rec"><span><svg class="icon"><use href="#i-spark"/></svg></span>Review hourly weather and AQI trends to choose cleaner midday hours for errands or ventilation.</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+                <!-- ============ LEARN: AQI & AIR POLLUTION GUIDE ============ -->
+        <section class="section" id="learn" data-section data-title="Learn About AQI" aria-labelledby="learn-title">
+          <header class="section__head">
+            <div>
+              <h2 class="section__title" id="learn-title">Air quality guide: AQI, PM2.5 and common pollutants</h2>
+              <p class="section__sub">Plain-language explanations of the numbers on this dashboard and the conditions that change them.</p>
+            </div>
+          </header>
+
+          <nav class="card learn-toc" aria-label="Air quality guide contents">
+            <ul>
+              <li><a href="#what-is-aqi">What is AQI?</a></li>
+              <li><a href="#what-is-pm25">What is PM2.5?</a></li>
+              <li><a href="#pm10-vs-pm25">PM10 vs PM2.5</a></li>
+              <li><a href="#pollutants">Common air pollutants</a></li>
+              <li><a href="#aqi-standards">AQI standards: India (CPCB) and US</a></li>
+              <li><a href="#weather-and-air">Weather and air quality</a></li>
+              <li><a href="#how-to-read-aerova">How to read AEROVA</a></li>
+            </ul>
+          </nav>
+
+          <div class="learn-stack">
+
+            <article class="card learn-card" id="what-is-aqi" aria-labelledby="what-is-aqi-h">
+              <h3 class="card__title" id="what-is-aqi-h">What is AQI?</h3>
+              <p class="about-text">The Air Quality Index (AQI) converts measured pollutant concentrations into one number and a colour-coded category, so you can judge the air without reading concentrations in µg/m³. For each pollutant, a government agency defines breakpoints that turn a concentration into a sub-index. The highest sub-index is reported as the overall AQI, and the pollutant that produced it is called the main (or dominant) pollutant.</p>
+              <p class="about-text">Higher numbers mean more pollution and a greater health concern. Each sub-index is calculated over a set averaging period, such as 24 hours for particles and 8 hours for ozone, so one reading is not the same as a day-long average. Every country defines its own scale, so check which standard a number uses before comparing places (see <a href="#aqi-standards">AQI standards</a>).</p>
+              <p class="about-text">On the US EPA scale, 0–50 is Good, 51–100 Moderate, 101–150 Unhealthy for Sensitive Groups, 151–200 Unhealthy, 201–300 Very Unhealthy and 301 or above Hazardous. Sensitive groups include children, older adults, pregnant people and people with asthma, heart disease or lung disease.</p>
+            </article>
+
+            <article class="card learn-card" id="what-is-pm25" aria-labelledby="what-is-pm25-h">
+              <h3 class="card__title" id="what-is-pm25-h">What is PM2.5?</h3>
+              <p class="about-text">PM2.5 is fine particulate matter: solid particles and liquid droplets smaller than 2.5 micrometres (µm) across, many times thinner than a human hair. Some are released directly by combustion, such as vehicle exhaust, burning of coal, wood, waste or crop residue, and wildfires. Others form in the air when gases such as sulphur dioxide, nitrogen oxides, ammonia and volatile organic compounds react to create new particles.</p>
+              <p class="about-text">Because of their size, these particles can travel deep into the lungs, and the smallest can pass into the bloodstream. Exposure is linked to irritated airways, worsened asthma and increased risk of heart and lung disease. The World Health Organization's 2021 guidelines recommend keeping the 24-hour average PM2.5 below 15 µg/m³ and the annual average below 5 µg/m³. PM2.5 is the main pollutant in many city AQI readings, particularly in cooler months.</p>
+            </article>
+
+            <article class="card learn-card" id="pm10-vs-pm25" aria-labelledby="pm10-vs-pm25-h">
+              <h3 class="card__title" id="pm10-vs-pm25-h">PM10 vs PM2.5</h3>
+              <p class="about-text">Both measure airborne particles, but they differ in size, origin and how far they reach into the body. PM10 covers particles up to 10 µm, so a PM10 measurement includes the PM2.5 fraction as well as the coarser particles between 2.5 and 10 µm.</p>
+              <div class="learn-table-wrap" role="region" aria-label="PM10 and PM2.5 comparison table" tabindex="0">
+                <table class="learn-table">
+                  <thead>
+                    <tr><th scope="col"></th><th scope="col">PM2.5</th><th scope="col">PM10</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Particle size</th><td>2.5 µm or smaller</td><td>10 µm or smaller (includes PM2.5)</td></tr>
+                    <tr><th scope="row">Typical sources</th><td>Combustion, vehicle exhaust, burning, and gases that react in the air</td><td>Road dust, construction, mining, soil, pollen and sea spray, plus combustion particles</td></tr>
+                    <tr><th scope="row">Where it reaches</th><td>Deep lungs, and potentially the bloodstream</td><td>Mostly nose, throat and upper airways</td></tr>
+                    <tr><th scope="row">In the air</th><td>Can stay suspended for days and travel long distances</td><td>Coarser particles settle faster and tend to affect areas nearer the source</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="about-text">A high PM10 value with a modest PM2.5 value usually points to dust. A PM2.5 value close to PM10 usually points to combustion and smoke.</p>
+            </article>
+
+            <article class="card learn-card" id="pollutants" aria-labelledby="pollutants-h">
+              <h3 class="card__title" id="pollutants-h">Understanding air quality pollutants</h3>
+              <p class="about-text">AEROVA's pollutant cards show six pollutants. Each one has its own sources and health effects.</p>
+              <dl class="learn-grid">
+                <div class="learn-term"><dt>PM2.5 – fine particles</dt><dd>Particles under 2.5 µm from combustion and from chemical reactions in the air. They are the pollutant most strongly linked to long-term health effects.</dd></div>
+                <div class="learn-term"><dt>PM10 – inhalable particles</dt><dd>Particles under 10 µm, including dust, pollen and mould spores as well as combustion particles. They mainly irritate the nose, throat and airways.</dd></div>
+                <div class="learn-term"><dt>CO – carbon monoxide</dt><dd>A colourless, odourless gas from incomplete burning of fuel, mostly from vehicles and indoor combustion. It reduces the blood's ability to carry oxygen. Outdoor levels are usually low, but indoor build-up can be dangerous.</dd></div>
+                <div class="learn-term"><dt>NO₂ – nitrogen dioxide</dt><dd>A gas produced by high-temperature burning, mainly in vehicle engines and power plants. It irritates the airways, and it helps form ozone and secondary particles.</dd></div>
+                <div class="learn-term"><dt>SO₂ – sulphur dioxide</dt><dd>A gas released when sulphur-containing coal and oil are burned, and by smelting. It can trigger breathing problems in people with asthma and forms particles in the air.</dd></div>
+                <div class="learn-term"><dt>O₃ – ground-level ozone</dt><dd>Ozone near the ground is not emitted directly. It forms when nitrogen oxides and volatile organic compounds react in sunlight, so it peaks on hot, sunny afternoons. It is a lung irritant, unlike the protective ozone layer high in the atmosphere.</dd></div>
+              </dl>
+            </article>
+
+            <article class="card learn-card" id="aqi-standards" aria-labelledby="aqi-standards-h">
+              <h3 class="card__title" id="aqi-standards-h">Understanding AQI standards: India (CPCB) and US</h3>
+              <p class="about-text">India's National Air Quality Index, introduced by the Central Pollution Control Board (CPCB) in 2014, and the US EPA's Air Quality Index both use a 0–500 scale. They are separate systems with different breakpoints and category names, so <strong>a number from one cannot be read as the equivalent number on the other</strong>. For example, an index of 150 is "Moderate" on India's scale but "Unhealthy for Sensitive Groups" on the US scale, and a given PM2.5 concentration produces a different index on each. Roughly, a 24-hour PM2.5 of about 55 µg/m³ gives a US AQI near 150, whereas India's scale reaches about 150 at around 75 µg/m³.</p>
+              <div class="learn-two-col">
+                <div>
+                  <h4 class="learn-subhead">India AQI categories (CPCB)</h4>
+                  <ul class="learn-list">
+                    <li>0–50 Good</li><li>51–100 Satisfactory</li><li>101–200 Moderate</li><li>201–300 Poor</li><li>301–400 Very Poor</li><li>401–500 Severe</li>
+                  </ul>
+                  <p class="about-text">The CPCB index is calculated from up to eight pollutants (PM10, PM2.5, NO₂, SO₂, CO, O₃, NH₃ and Pb), and needs at least three, including PM2.5 or PM10.</p>
+                </div>
+                <div>
+                  <h4 class="learn-subhead">US AQI categories (EPA)</h4>
+                  <ul class="learn-list">
+                    <li>0–50 Good</li><li>51–100 Moderate</li><li>101–150 Unhealthy for Sensitive Groups</li><li>151–200 Unhealthy</li><li>201–300 Very Unhealthy</li><li>301–500 Hazardous</li>
+                  </ul>
+                  <p class="about-text">The European Air Quality Index is a third system, with categories from Good to Extremely Poor on a scale that starts at 0–20 for Good.</p>
+                </div>
+              </div>
+              <p class="about-text">AEROVA shows the standard in use under the gauge: India AQI for Indian monitoring stations, and US AQI for other locations (European AQI only if a provider supplies nothing else). Each reading is shown on its own scale and is not converted.</p>
+            </article>
+
+            <article class="card learn-card" id="weather-and-air" aria-labelledby="weather-and-air-h">
+              <h3 class="card__title" id="weather-and-air-h">Weather and air quality</h3>
+              <p class="about-text">Pollution levels depend on how much is emitted and also on how the atmosphere disperses it.</p>
+              <ul class="learn-list learn-list--prose">
+                <li><strong>Wind:</strong> Moving air dilutes pollutants and carries them downwind. Calm conditions let emissions build up near their source, while wind can also bring in smoke or dust from far away.</li>
+                <li><strong>Temperature and inversions:</strong> Air normally gets cooler with height, which lets it mix upward. On cold, still nights the ground can cool faster than the air above it, forming a temperature inversion that traps pollution close to the surface. This is one reason winter smog episodes are common in many cities.</li>
+                <li><strong>Sunlight and heat:</strong> Strong sunlight and high temperatures speed up the reactions that form ground-level ozone, so ozone tends to peak in the afternoon.</li>
+                <li><strong>Humidity and fog:</strong> Moist air can make particles swell and reduce visibility, and fog can hold pollutants near the ground. Humidity also affects how some secondary particles form.</li>
+                <li><strong>Rain:</strong> Rainfall washes particles out of the air, so air often improves during and after rain. Light drizzle helps less than steady rain.</li>
+              </ul>
+              <p class="about-text">This is why AEROVA shows wind, humidity, temperature, visibility and rain chance next to the AQI. The weather does not change the AQI number itself, but it helps explain why air is clean or polluted and whether it is likely to change.</p>
+            </article>
+
+            <article class="card learn-card" id="how-to-read-aerova" aria-labelledby="how-to-read-aerova-h">
+              <h3 class="card__title" id="how-to-read-aerova-h">How to read AEROVA</h3>
+              <ul class="learn-list learn-list--prose">
+                <li><strong>Status labels:</strong> "Live Data" means a provider responded on the latest refresh. "Showing Last Available Data" means the latest request failed, so the last successful reading is kept with its original time. "Demo data" means no reading could be loaded and illustrative sample values are shown. Demo values are not measurements.</li>
+                <li><strong>The gauge and category:</strong> The large number is the AQI for the selected location, coloured by its category on the standard named under the number. The main pollutant is the one with the highest sub-index.</li>
+                <li><strong>Pollutant cards:</strong> Each card shows a concentration where the source supplies one (CO in mg/m³, the others in µg/m³) and the bar shows the pollutant's AQI sub-index. For Indian stations, CPCB supplies sub-indices rather than concentrations, so concentrations come separately from OpenWeather and may differ in time and location from the station reading.</li>
+                <li><strong>Trend chart:</strong> It shows the latest available reading. The data providers used here do not supply hourly AQI history, so the chart is not a record of the past 24 hours.</li>
+                <li><strong>Forecasts:</strong> The hourly outlook (3-hour steps) and 5-day forecast are weather forecasts from OpenWeather. An hourly AQI forecast is not currently available, so the daily planner gives cautious, time-of-day suggestions when no AQI forecast exists.</li>
+                <li><strong>Global map:</strong> The map follows the selected city. Coloured markers are monitoring stations from OpenAQ where available. Clicking the map shows a model-based estimate from Open-Meteo CAMS for that point, which is not a sensor measurement. Inside India, the CPCB station feed is used instead.</li>
+                <li><strong>Refreshing:</strong> The page refreshes about every 10 minutes while it is open, and the refresh button fetches new data immediately. Providers update on their own schedule, so the observation time can be older than the refresh time.</li>
+              </ul>
+              <p class="about-text">AEROVA is for general information. It is not a medical device or an official alert, and readings can differ from conditions on your street. In a pollution emergency, follow guidance from local authorities and your doctor.</p>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- ============ ABOUT US ============ -->
+        <section class="section section--about" id="about" data-section data-title="About Us" aria-labelledby="about-title">
+          <header class="section__head">
+            <div>
+              <h2 class="section__title" id="about-title">About AEROVA</h2>
+              <p class="section__sub">What AEROVA shows, where its data comes from, and what it cannot tell you.</p>
+            </div>
+            
+          </header>
+
+          <div class="about-card card">
+            <div class="about-content">
+              <p class="about-text">
+                AEROVA is a modern weather information and global air quality monitoring platform designed to make environmental data accessible, understandable, and useful for everyone. Track live weather forecasts, US AQI, India CPCB AQI, European AQI, and key pollutants including PM2.5, PM10, nitrogen dioxide (NO₂), ozone (O₃), sulfur dioxide (SO₂), and carbon monoxide (CO) in one place.
+              </p>
+              <p class="about-text">
+                Using OpenWeather forecasts, CPCB station feeds, OpenAQ monitoring stations, Open-Meteo CAMS global air quality models, and an interactive OpenStreetMap global map, AEROVA helps you explore local and worldwide conditions. You can also consult the <a href="/assistant">AEROVA Air Quality &amp; Weather Assistant</a> for rule-based outdoor guidance or review our <a href="/legal-pages/privacy">Privacy Policy</a> and <a href="/legal-pages/terms">Terms &amp; Conditions</a>.
+              </p>
+            </div>
+
+            <div class="about-features-grid">
+              <div class="about-feature-item">
+                <div class="about-feature-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-wind"/></svg>
+                </div>
+                <div class="about-feature-body">
+                  <h3 class="about-feature-title">Real-Time AQI, PM2.5 &amp; Weather</h3>
+                  <p class="about-feature-desc">Continuous monitoring of PM2.5, PM10, gases, temperature, humidity, wind, and 5-day weather forecasts.</p>
+                </div>
+              </div>
+              <div class="about-feature-item">
+                <div class="about-feature-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-spark"/></svg>
+                </div>
+                <div class="about-feature-body">
+                  <h3 class="about-feature-title">Rule-based health guidance</h3>
+                  <p class="about-feature-desc">Actionable outdoor recommendations, indoor air advice, and sensitive-group alerts tailored to AQI levels.</p>
+                </div>
+              </div>
+              <div class="about-feature-item">
+                <div class="about-feature-icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-shield"/></svg>
+                </div>
+                <div class="about-feature-body">
+                  <h3 class="about-feature-title">Global Air Quality Map &amp; Standards</h3>
+                  <p class="about-feature-desc">Interactive global map with EPA, CPCB, and European AQI breakpoints plus source-labeled station and model readings.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SITE FOOTER ============ -->
+      </main>
+        <footer class="site-footer" id="contact" role="contentinfo">
+          <div class="site-footer__inner">
+            <div class="site-footer__grid">
+              <!-- Column 1: AEROVA Brand -->
+              <div class="site-footer__col site-footer__col--brand">
+                <div class="site-footer__brand">
+                  <svg class="icon brand-icon" aria-hidden="true"><use href="#i-logo"/></svg>
+                  <span class="brand-name">AEROVA</span>
+                </div>
+                <p class="site-footer__tagline">Understand Your Weather. Breathe Better.</p>
+                <p class="site-footer__desc">
+                  AEROVA shows weather, forecasts and air-quality readings from public data providers, with each source and data type labeled, to help people plan their day around local conditions.
+                </p>
+              </div>
+
+              <!-- Column 2: Explore Navigation -->
+              <div class="site-footer__col site-footer__col--nav">
+                <h2 class="site-footer__heading">Explore</h2>
+                <ul class="site-footer__nav-list">
+                  <li><a href="#overview" class="footer-link">AQI &amp; Weather Dashboard</a></li>
+                  <li><a href="#weather" class="footer-link">Weather Information &amp; Forecast</a></li>
+                  <li><a href="#air-quality" class="footer-link">PM2.5 &amp; PM10 Air Quality Monitor</a></li>
+                  <li><a href="#global-air-quality" class="footer-link">Global Air Quality Map</a></li>
+                  <li><a href="#recommendations" class="footer-link">AQI Health Recommendations</a></li>
+                  <li><a href="/assistant" class="footer-link">AEROVA Air Quality Assistant</a></li>
+                  <li><a href="#about" class="footer-link">About AEROVA</a></li>
+                </ul>
+              </div>
+
+              <!-- Column 3: Legal -->
+              <div class="site-footer__col site-footer__col--legal">
+                <h2 class="site-footer__heading">Legal</h2>
+                <ul class="site-footer__nav-list">
+                  <li><a href="/legal-pages/privacy" class="footer-link">AEROVA Privacy Policy</a></li>
+                  <li><a href="/legal-pages/terms" class="footer-link">AEROVA Terms &amp; Conditions</a></li>
+                </ul>
+              </div>
+
+              <!-- Column 4: Connect With Us -->
+              <div class="site-footer__col site-footer__col--connect">
+                <h2 class="site-footer__heading">Connect With Us</h2>
+                <ul class="site-footer__contacts">
+                  <li>
+                    <a href="https://github.com/Musab369" target="_blank" rel="noopener noreferrer" class="contact-card" aria-label="GitHub Profile (opens in new tab)">
+                      <span class="contact-icon contact-icon--github" aria-hidden="true">
+                        <svg class="icon"><use href="#i-github"/></svg>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.instagram.com/build_with_musab/" target="_blank" rel="noopener noreferrer" class="contact-card" aria-label="Instagram Profile (opens in new tab)">
+                      <span class="contact-icon contact-icon--instagram" aria-hidden="true">
+                        <svg class="icon"><use href="#i-instagram"/></svg>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="mailto:mussababdullah68@gmail.com" class="contact-card" aria-label="Send an email to mussababdullah68@gmail.com">
+                      <span class="contact-icon contact-icon--email" aria-hidden="true">
+                        <svg class="icon"><use href="#i-mail"/></svg>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.linkedin.com/in/mussab-abdullah-0a2b33396" target="_blank" rel="noopener noreferrer" class="contact-card" aria-label="LinkedIn Profile (opens in new tab)">
+                      <span class="contact-icon contact-icon--linkedin" aria-hidden="true">
+                        <svg class="icon"><use href="#i-linkedin"/></svg>
+                      </span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Footer Bottom / Copyright -->
+            <div class="site-footer__bottom">
+              <div class="site-footer__meta">
+                <p class="site-footer__copy">&copy; 2026 AEROVA. All rights reserved.</p>
+                <p class="site-footer__motto">Built with passion for a smarter, healthier environment.</p>
+              </div>
+              <p class="site-footer__note" id="footNote">Checking for the latest weather and air-quality readings.</p>
+            </div>
+          </div>
+        </footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ============ FLOATING AGENT BUTTON ============ -->
+  <aside class="floating-agent" aria-label="Ask the Agent">
+    <a href="/assistant" class="floating-agent-btn" id="floatingAgentBtn" aria-label="Ask the AEROVA Air Quality and Weather Assistant">
+      <span class="floating-agent-icon" aria-hidden="true">
+        <svg class="icon"><use href="#i-spark"/></svg>
+      </span>
+      <span class="floating-agent-label">Ask the agent</span>
+    </a>
+  </aside>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/data-state.js"></script>
+  <script defer src="js/history.js"></script>
+  <script defer src="js/script.js"></script>
+  <script defer src="js/global-airquality.js"></script>
+  <script src="js/learn-accordion.js"></script>
+</body>
+</html>
