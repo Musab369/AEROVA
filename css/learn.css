@@ -48,3 +48,42 @@
   .learn-grid, .learn-two-col { grid-template-columns: 1fr; }
   .learn-toc a { font-size: 12.5px; }
 }
+
+/* ===== Accordion cards + mobile fixes (added) ===== */
+.learn-card p, .learn-card li, .learn-card dt, .learn-card dd, .learn-card td, .learn-card th { overflow-wrap: break-word; min-width: 0; }
+.learn-stack, .learn-card, .learn-term { min-width: 0; }
+
+details.learn-card { display: block; padding: 0; }
+details.learn-card > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; padding: clamp(14px, 2.4vw, 22px) clamp(16px, 2.4vw, 26px); border-radius: inherit;
+}
+details.learn-card > summary::-webkit-details-marker { display: none; }
+details.learn-card > summary .card__title { margin: 0; font-size: 18px; line-height: 1.3; }
+details.learn-card > summary::after {
+  content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px;
+  border-right: 2px solid var(--text-dim); border-bottom: 2px solid var(--text-dim);
+  transform: rotate(45deg); transition: transform 0.2s var(--ease);
+}
+details.learn-card[open] > summary::after { transform: rotate(-135deg); }
+details.learn-card > summary:focus-visible { outline: 2px solid var(--emerald); outline-offset: -2px; }
+.learn-body { display: flex; flex-direction: column; gap: 12px; padding: 0 clamp(16px, 2.4vw, 26px) clamp(16px, 2.4vw, 26px); min-width: 0; }
+
+/* Tablet/desktop: always open, no toggle affordance */
+@media (min-width: 601px) {
+  details.learn-card > summary { pointer-events: none; cursor: default; }
+  details.learn-card > summary::after { display: none; }
+}
+
+/* Phones: stack the comparison table so no column is cut off */
+@media (max-width: 600px) {
+  .learn-table-wrap { overflow: visible; border: 0; }
+  .learn-table { min-width: 0; display: block; }
+  .learn-table thead { display: none; }
+  .learn-table tbody, .learn-table tr, .learn-table th, .learn-table td { display: block; }
+  .learn-table tr { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .learn-table tbody th { white-space: normal; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+  .learn-table td { border-bottom: 1px solid var(--line); }
+  .learn-table tr td:last-child { border-bottom: 0; }
+  .learn-table td::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-mute); }
+}
