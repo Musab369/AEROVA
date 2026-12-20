@@ -58,7 +58,10 @@ p { margin: 0; color: var(--dim); font-size: 0.94rem; line-height: 1.8; }
 p + p { margin-top: 0.65rem; }
 a:not(.brand) { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 0.18em; overflow-wrap: anywhere; }
 a:not(.brand):hover { color: var(--accent-hover); }
-.footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--mute); font-size: 0.8rem; }
+.footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--mute); font-size: 0.8rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.25rem; }
+.legal-nav { display: flex; flex-wrap: wrap; gap: 0.65rem 1.15rem; }
+.legal-nav a { color: var(--mute); text-decoration: none; }
+.legal-nav a:hover { color: var(--accent); text-decoration: underline; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 600px) {

@@ -1,4 +1,6 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
   "functions": {
     "api/weather.js": {
       "maxDuration": 15
@@ -28,6 +30,48 @@
       "maxDuration": 30
     }
   },
+  "redirects": [
+    {
+      "source": "/privacy",
+      "destination": "/legal-pages/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/legal-pages/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/legal-pages/terms",
+      "permanent": true
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/legal-pages/terms",
+      "permanent": true
+    },
+    {
+      "source": "/guides",
+      "destination": "/#recommendations",
+      "permanent": true
+    },
+    {
+      "source": "/guides/",
+      "destination": "/#recommendations",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/#contact",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(css|js)/(.*)",
@@ -35,6 +79,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

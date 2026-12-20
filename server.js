@@ -56,6 +56,9 @@ const MIME = {
   ".webp": "image/webp",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
+  ".webmanifest": "application/manifest+json",
+  ".xml": "application/xml",
+  ".txt": "text/plain",
 };
 
 const PORT = process.env.PORT || 3000;
@@ -67,6 +70,7 @@ http.createServer(async (req, res) => {
   // ── API routes ──
   const apiHandler = apiRoutes[pathname];
   if (apiHandler) {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
     req.query = Object.fromEntries(parsed.searchParams.entries());
     try {
       await apiHandler(req, res);
@@ -79,9 +83,9 @@ http.createServer(async (req, res) => {
     return;
   }
 
-  // ── Static files ──
+  // ── Static files (supports extensionless clean URLs) ──
   let filePath = pathname === "/" ? "/index.html" : pathname;
-  const fullPath = path.resolve(__dirname, "." + filePath);
+  let fullPath = path.resolve(__dirname, "." + filePath);
 
   // Security: prevent directory traversal and block hidden files (.env.local, .git, .vercel)
   const segments = filePath.split("/").filter(Boolean);
@@ -92,6 +96,10 @@ http.createServer(async (req, res) => {
     res.statusCode = 403;
     res.end("Forbidden");
     return;
+  }
+
+  if (!path.extname(fullPath) && !fs.existsSync(fullPath) && fs.existsSync(fullPath + ".html")) {
+    fullPath = fullPath + ".html";
   }
 
   fs.readFile(fullPath, (err, data) => {

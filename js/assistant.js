@@ -254,6 +254,7 @@
 
     $$(".suggest").forEach((b) => b.addEventListener("click", () => send(b.dataset.q)));
 
+    log.textContent = "";
     addMessage("bot", `<p>Hello! I am your <strong>AEROVA Environmental Intelligence Agent</strong>.</p><p>I am calibrated for <strong>${context.city}</strong> (Current AQI: <strong>${context.aqi}</strong>). Ask me anything about outdoor safety, weather conditions, or protective measures.</p>`, true);
   }
 

@@ -2332,6 +2332,17 @@ main { padding: 0 var(--pad); outline: none; width: 100%; max-width: 1280px; mar
   margin: 0;
 }
 
+.about-text a {
+  color: var(--emerald);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 500;
+}
+
+[data-theme="dark"] .about-text a {
+  color: var(--cyan);
+}
+
 .about-features-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
