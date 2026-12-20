@@ -87,3 +87,21 @@ details.learn-card > summary:focus-visible { outline: 2px solid var(--emerald); 
   .learn-table tr td:last-child { border-bottom: 0; }
   .learn-table td::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-mute); }
 }
+
+/* ===== PM10 vs PM2.5 table: robust responsive fix (v2) ===== */
+.learn-card .learn-table-wrap { overflow: visible; border: 0; max-width: 100%; }
+.learn-card .learn-table { width: 100%; min-width: 0; table-layout: fixed; border: 1px solid var(--line); border-radius: var(--r-md); border-collapse: separate; border-spacing: 0; overflow: hidden; }
+.learn-card .learn-table th, .learn-card .learn-table td { white-space: normal; overflow-wrap: anywhere; word-break: normal; hyphens: auto; }
+.learn-card .learn-table tbody th { width: 24%; }
+
+@media (max-width: 800px) {
+  .learn-card .learn-table, .learn-card .learn-table tbody, .learn-card .learn-table tr,
+  .learn-card .learn-table tbody th, .learn-card .learn-table td { display: block; width: 100%; box-sizing: border-box; }
+  .learn-card .learn-table { border: 0; table-layout: auto; overflow: visible; }
+  .learn-card .learn-table thead { display: none; }
+  .learn-card .learn-table tr { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow: hidden; background: var(--surface-2); }
+  .learn-card .learn-table tbody th { width: 100%; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .learn-card .learn-table td { border-bottom: 1px solid var(--line); }
+  .learn-card .learn-table tr td:last-child { border-bottom: 0; }
+  .learn-card .learn-table td::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-mute); }
+}
