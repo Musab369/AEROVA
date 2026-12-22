@@ -28,7 +28,7 @@ Whether you're checking the temperature, exploring forecasts, or monitoring air 
 
 Explore the live version:
 
-👉 "AEROVA — Live Website" https://aerova-app.vercel.app/
+👉 "AEROVA — Live Website" https://aerova.buildwithmusab.site/
 
 🛠️ Built With
 
