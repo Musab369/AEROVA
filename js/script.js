@@ -637,6 +637,7 @@
         rainChance: nextFc && nextFc.pop != null ? Math.round(nextFc.pop * 100) : null,
         sunriseStr, sunsetStr,
         main: wx.weather[0].main || "",
+        observedAt: isFiniteNumber(wx.dt) ? Number(wx.dt) * 1000 : null,
         desc: wx.weather[0].description || "",
         hourly: weatherHourly,
         weekly: weatherWeekly
@@ -955,11 +956,11 @@
     // network request. A cache for another location is never eligible.
     if (!state.weatherData) {
       const cached = readCachedSource("weather", city);
-      if (cached) { state.weatherData = cached.data; state.weatherUpdatedAt = cached.updatedAt; state.weatherStatus = "stale"; }
+      if (cached) { state.weatherData = cached.data; state.weatherUpdatedAt = cached.updatedAt; state.weatherStatus = "stale"; state.weatherKey = key; }
     }
     if (!state.aqiData) {
       const cached = readCachedSource("aqi", city);
-      if (cached) { state.aqiData = cached.data; state.aqiUpdatedAt = cached.updatedAt; state.aqiStatus = "stale"; }
+      if (cached) { state.aqiData = cached.data; state.aqiUpdatedAt = cached.updatedAt; state.aqiStatus = "stale"; state.aqiKey = key; }
     }
     const seq = ++state.seq;
     state.inFlightKey = key;
@@ -982,6 +983,7 @@
         if (seq !== state.seq) return { source: "weather", ok: false, ignored: true };
         const next = DATA_STATE.applyResult({ data: state.weatherData, updatedAt: state.weatherUpdatedAt }, { ok: true, data, updatedAt: data.updatedAt });
         state.weatherData = next.data;
+        state.weatherKey = key;
         state.weatherUpdatedAt = next.updatedAt;
         state.weatherStatus = next.status;
         state.weatherError = next.error;
@@ -1004,6 +1006,7 @@
         if (seq !== state.seq) return { source: "aqi", ok: false, ignored: true };
         const next = DATA_STATE.applyResult({ data: state.aqiData, updatedAt: state.aqiUpdatedAt }, { ok: true, data, updatedAt: data.updatedAt });
         state.aqiData = next.data;
+        state.aqiKey = key;
         state.aqiUpdatedAt = next.updatedAt;
         state.aqiStatus = next.status;
         state.aqiError = next.error;
@@ -1051,6 +1054,27 @@
       toast("Weather and air-quality data updated for " + city.city + ".");
     }
   }
+
+  // Read-only view of the selected city for js/share.js. Sample/demo values are
+  // never included, and neither is data fetched for a previously selected city.
+  window.AEROVA_REPORT_SOURCE = function () {
+    const city = state.city;
+    if (!city) return null;
+    const key = [city.city, city.lat, city.lon, city.stationName || ""].join("|");
+    const weather = state.weatherKey === key ? state.weatherData : null;
+    const aqi = state.aqiKey === key ? state.aqiData : null;
+    return {
+      loading: state.loading,
+      city: { city: city.city, country: city.country || "" },
+      tz: weather && weather.tz != null ? weather.tz : -new Date().getTimezoneOffset() * 60,
+      weather: weather && weather.weather,
+      weatherStatus: state.weatherStatus,
+      weatherUpdatedAt: state.weatherUpdatedAt,
+      aqi,
+      aqiStatus: state.aqiStatus,
+      aqiUpdatedAt: state.aqiUpdatedAt
+    };
+  };
 
   function syncAssistantContext() {
     if (!state.data || !state.city) return;

@@ -1,0 +1,40 @@
+/* Share Weather & AQI Report: button, dialog and /share page */
+.sr-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--line-strong, rgba(18, 68, 76, 0.18));
+  background: var(--surface-2, #fff); color: var(--text, #162429);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.sr-btn:disabled { opacity: 0.5; cursor: default; }
+.sr-btn[hidden], .sr-actions[hidden], .sr-dialog canvas[hidden] { display: none; }
+.sr-btn--primary { background: linear-gradient(135deg, #0b6e78, #0f7b85); border-color: transparent; color: #fff; }
+.sr-trigger { margin-top: 14px; }
+
+.sr-dialog {
+  width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+  padding: 18px; border-radius: 22px; border: 1px solid var(--line-strong, #cdd);
+  background: var(--surface-solid, #f4f9f9); color: var(--text, #162429);
+}
+.sr-dialog::backdrop { background: rgba(5, 15, 28, 0.6); }
+.sr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.sr-head h2 { font-size: 18px; }
+.sr-dialog canvas { display: block; width: 100%; height: auto; border-radius: 14px; }
+.sr-status { margin: 10px 0; font-size: 13px; color: var(--text-dim, #3d5259); }
+.sr-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.sr-url { grid-column: 1 / -1; width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-strong, #cdd); background: var(--surface-2, #fff); color: inherit; font-size: 12px; }
+.sr-hint { grid-column: 1 / -1; font-size: 12px; color: var(--text-mute, #4d646d); }
+@media (max-width: 480px) { .sr-trigger { width: 100%; } }
+
+/* Standalone report page */
+.sr-page { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #07182c; color: #f4fbfc; line-height: 1.5; }
+.sr-page main { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; }
+.sr-page img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.sr-page h1 { font-size: clamp(24px, 6vw, 34px); margin: 14px 0 4px; }
+.sr-brand { color: #5eead4; font-weight: 800; text-decoration: none; letter-spacing: 0.04em; }
+.sr-note { color: #a9cbd1; font-size: 14px; }
+.sr-warn { padding: 10px 14px; border-radius: 12px; border: 1px solid #f59e0b; background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+.sr-page dl { display: grid; gap: 1px; margin: 18px 0; background: rgba(255, 255, 255, 0.14); border-radius: 14px; overflow: hidden; }
+.sr-page dl div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 14px; background: #0a2f45; }
+.sr-page dt { color: #a9cbd1; }
+.sr-page dd { margin: 0; text-align: right; font-weight: 600; }

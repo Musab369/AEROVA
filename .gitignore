@@ -3,7 +3,7 @@
 .env.local
 
 # Dependencies
-node_modeules/
+node_modules/
 
 # Vercel local files
 .vercel/

@@ -267,6 +267,7 @@
   <link rel="stylesheet" href="css/history.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/guides.css">
   <link rel="stylesheet" href="css/learn.css">
+  <link rel="stylesheet" href="css/share.css">
   <noscript>
     <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/learn.css" />
@@ -485,6 +486,10 @@
               <p class="main-page-sub" id="mainPageSub">Air-quality conditions in <span id="pageCitySub">New Delhi</span></p>
               <p class="main-page-updated">Weather last successful update: <span id="weatherUpdatedTime">Not updated yet</span></p>
               <p class="main-page-updated">AQI last successful update: <span id="aqiUpdatedTime">Not updated yet</span></p>
+              <button class="sr-btn sr-btn--primary sr-trigger" id="shareReportBtn" type="button" aria-haspopup="dialog">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-share"/></svg>
+                <span>Share Weather &amp; AQI Report</span>
+              </button>
             </div>
             <div class="page-meta-actions">
               <button class="btn-pill-action" id="headerLocateBtn" type="button">
@@ -1247,6 +1252,25 @@
     </div>
   </div>
 
+  <dialog class="sr-dialog" id="shareDialog" aria-labelledby="srTitle">
+    <div class="sr-head">
+      <h2 id="srTitle">Share Weather &amp; AQI Report</h2>
+      <button class="sr-btn" id="srClose" type="button">Close</button>
+    </div>
+    <canvas id="srCanvas" width="1200" height="630" role="img" aria-label="Report preview" hidden></canvas>
+    <p class="sr-status" id="srStatus" role="status"></p>
+    <div class="sr-actions" id="srActions" hidden>
+      <button class="sr-btn sr-btn--primary" id="srDownload" type="button">Download PNG</button>
+      <button class="sr-btn" id="srNativeImage" type="button">Share image</button>
+      <button class="sr-btn" id="srNativeLink" type="button">Share link</button>
+      <a class="sr-btn" id="srWhatsApp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="sr-btn" id="srTelegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+      <button class="sr-btn" id="srCopy" type="button">Copy link</button>
+      <input class="sr-url" id="srUrl" type="text" readonly aria-label="Report link" />
+      <p class="sr-hint">WhatsApp and Telegram send the report link. To send the picture itself, use Share image or attach the downloaded PNG.</p>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <!-- ============ FLOATING AGENT BUTTON ============ -->
@@ -1263,6 +1287,9 @@
   <script defer src="js/data-state.js"></script>
   <script defer src="js/history.js"></script>
   <script defer src="js/script.js"></script>
+  <script defer src="js/report-core.js"></script>
+  <script defer src="js/report-card.js"></script>
+  <script defer src="js/share.js"></script>
   <script defer src="js/global-airquality.js"></script>
   <script src="js/learn-accordion.js"></script>
 </body>

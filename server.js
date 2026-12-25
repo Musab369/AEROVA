@@ -30,6 +30,8 @@ if (fs.existsSync(envPath)) {
 
 // ── Load serverless function handlers ──
 const apiRoutes = {
+  "/share": require("./api/share"),
+  "/share-image": require("./api/report-image"),
   "/api/weather": require("./api/weather"),
   "/api/airquality": require("./api/airquality"),
   "/api/global-airquality": require("./api/global-airquality"),
@@ -70,7 +72,7 @@ http.createServer(async (req, res) => {
   // ── API routes ──
   const apiHandler = apiRoutes[pathname];
   if (apiHandler) {
-    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    if (pathname.startsWith("/api/")) res.setHeader("X-Robots-Tag", "noindex, nofollow");
     req.query = Object.fromEntries(parsed.searchParams.entries());
     try {
       await apiHandler(req, res);

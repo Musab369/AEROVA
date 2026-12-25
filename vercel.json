@@ -1,7 +1,18 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/share", "destination": "/api/share" },
+    { "source": "/share-image", "destination": "/api/report-image" }
+  ],
   "functions": {
+    "api/share.js": {
+      "maxDuration": 10
+    },
+    "api/report-image.js": {
+      "maxDuration": 15,
+      "includeFiles": "assets/fonts/**"
+    },
     "api/weather.js": {
       "maxDuration": 15
     },
